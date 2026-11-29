@@ -1,0 +1,164 @@
+{
+  "canonical_repository": "GRP_AIENGINE",
+  "context_sha256": "38e254778bd333aed32ac74b2bee4d3254b4629c8988cc5ef8d892587f971b88",
+  "digest_algorithm": "sha256",
+  "files": [
+    {
+      "bytes": 2680,
+      "path": "AGENTS.md",
+      "sha256": "5d6a0520402b8d6405dedc41a26112e06e926c1e3c01c116dc83af16d602725f"
+    },
+    {
+      "bytes": 2703,
+      "path": "docs/architecture.md",
+      "sha256": "f4525e34d0415bace0e520c82fb80008b06c9919d809b686d890f0951e638d4b"
+    },
+    {
+      "bytes": 1540,
+      "path": "docs/security.md",
+      "sha256": "0da1d0330ed3b83c3963bc7bd093c22c7f971922b540ee775449e63e78f872b4"
+    },
+    {
+      "bytes": 1183,
+      "path": "docs/conventions.md",
+      "sha256": "2da033c3d53037c0f7087d8653387aa4c5acb0818ffabac4b1db4652c9246063"
+    },
+    {
+      "bytes": 3214,
+      "path": "docs/glossary.md",
+      "sha256": "46b4fbeffd3f046952e48488feca50aaed723f7bdae786dbbd7fffadc507b2e2"
+    },
+    {
+      "bytes": 3814,
+      "path": "docs/engineering-playbook.md",
+      "sha256": "40f0b078477e4e6342b748e61d5666603e01d047502aee437a8bea7d8ae6d129"
+    },
+    {
+      "bytes": 2696,
+      "path": "docs/requirements/requirements.md",
+      "sha256": "d9dc64983805f62aef8862205b9cd1330323f568d49775aad089c7f4a90391d0"
+    },
+    {
+      "bytes": 57344,
+      "path": "docs/requirements/requirements.csv",
+      "sha256": "60933e24761389c2d5e073f4f555a98f8d2b9acf0ee32c6a2e40d034e3a8bd27"
+    },
+    {
+      "bytes": 2826,
+      "path": "docs/requirements/open-decisions.md",
+      "sha256": "b38ae0974bcc48d3b0c417950a05325679330a23d5c8a0b04e6c2c532e9b47c3"
+    },
+    {
+      "bytes": 3166,
+      "path": "docs/requirements/source-register.md",
+      "sha256": "86c49434d04ff1c61bfe8be58f83e990bd79f338e21435e556bca0313fc06238"
+    },
+    {
+      "bytes": 73878,
+      "path": "docs/requirements/traceability.csv",
+      "sha256": "3f0bfc96b32f2be0d654ca1f4f564a19f5c8511567d7b0921eb8840bafb99ca2"
+    },
+    {
+      "bytes": 5309,
+      "path": "docs/requirements/uat-traceability.csv",
+      "sha256": "a51230a7cbed7e5ce2a27bfc678182040d8e9b7a9df3b58f253c53d89158fd12"
+    },
+    {
+      "bytes": 488,
+      "path": "docs/adr/README.md",
+      "sha256": "eda66f6ba4cef21e28ffd83889c34735abf67faa167313b6dfe407985c107d65"
+    },
+    {
+      "bytes": 1376,
+      "path": "docs/adr/ADR-001.md",
+      "sha256": "0b56e800e1424fe972bcf841c217e592fc8bf5f6843215e076b9b9f65e77a9b9"
+    },
+    {
+      "bytes": 1332,
+      "path": "docs/adr/ADR-002.md",
+      "sha256": "40e570eaf1800f05b925a730d9db5fa0a9deac835da3f88156ff5f30c3ad6c01"
+    },
+    {
+      "bytes": 1385,
+      "path": "docs/adr/ADR-003.md",
+      "sha256": "98048d513379df6342aaeec9ba33bb453c04f65b02717bed3129a76760742e12"
+    },
+    {
+      "bytes": 1390,
+      "path": "docs/adr/ADR-004.md",
+      "sha256": "f9a8780d2c67019f7b891d71dc1de348aa216d0ea03379fe2ee78f1ef3d82ef4"
+    },
+    {
+      "bytes": 1326,
+      "path": "docs/adr/ADR-005.md",
+      "sha256": "8e416e2f57b2c1738de7678ab39b68d96199bd81977d00f8a909e378cce16548"
+    },
+    {
+      "bytes": 1421,
+      "path": "docs/adr/ADR-006.md",
+      "sha256": "26495a2e1fe7aaf8213c63e507754743d6c1e5be0115fbcbe280ddcb2e55ee12"
+    },
+    {
+      "bytes": 1338,
+      "path": "docs/adr/ADR-007.md",
+      "sha256": "d99270537c8f277064b562c85c5663cac03f8a1791aa08b7bd157f78dba6f6f9"
+    },
+    {
+      "bytes": 1342,
+      "path": "docs/adr/ADR-008.md",
+      "sha256": "64555e98ab2f683de265fbdfb1bb5875905c6c9021777b11593601077f8b3f78"
+    },
+    {
+      "bytes": 1339,
+      "path": "docs/adr/ADR-009.md",
+      "sha256": "9f257b89e60f829c99e3d6a8a1ef271bdcfeb2dd5ee872c22af3feee6a92c126"
+    },
+    {
+      "bytes": 1454,
+      "path": "docs/adr/ADR-010.md",
+      "sha256": "680ac420be14c32805f0bb764fff53f7615c4437ddfd989e769329abfcf83962"
+    },
+    {
+      "bytes": 1329,
+      "path": "docs/adr/ADR-011.md",
+      "sha256": "a809b3e4a46787ccc1084bba637dfa9df8d9cdcccb9355812b89b7b675b72f9c"
+    },
+    {
+      "bytes": 1400,
+      "path": "docs/adr/ADR-012.md",
+      "sha256": "20c0c11806d4d76993e05a37ea3955e41fc1fff220b7fa12ad1c559ba2a93c2a"
+    }
+  ],
+  "integrity_sha256": "0b06c1203ae726b234942e78aa4fbe4c166cc97b5c161ce57766eac25acef399",
+  "normalization": "UTF-8 text; CRLF and CR normalize to LF",
+  "schema_version": 2,
+  "source_revision": "93c9c00568d2722d1f84d391d53ec8d79c4656c0",
+  "source_state": "uncommitted",
+  "uncommitted_files": [
+    "AGENTS.md",
+    "docs/adr/ADR-001.md",
+    "docs/adr/ADR-002.md",
+    "docs/adr/ADR-003.md",
+    "docs/adr/ADR-004.md",
+    "docs/adr/ADR-005.md",
+    "docs/adr/ADR-006.md",
+    "docs/adr/ADR-007.md",
+    "docs/adr/ADR-008.md",
+    "docs/adr/ADR-009.md",
+    "docs/adr/ADR-010.md",
+    "docs/adr/ADR-011.md",
+    "docs/adr/ADR-012.md",
+    "docs/adr/README.md",
+    "docs/architecture.md",
+    "docs/conventions.md",
+    "docs/engineering-playbook.md",
+    "docs/glossary.md",
+    "docs/requirements/open-decisions.md",
+    "docs/requirements/requirements.csv",
+    "docs/requirements/requirements.md",
+    "docs/requirements/source-register.md",
+    "docs/requirements/traceability.csv",
+    "docs/requirements/uat-traceability.csv",
+    "docs/security.md"
+  ]
+}

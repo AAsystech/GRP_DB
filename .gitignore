@@ -1,0 +1,20 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Local database state only; source schema artifacts remain trackable
+/.local-db/
+/pgdata/
+*.log
+tmp/
+*.tmp
+
+# Editor / OS state
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
