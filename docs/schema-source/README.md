@@ -1,0 +1,5 @@
+# Supplied schema provenance and handling
+
+The source artifact is `_reference/schema.sql` in the workspace (not automatically copied into this repository). It is UTF-16 with BOM, 75,478 original bytes, decoded 1,360 logical lines, and SHA-256 `9e1a273c6d7355522f60b97ca818a02814fa8a8cfbc251d2127b632fe27bc9e4`. Header identifies PostgreSQL 17.8 and pg_dump 18.3; schema `grp`; extensions `pg_trgm` and `pgcrypto`; 20 tables; 9 inline constraints and 52 separate `ADD CONSTRAINT` statements. Original-byte checksum is distinct from any normalized/transcoded copy.
+
+This dump is for review only. It is not approved migration input, does not authorize extensions or roles, and its defaults/enums are not government business policy. Before future use, obtain explicit review for schema ownership, identity/password fields, role mappings, audit completeness, attachment storage, status transitions, data minimization, grants, extensions, portability and migration/rollback. Do not run it against a database or include realistic data.

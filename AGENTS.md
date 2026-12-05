@@ -1,0 +1,5 @@
+# GRP_DB agent instructions
+
+GRP_DB owns PostgreSQL schema, migration lifecycle, database access policy, snapshots and recovery documentation. GRP_AIENGINE owns business requirements and canonical system context; GRP_UI owns client experience. Before work read generated `docs/shared/context/AGENTS.md`, shared architecture/security/glossary and relevant ADRs, plus the approved feature spec/plan/tasks.
+
+The supplied schema is an unapproved design artifact; do not treat defaults as policy. Never edit an applied changeset or run destructive/production SQL without explicit authorization. Use only synthetic data; no PII seeds, production queries or credentials. All schema changes belong to an approved DB task and require compatibility, access-control, upgrade/drift and recovery evidence. Generated shared context is read-only; update its AIENGINE source and synchronize. For GRP-001, do not create migrations, initialize database tooling, install dependencies, add active CI/CD, provision, access production/secrets, or commit/push/merge.
