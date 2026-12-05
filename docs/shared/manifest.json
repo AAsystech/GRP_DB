@@ -1,6 +1,6 @@
 {
   "canonical_repository": "GRP_AIENGINE",
-  "context_sha256": "38e254778bd333aed32ac74b2bee4d3254b4629c8988cc5ef8d892587f971b88",
+  "context_sha256": "e49553635af5aa5d7ca6bd68c8cd9de7292323c3852b83a19a8efdccd7df0e00",
   "digest_algorithm": "sha256",
   "files": [
     {
@@ -54,9 +54,9 @@
       "sha256": "86c49434d04ff1c61bfe8be58f83e990bd79f338e21435e556bca0313fc06238"
     },
     {
-      "bytes": 73878,
+      "bytes": 73886,
       "path": "docs/requirements/traceability.csv",
-      "sha256": "3f0bfc96b32f2be0d654ca1f4f564a19f5c8511567d7b0921eb8840bafb99ca2"
+      "sha256": "42f0740eeb98797ea2100eb0f4175aa8415bb4a2ceab12920f42481ddd8f4a9d"
     },
     {
       "bytes": 5309,
@@ -129,36 +129,12 @@
       "sha256": "20c0c11806d4d76993e05a37ea3955e41fc1fff220b7fa12ad1c559ba2a93c2a"
     }
   ],
-  "integrity_sha256": "0b06c1203ae726b234942e78aa4fbe4c166cc97b5c161ce57766eac25acef399",
+  "integrity_sha256": "627e15539d15a1ab3f4313d103ceaec4a68aba9441cabc50dda19974bb95fa36",
   "normalization": "UTF-8 text; CRLF and CR normalize to LF",
   "schema_version": 2,
-  "source_revision": "93c9c00568d2722d1f84d391d53ec8d79c4656c0",
+  "source_revision": "ebfca939377b8bb71d2538753dddcbd0f5543f2a",
   "source_state": "uncommitted",
   "uncommitted_files": [
-    "AGENTS.md",
-    "docs/adr/ADR-001.md",
-    "docs/adr/ADR-002.md",
-    "docs/adr/ADR-003.md",
-    "docs/adr/ADR-004.md",
-    "docs/adr/ADR-005.md",
-    "docs/adr/ADR-006.md",
-    "docs/adr/ADR-007.md",
-    "docs/adr/ADR-008.md",
-    "docs/adr/ADR-009.md",
-    "docs/adr/ADR-010.md",
-    "docs/adr/ADR-011.md",
-    "docs/adr/ADR-012.md",
-    "docs/adr/README.md",
-    "docs/architecture.md",
-    "docs/conventions.md",
-    "docs/engineering-playbook.md",
-    "docs/glossary.md",
-    "docs/requirements/open-decisions.md",
-    "docs/requirements/requirements.csv",
-    "docs/requirements/requirements.md",
-    "docs/requirements/source-register.md",
-    "docs/requirements/traceability.csv",
-    "docs/requirements/uat-traceability.csv",
-    "docs/security.md"
+    "docs/requirements/traceability.csv"
   ]
 }
