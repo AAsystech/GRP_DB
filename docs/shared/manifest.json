@@ -1,17 +1,17 @@
 {
   "canonical_repository": "GRP_AIENGINE",
-  "context_sha256": "e49553635af5aa5d7ca6bd68c8cd9de7292323c3852b83a19a8efdccd7df0e00",
+  "context_sha256": "5a7aca2eb7181c2a6a6980bb8f0f654b6b80054c196ab9d435e7e51d76d7ad08",
   "digest_algorithm": "sha256",
   "files": [
     {
-      "bytes": 2680,
+      "bytes": 2784,
       "path": "AGENTS.md",
-      "sha256": "5d6a0520402b8d6405dedc41a26112e06e926c1e3c01c116dc83af16d602725f"
+      "sha256": "e710610a8e6b6a115571eb6677e698c14b397259ed01e97546a8d5225cd10e28"
     },
     {
-      "bytes": 2703,
+      "bytes": 3523,
       "path": "docs/architecture.md",
-      "sha256": "f4525e34d0415bace0e520c82fb80008b06c9919d809b686d890f0951e638d4b"
+      "sha256": "00ee3dab734ccf9a903d900c26ca302c298047d0ac770827d7503baeefb20152"
     },
     {
       "bytes": 1540,
@@ -34,9 +34,9 @@
       "sha256": "40f0b078477e4e6342b748e61d5666603e01d047502aee437a8bea7d8ae6d129"
     },
     {
-      "bytes": 2696,
+      "bytes": 3027,
       "path": "docs/requirements/requirements.md",
-      "sha256": "d9dc64983805f62aef8862205b9cd1330323f568d49775aad089c7f4a90391d0"
+      "sha256": "6da23e17041ba349ba3a62917c1bb1fcd53ba859bf46f0e826b561091b071108"
     },
     {
       "bytes": 57344,
@@ -44,9 +44,9 @@
       "sha256": "60933e24761389c2d5e073f4f555a98f8d2b9acf0ee32c6a2e40d034e3a8bd27"
     },
     {
-      "bytes": 2826,
+      "bytes": 10033,
       "path": "docs/requirements/open-decisions.md",
-      "sha256": "b38ae0974bcc48d3b0c417950a05325679330a23d5c8a0b04e6c2c532e9b47c3"
+      "sha256": "af71283f70f8288ff885e3a52a0a58cbeb7288b526d0785db78f285abae3935e"
     },
     {
       "bytes": 3166,
@@ -129,12 +129,15 @@
       "sha256": "20c0c11806d4d76993e05a37ea3955e41fc1fff220b7fa12ad1c559ba2a93c2a"
     }
   ],
-  "integrity_sha256": "627e15539d15a1ab3f4313d103ceaec4a68aba9441cabc50dda19974bb95fa36",
+  "integrity_sha256": "114006096aa797e3586acb19adf5131dae8bce5d75bae3f9b3ddce626b8c1f97",
   "normalization": "UTF-8 text; CRLF and CR normalize to LF",
   "schema_version": 2,
-  "source_revision": "ebfca939377b8bb71d2538753dddcbd0f5543f2a",
+  "source_revision": "e9b925056dbbdf16f6a8f12836548ca56c14662d",
   "source_state": "uncommitted",
   "uncommitted_files": [
-    "docs/requirements/traceability.csv"
+    "AGENTS.md",
+    "docs/architecture.md",
+    "docs/requirements/open-decisions.md",
+    "docs/requirements/requirements.md"
   ]
 }
