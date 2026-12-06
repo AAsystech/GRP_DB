@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:17.6-alpine3.22
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-grp_dev}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-grp_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+      MIGRATION_DB_PASSWORD: ${MIGRATION_DB_PASSWORD:?Set MIGRATION_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - grp_pgdata:/var/lib/postgresql/data
+      - ./bootstrap/init-roles.sh:/docker-entrypoint-initdb.d/10-init-roles.sh:ro
+      - ./.tmp:/tmp/grp-baseline:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  liquibase:
+    image: liquibase/liquibase:4.31.1
+    profiles: ["tools"]
+    working_dir: /liquibase/changelog
+    environment:
+      LIQUIBASE_COMMAND_CHANGELOG_FILE: changelog/db.changelog-master.yaml
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/grp_dev?currentSchema=grp
+      LIQUIBASE_COMMAND_USERNAME: grp_migration
+      LIQUIBASE_COMMAND_PASSWORD: ${MIGRATION_DB_PASSWORD}
+      LIQUIBASE_LIQUIBASE_SCHEMA_NAME: liquibase
+    volumes:
+      - ./:/liquibase/changelog:ro
+      - ./.tmp:/liquibase/changelog/.tmp:ro
+    command: ["update"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+volumes:
+  grp_pgdata:

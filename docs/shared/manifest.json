@@ -1,6 +1,6 @@
 {
   "canonical_repository": "GRP_AIENGINE",
-  "context_sha256": "5a7aca2eb7181c2a6a6980bb8f0f654b6b80054c196ab9d435e7e51d76d7ad08",
+  "context_sha256": "64ea7b2214bc99346478a7596ab3a8ee846f76f4369902621e164cf403542022",
   "digest_algorithm": "sha256",
   "files": [
     {
@@ -9,9 +9,9 @@
       "sha256": "e710610a8e6b6a115571eb6677e698c14b397259ed01e97546a8d5225cd10e28"
     },
     {
-      "bytes": 3523,
+      "bytes": 3611,
       "path": "docs/architecture.md",
-      "sha256": "00ee3dab734ccf9a903d900c26ca302c298047d0ac770827d7503baeefb20152"
+      "sha256": "9caa1388e21bf4403fc0d1aba8a33a2beec721dd05b41665d7d9f8981ea9bd38"
     },
     {
       "bytes": 1540,
@@ -49,9 +49,9 @@
       "sha256": "af71283f70f8288ff885e3a52a0a58cbeb7288b526d0785db78f285abae3935e"
     },
     {
-      "bytes": 3166,
+      "bytes": 3301,
       "path": "docs/requirements/source-register.md",
-      "sha256": "86c49434d04ff1c61bfe8be58f83e990bd79f338e21435e556bca0313fc06238"
+      "sha256": "a20bfa4a40105a7b20b4a124d9ee97fa954a6bff44a50287c50856262bd9d477"
     },
     {
       "bytes": 73886,
@@ -129,15 +129,13 @@
       "sha256": "20c0c11806d4d76993e05a37ea3955e41fc1fff220b7fa12ad1c559ba2a93c2a"
     }
   ],
-  "integrity_sha256": "114006096aa797e3586acb19adf5131dae8bce5d75bae3f9b3ddce626b8c1f97",
+  "integrity_sha256": "26c92b5d5856b957462154879d43faf3042a2e1ab1bab6cfa632b7c71114105a",
   "normalization": "UTF-8 text; CRLF and CR normalize to LF",
   "schema_version": 2,
-  "source_revision": "e9b925056dbbdf16f6a8f12836548ca56c14662d",
+  "source_revision": "c2484ac0ab9e77cb6faeea2396413d9e9e8e0dca",
   "source_state": "uncommitted",
   "uncommitted_files": [
-    "AGENTS.md",
     "docs/architecture.md",
-    "docs/requirements/open-decisions.md",
-    "docs/requirements/requirements.md"
+    "docs/requirements/source-register.md"
   ]
 }
