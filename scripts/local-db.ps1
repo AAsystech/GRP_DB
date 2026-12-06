@@ -28,9 +28,26 @@ try {
   if ($Action -in @('migrate','verify','preview')) {
     docker compose up -d postgres
     if ($LASTEXITCODE -ne 0) { throw 'Could not start the local PostgreSQL container.' }
-    python scripts/derive_portable_baseline.py --output .tmp/portable-baseline.sql
-    if ($Action -eq 'verify') { docker compose --profile tools run --rm liquibase validate }
-    elseif ($Action -eq 'preview') { docker compose --profile tools run --rm liquibase update-sql }
-    else { docker compose --profile tools run --rm liquibase update }
+    $portableBaseline = Join-Path '.tmp' 'portable-baseline.sql'
+    New-Item -ItemType Directory -Force -Path '.tmp' | Out-Null
+    Remove-Item -LiteralPath $portableBaseline -Force -ErrorAction SilentlyContinue
+    python scripts/derive_portable_baseline.py --output $portableBaseline
+    if ($LASTEXITCODE -ne 0) {
+      Remove-Item -LiteralPath $portableBaseline -Force -ErrorAction SilentlyContinue
+      throw 'Portable baseline derivation failed; Liquibase was not run.'
+    }
+    if (-not (Test-Path -LiteralPath $portableBaseline -PathType Leaf)) { throw 'Portable baseline derivation produced no output; Liquibase was not run.' }
+    if ($Action -eq 'verify') {
+      docker compose --profile tools run --rm liquibase validate
+      if ($LASTEXITCODE -ne 0) { throw 'Liquibase validate failed.' }
+    }
+    elseif ($Action -eq 'preview') {
+      docker compose --profile tools run --rm liquibase update-sql
+      if ($LASTEXITCODE -ne 0) { throw 'Liquibase update-sql failed.' }
+    }
+    else {
+      docker compose --profile tools run --rm liquibase update
+      if ($LASTEXITCODE -ne 0) { throw 'Liquibase update failed.' }
+    }
   }
 } finally { Pop-Location }

@@ -1,10 +1,11 @@
 """Run against the disposable local DB with GRP_TEST_DATABASE_URL set."""
 import os
-import ipaddress
 import unittest
-from urllib.parse import urlsplit
+from unittest.mock import patch
 
 import psycopg
+from scripts.check_app_permissions import verify as verify_app_permissions
+from scripts.compare_schema import local_dsn, signature
 
 
 DATABASE_URL = os.getenv("GRP_TEST_DATABASE_URL")
@@ -17,18 +18,13 @@ class DatabaseIntegrationTests(unittest.TestCase):
         for label, url in (("GRP_TEST_DATABASE_URL", DATABASE_URL), ("GRP_MIGRATION_TEST_DATABASE_URL", MIGRATION_DATABASE_URL)):
             if not url:
                 raise RuntimeError(f"{label} is required; integration tests never skip missing database configuration")
-            parsed = urlsplit(url)
             try:
-                local = parsed.hostname == "localhost" or ipaddress.ip_address(parsed.hostname or "").is_loopback
-                port = parsed.port
-            except ValueError:
-                local = False
-                port = None
-            if parsed.scheme not in {"postgres", "postgresql"} or not local or not parsed.path.strip("/") or (port is not None and not 1 <= port <= 65535):
-                raise RuntimeError(f"{label} must target a local loopback PostgreSQL database")
+                local_dsn(url)
+            except ValueError as exc:
+                raise RuntimeError(f"{label} must target the intended local PostgreSQL database") from exc
 
     def connect(self):
-        return psycopg.connect(DATABASE_URL)
+        return psycopg.connect(local_dsn(DATABASE_URL))
 
     def test_baseline_objects_extensions_and_liquibase_history(self):
         with self.connect() as connection, connection.cursor() as cur:
@@ -58,7 +54,7 @@ class DatabaseIntegrationTests(unittest.TestCase):
             self.assertEqual([row[0] for row in cur.fetchall()], ["pg_trgm", "pgcrypto"])
             cur.execute("SELECT to_regclass('grp.alembic_version')")
             self.assertIsNotNone(cur.fetchone()[0])
-        with psycopg.connect(MIGRATION_DATABASE_URL) as migration_connection:
+        with psycopg.connect(local_dsn(MIGRATION_DATABASE_URL)) as migration_connection:
             with migration_connection.cursor() as cur:
                 cur.execute("SELECT to_regclass('liquibase.databasechangelog'), to_regclass('liquibase.databasechangeloglock')")
                 self.assertTrue(all(cur.fetchone()))
@@ -88,6 +84,50 @@ class DatabaseIntegrationTests(unittest.TestCase):
             connection.rollback()
             cur.execute("SELECT array_agg(value) FROM tx_probe")
             self.assertEqual(cur.fetchone()[0], ["committed"])
+
+
+class DatabaseConnectionSafetyTests(unittest.TestCase):
+    def test_connection_target_query_overrides_are_rejected_before_connect(self):
+        target_overrides = (
+            "host=example.com",
+            "hostaddr=203.0.113.10",
+            "port=5432",
+            "dbname=other_db",
+            "database=other_db",
+            "service=remote",
+            "sslmode=disable",
+        )
+        for query in target_overrides:
+            url = f"postgresql://u:p@127.0.0.1:5433/grp_dev?{query}"
+            for validate_or_connect in (local_dsn, signature, verify_app_permissions):
+                with self.subTest(query=query, validator=validate_or_connect.__name__), patch("psycopg.connect") as connect:
+                    with self.assertRaises(ValueError):
+                        validate_or_connect(url)
+                    connect.assert_not_called()
+
+    def test_postgres_target_environment_overrides_are_rejected_before_connect(self):
+        target_overrides = (
+            "PGHOST",
+            "PGHOSTADDR",
+            "PGPORT",
+            "PGDATABASE",
+            "PGSERVICE",
+            "PGSERVICEFILE",
+            "PGSYSCONFDIR",
+            "PGLOADBALANCEHOSTS",
+            "PGTARGETSESSIONATTRS",
+        )
+        url = "postgresql://u:p@127.0.0.1:5433/grp_dev"
+        for setting in target_overrides:
+            for validate_or_connect in (signature, verify_app_permissions):
+                with self.subTest(setting=setting, validator=validate_or_connect.__name__), patch.dict(os.environ, {setting: "remote.example.com"}), patch("psycopg.connect") as connect:
+                    with self.assertRaises(ValueError):
+                        validate_or_connect(url)
+                    connect.assert_not_called()
+
+    def test_encoded_credentials_are_preserved_for_local_target(self):
+        url = "postgresql://app:p%40ss%3Aword@127.0.0.1:5433/grp_dev"
+        self.assertEqual(local_dsn(url), url)
 
 
 if __name__ == "__main__":

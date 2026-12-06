@@ -2,24 +2,48 @@
 from __future__ import annotations
 
 import ipaddress
+import os
 import sys
 from urllib.parse import urlsplit, urlunsplit
 
 import psycopg
 
 
+POSTGRES_TARGET_ENV = (
+    "PGHOST",
+    "PGHOSTADDR",
+    "PGPORT",
+    "PGDATABASE",
+    "PGSERVICE",
+    "PGSERVICEFILE",
+    "PGSYSCONFDIR",
+    "PGLOADBALANCEHOSTS",
+    "PGTARGETSESSIONATTRS",
+)
+
+
 def local_dsn(url: str) -> str:
-    parsed = urlsplit(url)
-    host = (parsed.hostname or "").lower()
     try:
+        parsed = urlsplit(url)
+        host = (parsed.hostname or "").rstrip(".").lower()
         allowed = host == "localhost" or ipaddress.ip_address(host).is_loopback
         port = parsed.port
+        configured_overrides = [name for name in POSTGRES_TARGET_ENV if name in os.environ]
+        valid = (
+            parsed.scheme in {"postgres", "postgresql", "postgresql+psycopg"}
+            and allowed
+            and bool(parsed.path.strip("/"))
+            and (port is None or 1 <= port <= 65535)
+            and not parsed.query
+            and not parsed.fragment
+            and not configured_overrides
+        )
     except ValueError:
-        allowed, port = False, None
-    if parsed.scheme not in {"postgres", "postgresql", "postgresql+psycopg"} or not allowed or not parsed.path.strip("/") or (port is not None and not 1 <= port <= 65535):
+        valid = False
+    if not valid:
         raise ValueError("Schema comparison accepts only a local loopback PostgreSQL URL.")
     scheme = "postgresql" if parsed.scheme.endswith("+psycopg") else parsed.scheme
-    return urlunsplit((scheme, parsed.netloc, parsed.path, parsed.query, ""))
+    return urlunsplit((scheme, parsed.netloc, parsed.path, "", ""))
 
 
 QUERIES = {
