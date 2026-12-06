@@ -1,6 +1,8 @@
 """Run against the disposable local DB with GRP_TEST_DATABASE_URL set."""
 import os
+import ipaddress
 import unittest
+from urllib.parse import urlsplit
 
 import psycopg
 
@@ -9,8 +11,22 @@ DATABASE_URL = os.getenv("GRP_TEST_DATABASE_URL")
 MIGRATION_DATABASE_URL = os.getenv("GRP_MIGRATION_TEST_DATABASE_URL")
 
 
-@unittest.skipUnless(DATABASE_URL, "set GRP_TEST_DATABASE_URL to the disposable local DB")
 class DatabaseIntegrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        for label, url in (("GRP_TEST_DATABASE_URL", DATABASE_URL), ("GRP_MIGRATION_TEST_DATABASE_URL", MIGRATION_DATABASE_URL)):
+            if not url:
+                raise RuntimeError(f"{label} is required; integration tests never skip missing database configuration")
+            parsed = urlsplit(url)
+            try:
+                local = parsed.hostname == "localhost" or ipaddress.ip_address(parsed.hostname or "").is_loopback
+                port = parsed.port
+            except ValueError:
+                local = False
+                port = None
+            if parsed.scheme not in {"postgres", "postgresql"} or not local or not parsed.path.strip("/") or (port is not None and not 1 <= port <= 65535):
+                raise RuntimeError(f"{label} must target a local loopback PostgreSQL database")
+
     def connect(self):
         return psycopg.connect(DATABASE_URL)
 
@@ -42,23 +58,29 @@ class DatabaseIntegrationTests(unittest.TestCase):
             self.assertEqual([row[0] for row in cur.fetchall()], ["pg_trgm", "pgcrypto"])
             cur.execute("SELECT to_regclass('grp.alembic_version')")
             self.assertIsNotNone(cur.fetchone()[0])
-        if not MIGRATION_DATABASE_URL:
-            self.skipTest("set GRP_MIGRATION_TEST_DATABASE_URL to verify Liquibase tracking tables")
         with psycopg.connect(MIGRATION_DATABASE_URL) as migration_connection:
             with migration_connection.cursor() as cur:
                 cur.execute("SELECT to_regclass('liquibase.databasechangelog'), to_regclass('liquibase.databasechangeloglock')")
                 self.assertTrue(all(cur.fetchone()))
                 cur.execute("SELECT count(*) FROM liquibase.databasechangelog")
-                self.assertEqual(cur.fetchone()[0], 2)
+                self.assertEqual(cur.fetchone()[0], 3)
 
     def test_app_role_read_only_parameterized_queries_and_transactions(self):
         with self.connect() as connection, connection.cursor() as cur:
             cur.execute("SELECT %s::text", ("synthetic-parameter",))
             self.assertEqual(cur.fetchone()[0], "synthetic-parameter")
-            cur.execute("SELECT count(*) FROM grp.tickets")
+            cur.execute("SELECT count(ticket_id) FROM grp.tickets")
             self.assertGreaterEqual(cur.fetchone()[0], 0)
             cur.execute("SELECT has_table_privilege(current_user, 'grp.tickets', 'INSERT')")
             self.assertFalse(cur.fetchone()[0])
+            cur.execute("SELECT has_column_privilege(current_user, 'grp.tickets', 'address_text', 'SELECT')")
+            self.assertFalse(cur.fetchone()[0])
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                cur.execute("SELECT user_id FROM grp.users LIMIT 0")
+            connection.rollback()
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                cur.execute("CREATE TABLE grp.app_schema_write_probe(id integer)")
+            connection.rollback()
             cur.execute("CREATE TEMP TABLE tx_probe(value text)")
             cur.execute("INSERT INTO tx_probe VALUES (%s)", ("committed",))
             connection.commit()

@@ -1,10 +1,13 @@
 ﻿$ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+$PSNativeCommandUseErrorActionPreference = $false
 Push-Location $root
 $dbName = 'grp_incompatible_test_' + [guid]::NewGuid().ToString('N').Substring(0, 10)
 $created = $false
 try {
   if (-not (Test-Path '.env')) { throw 'Create GRP_DB/.env with local-only passwords first.' }
+  & .\scripts\local-db.ps1 -Action start
+  if ($LASTEXITCODE -ne 0) { throw 'Could not verify/start the intended local Docker PostgreSQL environment.' }
   python scripts/derive_portable_baseline.py --output .tmp/portable-baseline.sql
   if ($LASTEXITCODE -ne 0) { throw 'Approved baseline verification failed.' }
   docker compose exec -T postgres createdb -U grp_admin $dbName

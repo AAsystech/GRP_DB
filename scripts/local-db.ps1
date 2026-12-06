@@ -1,14 +1,33 @@
 param([ValidateSet('start','migrate','verify','preview','stop')][string]$Action = 'start')
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
 $root = Split-Path -Parent $PSScriptRoot
 Push-Location $root
 try {
+  if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Docker CLI is required.' }
+  if ($env:DOCKER_HOST -and $env:DOCKER_HOST -notlike 'npipe://*') { throw 'GRP database lifecycle commands reject non-local DOCKER_HOST targets.' }
+  $expectedCompose = [System.IO.Path]::GetFullPath((Join-Path $root 'docker-compose.yml'))
+  if ($env:COMPOSE_FILE -and [System.IO.Path]::GetFullPath($env:COMPOSE_FILE) -ne $expectedCompose) { throw 'GRP database lifecycle commands require this repository’s docker-compose.yml.' }
+  $env:COMPOSE_FILE = $expectedCompose
+  $dockerEndpoint = docker context inspect --format '{{.Endpoints.docker.Host}}'
+  if ($LASTEXITCODE -ne 0) { throw 'Could not inspect Docker context.' }
+  if ($dockerEndpoint -notlike 'npipe://*') { throw 'GRP database lifecycle commands require the local Windows Docker Desktop engine.' }
+  $services = docker compose --profile tools config --services
+  if ($LASTEXITCODE -ne 0 -or 'postgres' -notin $services -or 'liquibase' -notin $services) { throw 'Docker Compose configuration is not the expected local GRP database project.' }
+  if (-not (Get-Command python -ErrorAction SilentlyContinue)) { throw 'Python is required to derive the verified portable baseline.' }
+  if (-not (Test-Path '.env')) { throw 'Create GRP_DB/.env with local-only passwords first.' }
+  $hostPort = $env:POSTGRES_HOST_PORT
+  if (-not $hostPort) {
+    $configuredPort = Select-String -Path '.env' -Pattern '^POSTGRES_HOST_PORT=(.*)$' | Select-Object -First 1
+    if ($configuredPort) { $hostPort = $configuredPort.Matches.Groups[1].Value } else { $hostPort = '5433' }
+  }
+  if ($hostPort -notmatch '^\d+$' -or [int]$hostPort -lt 1 -or [int]$hostPort -gt 65535) { throw 'POSTGRES_HOST_PORT must be a valid TCP port.' }
+  if ($Action -ne 'stop' -and (Select-String -Path '.env' -Pattern 'change-me-local-only' -Quiet)) { throw 'Replace every local-only password placeholder in .env before starting PostgreSQL.' }
   if ($Action -eq 'stop') { docker compose down; if ($LASTEXITCODE -ne 0) { throw 'Could not stop the local PostgreSQL container.' }; return }
-  if (-not (Test-Path '.env')) { Copy-Item '.env.example' '.env'; throw 'Created .env. Replace each placeholder with a random local-only password, then rerun.' }
-  if (Select-String -Path '.env' -Pattern 'change-me-local-only' -Quiet) { throw 'Replace every local-only password placeholder in .env before starting PostgreSQL.' }
-  if ($Action -eq 'start') { docker compose up -d postgres }
+  if ($Action -eq 'start') { docker compose up -d postgres; if ($LASTEXITCODE -ne 0) { throw 'Could not start the local PostgreSQL container.' } }
   if ($Action -in @('migrate','verify','preview')) {
     docker compose up -d postgres
+    if ($LASTEXITCODE -ne 0) { throw 'Could not start the local PostgreSQL container.' }
     python scripts/derive_portable_baseline.py --output .tmp/portable-baseline.sql
     if ($Action -eq 'verify') { docker compose --profile tools run --rm liquibase validate }
     elseif ($Action -eq 'preview') { docker compose --profile tools run --rm liquibase update-sql }

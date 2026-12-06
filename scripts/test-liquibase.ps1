@@ -1,8 +1,11 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+$PSNativeCommandUseErrorActionPreference = $false
 Push-Location $root
 try {
   if (-not (Test-Path '.env')) { throw 'Create GRP_DB/.env with local-only passwords first.' }
+  & .\scripts\local-db.ps1 -Action start
+  if ($LASTEXITCODE -ne 0) { throw 'Could not verify/start the intended local Docker PostgreSQL environment.' }
   python scripts/derive_portable_baseline.py --output .tmp/portable-baseline.sql
   if ($LASTEXITCODE -ne 0) { throw 'Approved baseline verification failed.' }
   docker compose --profile tools run --rm liquibase --changelog-file tests/rollback-changelog.yaml --liquibase-schema-name liquibase update
