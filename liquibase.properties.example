@@ -1,0 +1,7 @@
+changeLogFile=changelog/db.changelog-master.yaml
+url=jdbc:postgresql://localhost:5433/grp_dev?currentSchema=grp
+username=grp_migration
+password=change-me-local-only
+driver=org.postgresql.Driver
+liquibase-schema-name=liquibase
+liquibase.hub.mode=off

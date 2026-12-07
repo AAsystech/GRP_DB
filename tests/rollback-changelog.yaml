@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: GRP-004-test-rollback-probe
+      author: GRP_DB
+      changes:
+        - sql:
+            sql: CREATE TABLE grp.grp_004_rollback_probe (probe_id integer PRIMARY KEY)
+      rollback:
+        - sql:
+            sql: DROP TABLE grp.grp_004_rollback_probe

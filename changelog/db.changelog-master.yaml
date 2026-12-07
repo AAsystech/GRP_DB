@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: GRP-004-baseline-neon-2026-12-05
+      author: GRP_DB
+      labels: baseline
+      validCheckSum: 9:2346136fdb03e4855d3a972c85001ef3
+      runInTransaction: true
+      preConditions:
+        - onFail: HALT
+        - onError: HALT
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'grp' AND c.relkind IN ('r', 'p', 'v', 'm', 'S')
+      changes:
+        - sqlFile:
+            path: ../.tmp/portable-baseline.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: GRP-004-app-read-access-2026-12-05
+      author: GRP_DB
+      changes:
+        - sql:
+            sql: GRANT SELECT ON ALL TABLES IN SCHEMA grp TO grp_app
+        - sql:
+            sql: GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA grp TO grp_app
+        - sql:
+            sql: ALTER DEFAULT PRIVILEGES IN SCHEMA grp GRANT SELECT ON TABLES TO grp_app
+        - sql:
+            sql: ALTER DEFAULT PRIVILEGES IN SCHEMA grp GRANT USAGE, SELECT ON SEQUENCES TO grp_app
+  - changeSet:
+      id: GRP-004-least-privilege-runtime-ready-2026-12-06
+      author: GRP_DB
+      changes:
+        - sql:
+            sql: REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA grp FROM grp_app
+        - sql:
+            sql: REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA grp FROM grp_app
+        - sql:
+            sql: ALTER DEFAULT PRIVILEGES FOR ROLE grp_migration IN SCHEMA grp REVOKE ALL ON TABLES FROM grp_app
+        - sql:
+            sql: ALTER DEFAULT PRIVILEGES FOR ROLE grp_migration IN SCHEMA grp REVOKE ALL ON SEQUENCES FROM grp_app
+        - sql:
+            sql: GRANT SELECT (ticket_id, current_status) ON grp.tickets TO grp_app
+        - sqlFile:
+            path: runtime-ready-function.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+        - sql:
+            sql: REVOKE ALL ON FUNCTION grp.runtime_migration_ready() FROM PUBLIC
+        - sql:
+            sql: GRANT EXECUTE ON FUNCTION grp.runtime_migration_ready() TO grp_app

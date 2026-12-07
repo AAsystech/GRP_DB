@@ -1,19 +1,19 @@
-# Secrets and local settings
 .env
 .env.*
 !.env.example
 *.pem
 *.key
 *.p12
-
-# Local database state only; source schema artifacts remain trackable
+.liquibase/
+.tmp/
+__pycache__/
+*.py[cod]
+.venv/
 /.local-db/
 /pgdata/
 *.log
 tmp/
 *.tmp
-
-# Editor / OS state
 .idea/
 .vscode/
 .DS_Store
