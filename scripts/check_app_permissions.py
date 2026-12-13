@@ -1,4 +1,4 @@
-"""Verify the DEV-01 role has only its reviewed runtime read capability."""
+"""Verify identity access excludes password data and schema modification."""
 import os
 
 import psycopg
@@ -15,11 +15,11 @@ def verify(url: str) -> None:
         with connection.cursor() as cursor:
             cursor.execute("SELECT ticket_id, current_status FROM grp.tickets LIMIT 0")
             try:
-                cursor.execute("SELECT user_id FROM grp.users LIMIT 0")
+                cursor.execute("SELECT password_hash FROM grp.users LIMIT 0")
             except errors.InsufficientPrivilege:
                 connection.rollback()
             else:
-                raise AssertionError("grp_app can read a protected table")
+                raise AssertionError("grp_app can read legacy password hashes")
             try:
                 cursor.execute("CREATE TABLE grp.app_schema_write_probe(id integer)")
             except errors.InsufficientPrivilege:
@@ -30,7 +30,7 @@ def verify(url: str) -> None:
 
 def main() -> None:
     verify(os.environ["DATABASE_URL"])
-    print("Application role reads the runtime columns and cannot access protected tables or alter grp.")
+    print("Application role reads runtime columns and cannot read password hashes or alter grp.")
 
 
 if __name__ == "__main__":

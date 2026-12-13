@@ -1,9 +1,12 @@
-param([ValidateSet('start','migrate','verify','preview','stop')][string]$Action = 'start')
+param([ValidateSet('start','migrate','verify','preview','stop')][string]$Action = 'start', [string]$Project = 'grp-ready')
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $root = Split-Path -Parent $PSScriptRoot
 Push-Location $root
 try {
+  if ($Project -ne 'grp-ready' -and $Project -notmatch '^grpprovisiontest[0-9a-f]{12}$') { throw 'Unexpected local Compose project.' }
+  if ($env:COMPOSE_PROJECT_NAME -and $env:COMPOSE_PROJECT_NAME -ne $Project) { throw 'Compose project does not match the intended local database.' }
+  $env:COMPOSE_PROJECT_NAME = $Project
   if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Docker CLI is required.' }
   if ($env:DOCKER_HOST -and $env:DOCKER_HOST -notlike 'npipe://*') { throw 'GRP database lifecycle commands reject non-local DOCKER_HOST targets.' }
   $expectedCompose = [System.IO.Path]::GetFullPath((Join-Path $root 'docker-compose.yml'))
@@ -37,6 +40,9 @@ try {
       throw 'Portable baseline derivation failed; Liquibase was not run.'
     }
     if (-not (Test-Path -LiteralPath $portableBaseline -PathType Leaf)) { throw 'Portable baseline derivation produced no output; Liquibase was not run.' }
+    python scripts/verify-seed.py
+    if ($LASTEXITCODE -ne 0) { throw 'Reference seed verification failed; Liquibase was not run.' }
+    $containerId = & (Join-Path $PSScriptRoot 'assert-local-target.ps1') -ExpectedPort $hostPort -ExpectedProject $Project
     if ($Action -eq 'verify') {
       docker compose --profile tools run --rm liquibase validate
       if ($LASTEXITCODE -ne 0) { throw 'Liquibase validate failed.' }
@@ -46,8 +52,30 @@ try {
       if ($LASTEXITCODE -ne 0) { throw 'Liquibase update-sql failed.' }
     }
     else {
-      docker compose --profile tools run --rm liquibase update
-      if ($LASTEXITCODE -ne 0) { throw 'Liquibase update failed.' }
+      $lockPath = Join-Path $root '.tmp/migration.lock'
+      try { $migrationLock = [IO.File]::Open($lockPath, 'OpenOrCreate', 'ReadWrite', 'None') }
+      catch { throw 'Another local migration is already running.' }
+      $temporaryGrant = $false
+      try {
+        & (Join-Path $PSScriptRoot 'backup-local.ps1') -ContainerId $containerId
+        $hasCreate = docker compose exec -T postgres psql -U grp_admin -d grp_dev -At -v ON_ERROR_STOP=1 -c "SELECT has_database_privilege('grp_migration', 'grp_dev', 'CREATE')"
+        if ($LASTEXITCODE -ne 0 -or $hasCreate.Trim() -notin @('t','f')) { throw 'Could not validate migration privileges.' }
+        if ($hasCreate.Trim() -eq 'f') {
+          $grantResult = docker compose exec -T postgres psql -U grp_admin -d grp_dev -v ON_ERROR_STOP=1 -c 'GRANT CREATE ON DATABASE grp_dev TO grp_migration' 2>&1
+          if ($LASTEXITCODE -ne 0) { throw 'Could not provision local migration privilege.' }
+          $temporaryGrant = $true
+        }
+        docker compose --profile tools run --rm liquibase update
+        if ($LASTEXITCODE -ne 0) { throw 'Liquibase update failed.' }
+      } finally {
+        $revokeFailed = $false
+        if ($temporaryGrant) {
+          $revokeResult = docker compose exec -T postgres psql -U grp_admin -d grp_dev -v ON_ERROR_STOP=1 -c 'REVOKE CREATE ON DATABASE grp_dev FROM grp_migration' 2>&1
+          if ($LASTEXITCODE -ne 0) { $revokeFailed = $true }
+        }
+        $migrationLock.Dispose()
+        if ($revokeFailed) { throw 'Temporary migration privilege could not be revoked; inspect local role grants.' }
+      }
     }
   }
 } finally { Pop-Location }

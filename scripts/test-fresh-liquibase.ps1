@@ -13,7 +13,7 @@ try {
   docker compose exec -T postgres createdb -U grp_admin $dbName
   if ($LASTEXITCODE -ne 0) { throw 'Could not create disposable fresh-initialization database.' }
   $created = $true
-  docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1 -c "CREATE SCHEMA grp AUTHORIZATION grp_migration; CREATE SCHEMA liquibase AUTHORIZATION grp_migration; CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public; CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public; GRANT CONNECT ON DATABASE $dbName TO grp_app; GRANT USAGE ON SCHEMA grp TO grp_app;"
+  docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1 -c "CREATE SCHEMA grp AUTHORIZATION grp_migration; CREATE SCHEMA liquibase AUTHORIZATION grp_migration; CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public; CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public; GRANT CONNECT ON DATABASE $dbName TO grp_app; GRANT CREATE ON DATABASE $dbName TO grp_migration; GRANT USAGE ON SCHEMA grp TO grp_app;"
   if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the disposable fresh database.' }
   $url = "jdbc:postgresql://postgres:5432/${dbName}?currentSchema=grp"
   docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update
@@ -23,7 +23,124 @@ try {
   docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update
   if ($LASTEXITCODE -ne 0) { throw 'Repeated fresh Liquibase update failed.' }
   $state = docker compose exec -T postgres psql -U grp_admin -d $dbName -Atc "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='grp') || ',' || (SELECT count(*) FROM liquibase.databasechangelog)"
-  if ($LASTEXITCODE -ne 0 -or $state.Trim() -ne '22,3') { throw "Fresh database verification failed: $state" }
+  if ($LASTEXITCODE -ne 0 -or $state.Trim() -ne '38,16') { throw "Fresh database verification failed: $state" }
+  $reference = docker compose exec -T postgres psql -U grp_admin -d $dbName -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM grp.countries) || ',' || (SELECT count(*) FROM grp.departments) || ',' || (SELECT count(*) FROM grp.emp_roles) || ',' || (SELECT count(*) FROM grp.issue_categories) || ',' || (SELECT count(*) FROM grp.org_units) || ',' || (SELECT count(*) FROM grp.sys_user_roles) || ',' || (SELECT count(*) FROM grp.user_type) || ',' || (SELECT count(*) FROM grp.geo_areas WHERE source_org_unit_id IS NOT NULL) || ',' || (SELECT count(*) FROM grp.geo_areas WHERE source_org_unit_id IS NOT NULL AND btrim(name_en)='')"
+  if ($LASTEXITCODE -ne 0 -or $reference.Trim() -ne '2,7,17,19,118133,5,4,118133,148') { throw 'Reference dataset counts or blank-name preservation failed.' }
+  $config = @{}
+  Get-Content '.env' | ForEach-Object { if ($_ -match '^([^=]+)=(.*)$') { $config[$matches[1]] = $matches[2] } }
+  $dbPort = if ($env:POSTGRES_HOST_PORT) { $env:POSTGRES_HOST_PORT } else { $config['POSTGRES_HOST_PORT'] }
+  $previousUrl = $env:DATABASE_URL
+  $previousTestAdminUrl = $env:GRP_TEST_ADMIN_DATABASE_URL
+  $env:DATABASE_URL = "postgresql+psycopg://grp_app:$([uri]::EscapeDataString($config['APP_DB_PASSWORD']))@127.0.0.1:$dbPort/$dbName"
+  $env:GRP_TEST_ADMIN_DATABASE_URL = "postgresql+psycopg://$($config['POSTGRES_ADMIN_USER']):$([uri]::EscapeDataString($config['POSTGRES_ADMIN_PASSWORD']))@127.0.0.1:$dbPort/$dbName"
+  Push-Location (Join-Path $root '..\GRP_AIENGINE')
+  try {
+    & .\.venv\Scripts\python.exe ..\GRP_DB\scripts\test-geography-api.py
+    if ($LASTEXITCODE -ne 0) { throw 'Database-backed geographic API verification failed.' }
+    & .\.venv\Scripts\python.exe ..\GRP_DB\scripts\test-citizen-flow.py
+    if ($LASTEXITCODE -ne 0) { throw 'Synthetic citizen identity flow failed.' }
+  } finally { Pop-Location; $env:DATABASE_URL = $previousUrl; $env:GRP_TEST_ADMIN_DATABASE_URL = $previousTestAdminUrl }
+  $probe = @'
+BEGIN;
+SELECT set_config('grp.correlation_id','00000000-0000-4000-8000-000000000001',true);
+INSERT INTO grp.users(first_name,last_name) VALUES ('Synthetic','Citizen');
+INSERT INTO grp.user_contacts(user_id,channel,normalized_value,verified_at)
+  SELECT user_id,'SMS','+12025550123',now() FROM grp.users WHERE first_name='Synthetic' AND last_name='Citizen';
+DO $$
+DECLARE country bigint; root bigint; state bigint; district bigint; subdistrict bigint; localbody bigint; city bigint; village bigint; citizen bigint;
+BEGIN
+  BEGIN
+    INSERT INTO grp.user_contacts(user_id,channel,normalized_value)
+      SELECT user_id,'SMS','+12025550123' FROM grp.users WHERE first_name='Synthetic';
+    RAISE EXCEPTION 'duplicate contact unexpectedly accepted';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+  IF EXISTS (SELECT 1 FROM grp.users WHERE first_name='Synthetic' AND account_state <> 'PENDING') THEN
+    RAISE EXCEPTION 'new synthetic account unexpectedly active';
+  END IF;
+  IF has_table_privilege('grp_app','grp.user_contacts','UPDATE') OR
+     has_table_privilege('grp_app','grp.user_role_grants','INSERT') OR
+     has_table_privilege('grp_app','grp_audit.events','SELECT') THEN
+    RAISE EXCEPTION 'unexpected application privilege';
+  END IF;
+  IF (SELECT count(*) FROM grp_audit.events WHERE correlation_id='00000000-0000-4000-8000-000000000001') <> 2 THEN
+    RAISE EXCEPTION 'missing transactional audit events';
+  END IF;
+  PERFORM set_config('grp.correlation_id','',true);
+  BEGIN
+    UPDATE grp.users SET first_name='Changed' WHERE first_name='Synthetic';
+    RAISE EXCEPTION 'write without audit context unexpectedly accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+  IF NOT EXISTS (SELECT 1 FROM grp.users WHERE first_name='Synthetic') THEN
+    RAISE EXCEPTION 'failed audit did not roll back business write';
+  END IF;
+  PERFORM set_config('grp.correlation_id','00000000-0000-4000-8000-000000000001',true);
+  BEGIN
+    UPDATE grp.users SET account_state='ACTIVE' WHERE first_name='Synthetic';
+    SET CONSTRAINTS ALL IMMEDIATE;
+    RAISE EXCEPTION 'activation without an address unexpectedly succeeded';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  INSERT INTO grp.countries(country_code,country_name,is_service_country) VALUES ('ZZ','Synthetic country',true) RETURNING country_id INTO country;
+  INSERT INTO grp.geo_areas(country_id,area_kind,official_code,name_en,source_name,source_version) VALUES (country,'COUNTRY','root','Synthetic','test','1') RETURNING area_id INTO root;
+  INSERT INTO grp.geo_areas(country_id,parent_area_id,area_kind,official_code,name_en,source_name,source_version) VALUES (country,root,'STATE','state','Synthetic','test','1') RETURNING area_id INTO state;
+  INSERT INTO grp.geo_areas(country_id,parent_area_id,area_kind,official_code,name_en,source_name,source_version) VALUES (country,state,'DISTRICT','district','Synthetic','test','1') RETURNING area_id INTO district;
+  INSERT INTO grp.geo_areas(country_id,parent_area_id,area_kind,official_code,name_en,source_name,source_version) VALUES (country,district,'SUB_DISTRICT','subdistrict','Synthetic','test','1') RETURNING area_id INTO subdistrict;
+  INSERT INTO grp.geo_areas(country_id,parent_area_id,area_kind,official_code,name_en,source_name,source_version) VALUES (country,subdistrict,'LOCAL_BODY','local','Synthetic','test','1') RETURNING area_id INTO localbody;
+  INSERT INTO grp.geo_areas(country_id,parent_area_id,area_kind,official_code,name_en,source_name,source_version) VALUES (country,subdistrict,'CITY','city','Synthetic','test','1') RETURNING area_id INTO city;
+  INSERT INTO grp.geo_areas(country_id,parent_area_id,area_kind,official_code,name_en,source_name,source_version) VALUES (country,localbody,'VILLAGE','village','Synthetic','test','1') RETURNING area_id INTO village;
+  BEGIN
+    UPDATE grp.geo_areas SET parent_area_id=city WHERE area_id=state;
+    RAISE EXCEPTION 'geographic cycle unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  SELECT user_id INTO citizen FROM grp.users WHERE first_name='Synthetic';
+  BEGIN
+    INSERT INTO grp.user_addresses(user_id,country_id,state_area_id,district_area_id,sub_district_area_id,local_body_area_id,city_area_id,address_line1,postal_code)
+    VALUES (citizen,country,district,state,subdistrict,localbody,city,'Synthetic','12345');
+    RAISE EXCEPTION 'invalid geographic types unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  INSERT INTO grp.user_addresses(user_id,country_id,state_area_id,district_area_id,sub_district_area_id,local_body_area_id,city_area_id,address_line1,postal_code)
+  VALUES (citizen,country,state,district,subdistrict,localbody,city,'Synthetic','12345');
+  UPDATE grp.user_addresses SET city_area_id=village WHERE user_id=citizen;
+  UPDATE grp.users SET account_state='ACTIVE' WHERE user_id=citizen;
+  SET CONSTRAINTS ALL IMMEDIATE;
+  INSERT INTO grp.auth_sessions(session_id,user_id,token_digest,expires_at)
+    SELECT '00000000-0000-4000-8000-000000000002',user_id,decode(repeat('01',32),'hex'),now() + interval '1 hour'
+    FROM grp.users WHERE first_name='Synthetic';
+  UPDATE grp.users SET account_state='DEACTIVATED' WHERE first_name='Synthetic';
+  IF NOT EXISTS (SELECT 1 FROM grp.auth_sessions WHERE session_id='00000000-0000-4000-8000-000000000002' AND revoked_at IS NOT NULL) THEN
+    RAISE EXCEPTION 'deactivation did not revoke session';
+  END IF;
+END $$;
+ROLLBACK;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM grp_audit.events WHERE correlation_id='00000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'audit event survived transaction rollback';
+  END IF;
+END $$;
+BEGIN;
+SET LOCAL ROLE grp_app;
+SELECT grp_audit.record_auth_failure('00000000-0000-4000-8000-000000000006','INVALID');
+DO $$ BEGIN
+  BEGIN
+    PERFORM grp_audit.record_auth_failure('00000000-0000-4000-8000-000000000006','unexpected');
+    RAISE EXCEPTION 'invalid authentication audit reason unexpectedly accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM grp_audit.events WHERE correlation_id='00000000-0000-4000-8000-000000000006' AND action='AUTH_FAILURE') <> 1 THEN
+    RAISE EXCEPTION 'authentication failure audit missing or duplicated';
+  END IF;
+END $$;
+ROLLBACK;
+'@
+  $probe | docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1
+  if ($LASTEXITCODE -ne 0) { throw 'Identity integrity or application privilege probe failed.' }
   Write-Host "Fresh transactional Liquibase initialization verified in disposable database $dbName."
 } finally {
   if ($created) { docker compose exec -T postgres dropdb -U grp_admin --if-exists $dbName | Out-Null }

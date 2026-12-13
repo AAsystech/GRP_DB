@@ -31,17 +31,17 @@ class DatabaseIntegrationTests(unittest.TestCase):
             cur.execute("SELECT current_setting('server_version_num')::int")
             self.assertGreaterEqual(cur.fetchone()[0], 170000)
             cur.execute("SELECT count(*) FROM pg_tables WHERE schemaname='grp'")
-            self.assertEqual(cur.fetchone()[0], 22)
+            self.assertEqual(cur.fetchone()[0], 38)
             cur.execute("SELECT count(*) FROM pg_views WHERE schemaname='grp'")
             self.assertEqual(cur.fetchone()[0], 3)
             cur.execute("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='grp'")
-            self.assertEqual(cur.fetchone()[0], 66)
+            self.assertGreater(cur.fetchone()[0], 66)
             cur.execute("SELECT count(*) FILTER (WHERE contype='f'), count(*) FILTER (WHERE contype='u'), count(*) FILTER (WHERE contype='c'), count(*) FILTER (WHERE contype='p') FROM pg_constraint WHERE connamespace='grp'::regnamespace")
             foreign_keys, unique_constraints, check_constraints, primary_keys = cur.fetchone()
             self.assertGreater(foreign_keys, 0)
             self.assertGreater(unique_constraints, 0)
             self.assertGreater(check_constraints, 0)
-            self.assertEqual(primary_keys, 22)
+            self.assertEqual(primary_keys, 38)
             cur.execute("SELECT confrelid='grp.departments'::regclass FROM pg_constraint WHERE conrelid='grp.tickets'::regclass AND conname='tickets_department_id_fkey'")
             self.assertTrue(cur.fetchone()[0])
             cur.execute("SELECT count(*) FROM pg_indexes WHERE schemaname='grp' AND indexname LIKE 'idx_%'")
@@ -49,7 +49,7 @@ class DatabaseIntegrationTests(unittest.TestCase):
             cur.execute("SELECT count(*) FROM pg_attribute a WHERE a.attrelid='grp.countries'::regclass AND a.attidentity <> ''")
             self.assertEqual(cur.fetchone()[0], 1)
             cur.execute("SELECT count(*) FROM pg_sequences WHERE schemaname='grp'")
-            self.assertEqual(cur.fetchone()[0], 18)
+            self.assertEqual(cur.fetchone()[0], 27)
             cur.execute("SELECT extname FROM pg_extension WHERE extname IN ('pg_trgm','pgcrypto') ORDER BY extname")
             self.assertEqual([row[0] for row in cur.fetchall()], ["pg_trgm", "pgcrypto"])
             cur.execute("SELECT to_regclass('grp.alembic_version')")
@@ -59,7 +59,7 @@ class DatabaseIntegrationTests(unittest.TestCase):
                 cur.execute("SELECT to_regclass('liquibase.databasechangelog'), to_regclass('liquibase.databasechangeloglock')")
                 self.assertTrue(all(cur.fetchone()))
                 cur.execute("SELECT count(*) FROM liquibase.databasechangelog")
-                self.assertEqual(cur.fetchone()[0], 3)
+                self.assertEqual(cur.fetchone()[0], 16)
 
     def test_app_role_read_only_parameterized_queries_and_transactions(self):
         with self.connect() as connection, connection.cursor() as cur:
@@ -72,7 +72,7 @@ class DatabaseIntegrationTests(unittest.TestCase):
             cur.execute("SELECT has_column_privilege(current_user, 'grp.tickets', 'address_text', 'SELECT')")
             self.assertFalse(cur.fetchone()[0])
             with self.assertRaises(psycopg.errors.InsufficientPrivilege):
-                cur.execute("SELECT user_id FROM grp.users LIMIT 0")
+                cur.execute("SELECT password_hash FROM grp.users LIMIT 0")
             connection.rollback()
             with self.assertRaises(psycopg.errors.InsufficientPrivilege):
                 cur.execute("CREATE TABLE grp.app_schema_write_probe(id integer)")

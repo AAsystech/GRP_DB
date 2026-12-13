@@ -1,0 +1,13 @@
+{
+  "source": "Owner-provided Neon development reference export; supplied 2026-12-13",
+  "status": "Owner-approved initial reference data; no claims about current government policy",
+  "files": {
+    "countries.csv": {"rows": 2, "sha256": "49c450877dc9ee5a43bfd026b5fe5ddff5e343d2ac4aa6bc787f80aa33b3b6e2"},
+    "departments.csv": {"rows": 7, "sha256": "e9d79bede3d3efee2b271ab9cafe1ccee159dc5dc97617fcec50c4ed55f7006c"},
+    "emp_roles.csv": {"rows": 17, "sha256": "708cf7000febe298fa8d80cd5c363f9082bed6b16ca41a1bd82cc45c01458e44"},
+    "issue_categories.csv": {"rows": 19, "sha256": "b929d573366b892e6e5c8d6c61274cb28c776be852bbbe6e8d7dd5bf13a5f666"},
+    "org_units.csv": {"rows": 118133, "sha256": "7778eb27ecf26ed1623d1433777dd48924fcd610b91c898405da63e5355968c2"},
+    "sys_user_roles.csv": {"rows": 5, "sha256": "7ce89fa7ae80c783bade02d2ec82382ce93efe51e85c5164755b462533e0d753"},
+    "user_type.csv": {"rows": 4, "sha256": "ca5e3dd9a37c7017e57dcd366252037aba2d3e91a3e8d470eb10eb46adc94f2d"}
+  }
+}

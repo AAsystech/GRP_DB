@@ -1,0 +1,66 @@
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
+$root = Split-Path -Parent $PSScriptRoot
+Push-Location $root
+$dbName = 'grp_upgrade_test_' + [guid]::NewGuid().ToString('N').Substring(0, 10)
+$created = $false
+try {
+  & .\scripts\local-db.ps1 -Action start
+  if ($LASTEXITCODE -ne 0) { throw 'Could not start local PostgreSQL.' }
+  python scripts/derive_portable_baseline.py --output .tmp/portable-baseline.sql
+  if ($LASTEXITCODE -ne 0) { throw 'Approved baseline verification failed.' }
+  docker compose exec -T postgres createdb -U grp_admin $dbName
+  if ($LASTEXITCODE -ne 0) { throw 'Could not create disposable upgrade database.' }
+  $created = $true
+  docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1 -c "CREATE SCHEMA grp AUTHORIZATION grp_migration; CREATE SCHEMA liquibase AUTHORIZATION grp_migration; CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public; CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public; GRANT CONNECT ON DATABASE $dbName TO grp_app; GRANT CREATE ON DATABASE $dbName TO grp_migration; GRANT USAGE ON SCHEMA grp TO grp_app;"
+  if ($LASTEXITCODE -ne 0) { throw 'Could not prepare disposable upgrade database.' }
+  $url = "jdbc:postgresql://postgres:5432/${dbName}?currentSchema=grp"
+  docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update-count --count=3
+  if ($LASTEXITCODE -ne 0) { throw 'Could not install the GRP-004 baseline.' }
+  $seed = @'
+INSERT INTO grp.countries(country_id,country_code,country_name,is_service_country) OVERRIDING SYSTEM VALUE VALUES (999,'ZZ','Synthetic country',true);
+INSERT INTO grp.users(email,password_hash,first_name,last_name,address_line1,city,state,postal_code,sub_district,district,local_body,country_id,is_verified)
+SELECT 'synthetic@example.invalid','synthetic-hash','Synthetic','Existing','Example','City','State','12345','Subdistrict','District','Local body',country_id,true FROM grp.countries WHERE country_code='ZZ';
+'@
+  $seed | docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1
+  if ($LASTEXITCODE -ne 0) { throw 'Could not insert synthetic legacy user.' }
+  docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update
+  if ($LASTEXITCODE -ne 0) { throw 'Liquibase populated upgrade failed.' }
+  $verify = @'
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM grp.users WHERE first_name='Synthetic' AND email='synthetic@example.invalid'
+    AND password_hash='synthetic-hash' AND is_verified IS TRUE AND account_state='PENDING') THEN
+    RAISE EXCEPTION 'legacy user changed during upgrade';
+  END IF;
+  IF EXISTS (SELECT 1 FROM grp.user_contacts) OR EXISTS (SELECT 1 FROM grp.user_addresses) THEN
+    RAISE EXCEPTION 'legacy contact or address was implicitly trusted or copied';
+  END IF;
+END $$;
+'@
+  $verify | docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1
+  if ($LASTEXITCODE -ne 0) { throw 'Legacy preservation verification failed.' }
+  $challenge = "INSERT INTO grp.auth_challenges(challenge_id,purpose,channel,contact_hmac,binding_hmac,key_id,state,expires_at) VALUES ('00000000-0000-4000-8000-000000000003','LOGIN','SMS',decode(repeat('01',32),'hex'),decode(repeat('02',32),'hex'),'synthetic','PENDING',now()+interval '5 minutes');"
+  docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1 -c $challenge
+  if ($LASTEXITCODE -ne 0) { throw 'Could not prepare synthetic challenge.' }
+  $claim = "BEGIN; WITH claimed AS (UPDATE grp.auth_challenges SET state='VERIFYING' WHERE challenge_id='00000000-0000-4000-8000-000000000003' AND state='PENDING' RETURNING challenge_id) SELECT count(*) FROM claimed; SELECT pg_sleep(1); COMMIT;"
+  $jobs = 1..2 | ForEach-Object {
+    Start-Job -ArgumentList $root,$dbName,$claim -ScriptBlock {
+      param($directory,$database,$sql)
+      Set-Location -LiteralPath $directory
+      $result = docker compose exec -T postgres psql -U grp_admin -d $database -qAt -v ON_ERROR_STOP=1 -c $sql
+      if ($LASTEXITCODE -ne 0) { throw 'Challenge claim query failed.' }
+      $result | Where-Object { $_ -match '^[01]$' }
+    }
+  }
+  try {
+    $results = @($jobs | Wait-Job | Receive-Job)
+    if ($results.Count -ne 2 -or (@($results | Where-Object { $_ -eq '1' }).Count -ne 1) -or (@($results | Where-Object { $_ -eq '0' }).Count -ne 1)) {
+      throw 'Concurrent challenge claim did not have exactly one winner.'
+    }
+  } finally { $jobs | Remove-Job -Force -ErrorAction SilentlyContinue }
+  Write-Host 'Concurrent challenge claim yielded exactly one winner.'
+  Write-Host 'Populated synthetic upgrade preserved legacy user values without claiming contacts.'
+} finally {
+  if ($created) { docker compose exec -T postgres dropdb -U grp_admin --if-exists $dbName | Out-Null }
+  Pop-Location
+}
