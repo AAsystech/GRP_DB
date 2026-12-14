@@ -35,6 +35,20 @@ DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM grp.user_contacts) OR EXISTS (SELECT 1 FROM grp.user_addresses) THEN
     RAISE EXCEPTION 'legacy contact or address was implicitly trusted or copied';
   END IF;
+  IF (SELECT count(*) FROM grp.application_roles) <> 3 OR EXISTS (SELECT 1 FROM grp.user_application_role_grants) THEN
+    RAISE EXCEPTION 'application role catalog missing or a privileged account was implicitly granted';
+  END IF;
+  IF to_regprocedure('grp_api.admin_provision_staff(text,text,text,text,text,bigint,bigint,text,bigint[])') IS NULL OR
+     NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='auth_challenges_purpose_check'
+       AND pg_get_constraintdef(oid) LIKE '%STAFF_VERIFY%') THEN
+    RAISE EXCEPTION 'staff provisioning or independent verification support missing';
+  END IF;
+  IF to_regprocedure('grp_api.admin_provision_citizen(text,text,text,text,bigint,bigint,bigint,bigint,bigint,bigint,text,text,text,text)') IS NULL OR
+     to_regprocedure('grp_api.activate_provisioned_citizen(bigint,uuid)') IS NULL OR
+     NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='auth_challenges_purpose_check'
+       AND pg_get_constraintdef(oid) LIKE '%CITIZEN_VERIFY%') THEN
+    RAISE EXCEPTION 'administrator citizen provisioning or verification support missing';
+  END IF;
 END $$;
 '@
   $verify | docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1

@@ -1,5 +1,7 @@
 # Supplied schema provenance and handling
 
+Current incremental identity implementation evidence is recorded in [GRP-010 administrator-created citizen accounts](GRP-010-administrator-citizen-provisioning.md). It does not alter the approved baseline artifact.
+
 ## Current development authority
 
 The project owner has since approved `GRP_DB/baseline/schema.sql` as the sole starting baseline for future database development. It is the unmodified 43,073-byte workspace export with SHA-256 `163ada722f51b7810469dfd91e1e66830bce6279b98e6c3dce12d4c0aca4df98`. The older `_reference/schema.sql` record below is retained as historical evidence only; it is superseded and must not be compared, reconciled, or used for GRP-004 development. The hosted branch match remains owner-confirmed and was not independently checked.

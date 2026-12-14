@@ -228,3 +228,48 @@ databaseChangeLog:
             path: citizen-email-verification.sql
             relativeToChangelogFile: true
             splitStatements: false
+  - changeSet:
+      id: GRP-006-citizen-grievance-intake-2026-12-13
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: grievance-intake.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-007-application-access-roles-2026-12-13
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: application-access-roles.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-008-first-administrator-bootstrap-2026-12-13
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: first-admin-bootstrap.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-009-administrator-staff-provisioning-2026-12-13
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: administrator-staff-provisioning.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-010-administrator-citizen-provisioning-2026-12-13
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: administrator-citizen-provisioning.sql
+            relativeToChangelogFile: true
+            splitStatements: false

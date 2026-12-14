@@ -1,9 +1,10 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $PSNativeCommandUseErrorActionPreference = $false
 Push-Location $root
 $dbName = 'grp_fresh_test_' + [guid]::NewGuid().ToString('N').Substring(0, 10)
 $created = $false
+$verified = $false
 try {
   if (-not (Test-Path '.env')) { throw 'Create GRP_DB/.env with local-only passwords first.' }
   & .\scripts\local-db.ps1 -Action start
@@ -23,7 +24,7 @@ try {
   docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update
   if ($LASTEXITCODE -ne 0) { throw 'Repeated fresh Liquibase update failed.' }
   $state = docker compose exec -T postgres psql -U grp_admin -d $dbName -Atc "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='grp') || ',' || (SELECT count(*) FROM liquibase.databasechangelog)"
-  if ($LASTEXITCODE -ne 0 -or $state.Trim() -ne '38,16') { throw "Fresh database verification failed: $state" }
+  if ($LASTEXITCODE -ne 0 -or $state.Trim() -ne '44,21') { throw "Fresh database verification failed: $state" }
   $reference = docker compose exec -T postgres psql -U grp_admin -d $dbName -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM grp.countries) || ',' || (SELECT count(*) FROM grp.departments) || ',' || (SELECT count(*) FROM grp.emp_roles) || ',' || (SELECT count(*) FROM grp.issue_categories) || ',' || (SELECT count(*) FROM grp.org_units) || ',' || (SELECT count(*) FROM grp.sys_user_roles) || ',' || (SELECT count(*) FROM grp.user_type) || ',' || (SELECT count(*) FROM grp.geo_areas WHERE source_org_unit_id IS NOT NULL) || ',' || (SELECT count(*) FROM grp.geo_areas WHERE source_org_unit_id IS NOT NULL AND btrim(name_en)='')"
   if ($LASTEXITCODE -ne 0 -or $reference.Trim() -ne '2,7,17,19,118133,5,4,118133,148') { throw 'Reference dataset counts or blank-name preservation failed.' }
   $config = @{}
@@ -51,33 +52,55 @@ DECLARE country bigint; root bigint; state bigint; district bigint; subdistrict 
 BEGIN
   BEGIN
     INSERT INTO grp.user_contacts(user_id,channel,normalized_value)
-      SELECT user_id,'SMS','+12025550123' FROM grp.users WHERE first_name='Synthetic';
+      SELECT user_id,'SMS','+12025550123' FROM grp.users WHERE first_name='Synthetic' AND last_name='Citizen';
     RAISE EXCEPTION 'duplicate contact unexpectedly accepted';
   EXCEPTION WHEN unique_violation THEN NULL;
   END;
-  IF EXISTS (SELECT 1 FROM grp.users WHERE first_name='Synthetic' AND account_state <> 'PENDING') THEN
+  IF EXISTS (SELECT 1 FROM grp.users WHERE first_name='Synthetic' AND last_name='Citizen' AND account_state <> 'PENDING') THEN
     RAISE EXCEPTION 'new synthetic account unexpectedly active';
   END IF;
   IF has_table_privilege('grp_app','grp.user_contacts','UPDATE') OR
      has_table_privilege('grp_app','grp.user_role_grants','INSERT') OR
-     has_table_privilege('grp_app','grp_audit.events','SELECT') THEN
+     has_table_privilege('grp_app','grp_audit.events','SELECT') OR
+     has_table_privilege('grp_app','grp.grievance_submissions','SELECT') OR
+     has_table_privilege('grp_app','grp.grievance_submissions','INSERT') OR
+     has_table_privilege('grp_app','grp.application_roles','SELECT') OR
+     has_table_privilege('grp_app','grp.application_role_permissions','SELECT') OR
+     has_table_privilege('grp_app','grp.user_application_role_grants','INSERT') OR
+     has_table_privilege('grp_app','grp.users','INSERT') OR
+     has_column_privilege('grp_app','grp.staff_profiles','designation','SELECT') OR
+     NOT has_column_privilege('grp_app','grp.staff_profiles','employment_status','SELECT') OR
+     has_column_privilege('grp_app','grp.staff_profiles','employment_status','UPDATE') OR
+     has_column_privilege('grp_app','grp.tickets','description','SELECT') OR
+     has_table_privilege('grp_app','grp.tickets','INSERT') OR
+     NOT has_function_privilege('grp_app','grp_api.create_grievance(bigint,uuid,uuid,bytea,text,text,character varying,bigint,character varying)'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.current_application_access()'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.admin_staff_options()'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.admin_provision_staff(text,text,text,text,text,bigint,bigint,text,bigint[])'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.activate_verified_staff(bigint,uuid)'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.admin_provision_citizen(text,text,text,text,bigint,bigint,bigint,bigint,bigint,bigint,text,text,text,text)'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.activate_provisioned_citizen(bigint,uuid)'::regprocedure,'EXECUTE') THEN
     RAISE EXCEPTION 'unexpected application privilege';
+  END IF;
+  IF (SELECT count(*) FROM grp.application_roles) <> 3 OR
+     (SELECT count(*) FROM grp.application_role_permissions) <> 5 THEN
+    RAISE EXCEPTION 'application roles or permission mappings are incomplete';
   END IF;
   IF (SELECT count(*) FROM grp_audit.events WHERE correlation_id='00000000-0000-4000-8000-000000000001') <> 2 THEN
     RAISE EXCEPTION 'missing transactional audit events';
   END IF;
   PERFORM set_config('grp.correlation_id','',true);
   BEGIN
-    UPDATE grp.users SET first_name='Changed' WHERE first_name='Synthetic';
+    UPDATE grp.users SET first_name='Changed' WHERE first_name='Synthetic' AND last_name='Citizen';
     RAISE EXCEPTION 'write without audit context unexpectedly accepted';
   EXCEPTION WHEN invalid_parameter_value THEN NULL;
   END;
-  IF NOT EXISTS (SELECT 1 FROM grp.users WHERE first_name='Synthetic') THEN
+  IF NOT EXISTS (SELECT 1 FROM grp.users WHERE first_name='Synthetic' AND last_name='Citizen') THEN
     RAISE EXCEPTION 'failed audit did not roll back business write';
   END IF;
   PERFORM set_config('grp.correlation_id','00000000-0000-4000-8000-000000000001',true);
   BEGIN
-    UPDATE grp.users SET account_state='ACTIVE' WHERE first_name='Synthetic';
+    UPDATE grp.users SET account_state='ACTIVE' WHERE first_name='Synthetic' AND last_name='Citizen';
     SET CONSTRAINTS ALL IMMEDIATE;
     RAISE EXCEPTION 'activation without an address unexpectedly succeeded';
   EXCEPTION WHEN check_violation THEN NULL;
@@ -95,7 +118,7 @@ BEGIN
     RAISE EXCEPTION 'geographic cycle unexpectedly accepted';
   EXCEPTION WHEN check_violation THEN NULL;
   END;
-  SELECT user_id INTO citizen FROM grp.users WHERE first_name='Synthetic';
+  SELECT user_id INTO citizen FROM grp.users WHERE first_name='Synthetic' AND last_name='Citizen';
   BEGIN
     INSERT INTO grp.user_addresses(user_id,country_id,state_area_id,district_area_id,sub_district_area_id,local_body_area_id,city_area_id,address_line1,postal_code)
     VALUES (citizen,country,district,state,subdistrict,localbody,city,'Synthetic','12345');
@@ -109,8 +132,8 @@ BEGIN
   SET CONSTRAINTS ALL IMMEDIATE;
   INSERT INTO grp.auth_sessions(session_id,user_id,token_digest,expires_at)
     SELECT '00000000-0000-4000-8000-000000000002',user_id,decode(repeat('01',32),'hex'),now() + interval '1 hour'
-    FROM grp.users WHERE first_name='Synthetic';
-  UPDATE grp.users SET account_state='DEACTIVATED' WHERE first_name='Synthetic';
+    FROM grp.users WHERE first_name='Synthetic' AND last_name='Citizen';
+  UPDATE grp.users SET account_state='DEACTIVATED' WHERE first_name='Synthetic' AND last_name='Citizen';
   IF NOT EXISTS (SELECT 1 FROM grp.auth_sessions WHERE session_id='00000000-0000-4000-8000-000000000002' AND revoked_at IS NOT NULL) THEN
     RAISE EXCEPTION 'deactivation did not revoke session';
   END IF;
@@ -142,7 +165,10 @@ ROLLBACK;
   $probe | docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1
   if ($LASTEXITCODE -ne 0) { throw 'Identity integrity or application privilege probe failed.' }
   Write-Host "Fresh transactional Liquibase initialization verified in disposable database $dbName."
+  $verified = $true
 } finally {
-  if ($created) { docker compose exec -T postgres dropdb -U grp_admin --if-exists $dbName | Out-Null }
+  $keepFailedDatabase = $created -and -not $verified -and $env:GRP_KEEP_FAILED_FRESH_DB -eq '1'
+  if ($created -and -not $keepFailedDatabase) { docker compose exec -T postgres dropdb -U grp_admin --if-exists $dbName | Out-Null }
+  elseif ($keepFailedDatabase) { Write-Host "Retained failed disposable database for debugging: $dbName" }
   Pop-Location
 }
