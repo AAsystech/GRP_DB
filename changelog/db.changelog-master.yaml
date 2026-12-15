@@ -273,3 +273,39 @@ databaseChangeLog:
             path: administrator-citizen-provisioning.sql
             relativeToChangelogFile: true
             splitStatements: false
+  - changeSet:
+      id: GRP-011-ai-first-grievance-workflows-2026-12-14
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: grievance-ai-workflow.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-012-bounded-audit-context-2026-12-14
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: audit-event-metadata.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-013-staff-case-workspace-2026-12-14
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: staff-workflow.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-014-approved-plan-work-start-2026-12-14
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: staff-progress.sql
+            relativeToChangelogFile: true
+            splitStatements: false

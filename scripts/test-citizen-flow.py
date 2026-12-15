@@ -1,6 +1,8 @@
 """Synthetic OTP provider, real FastAPI and disposable PostgreSQL integration."""
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+import base64
+import json
 import os
 import sys
 import uuid
@@ -15,7 +17,26 @@ from pydantic import SecretStr
 import grp_app.main as main
 from grp_app.citizen_identity import CitizenIdentity, IdentityFailure
 from grp_app.providers import ProviderError
+from grp_app.intake_ai import CaseProcessingRecommendation
 from grp_app.identity_contracts import session_digest
+
+synthetic_staff_id = None
+
+
+def build_test_admin_engine():
+    admin_url = os.environ.get('GRP_TEST_ADMIN_DATABASE_URL')
+    if admin_url is None:
+        from dotenv import dotenv_values
+        config = dotenv_values(Path(__file__).resolve().parents[1] / '.env')
+        admin_url = URL.create('postgresql+psycopg', username=config['POSTGRES_ADMIN_USER'],
+                               password=config['POSTGRES_ADMIN_PASSWORD'], host='127.0.0.1',
+                               port=main.engine.url.port, database=main.engine.url.database)
+    test_admin = create_engine(admin_url)
+    assert test_admin.url.database.startswith('grp_fresh_test_')
+    return test_admin
+
+
+admin = build_test_admin_engine()
 
 
 class SyntheticProvider:
@@ -52,7 +73,10 @@ with main.engine.connect() as connection:
 provider = SyntheticProvider()
 service = CitizenIdentity(main.engine, provider, bytes([1])*32, bytes([2])*32, bytes([3])*32)
 main.identity_service = lambda: service
-profile = {'first_name':'FlowTest', 'last_name':'Synthetic', 'mobile':'+12025550198', 'email':'synthetic@example.invalid',
+run_suffix = uuid.uuid4().hex[:12]
+profile = {'first_name':'FlowTest', 'last_name':'Synthetic',
+           'mobile':'+1202'+f'{uuid.uuid4().int % 10_000_000:07d}',
+           'email':f'flow-{run_suffix}@example.invalid',
            'country_id':1, 'state_area_id':areas['state_id'], 'district_area_id':areas['district_id'],
            'sub_district_area_id':areas['sub_id'], 'local_body_area_id':areas['local_id'],
            'city_area_id':areas['village_id'], 'address_line1':'Synthetic address', 'postal_code':'500001', 'language':'en'}
@@ -80,6 +104,7 @@ with TestClient(main.app) as client:
     assert 'httponly' in verified.headers['set-cookie'].lower()
     result = client.get('/api/v1/identity/me')
     assert result.status_code == 200 and result.json()['first_name'] == 'FlowTest'
+    flow_actor_id = result.json()['user_id']
     assert result.json()['email_verified'] is False
     access = client.get('/api/v1/identity/access')
     assert access.status_code == 200 and access.json() == {'roles': [], 'permissions': []}
@@ -90,18 +115,46 @@ with TestClient(main.app) as client:
             pass
         def structured_chat(self, model, messages, output_type, providers):
             assert providers == []
-            assert 'synthetic water interruption' in messages[1]['content'].casefold()
+            if output_type is CaseProcessingRecommendation:
+                body = json.loads(messages[1]['content'])
+                context = body['database_context']
+                assert context['active_department_candidates']
+                assert any(item['user_id'] == synthetic_staff_id for item in context['eligible_staff_candidates'])
+                return CaseProcessingRecommendation(lead_department_id=2, officer_user_id=synthetic_staff_id,
+                    priority='MEDIUM', proposed_actions=[{'description':'Inspect the reported water service area.',
+                    'evidence_to_collect':['Service inspection note']}],
+                    citizen_message='Your report has been assigned for review.',
+                    officer_message='Review the synthetic water service report.', requires_human_review=False)
+            body = messages[1]['content'].casefold()
+            assert 'synthetic water interruption' in body or 'నీటి సరఫరా నిలిచిపోయింది' in body
+            if 'నీటి సరఫరా నిలిచిపోయింది' in body:
+                return IntakeUnderstanding(language='te', subject='నీటి సరఫరా సమస్య',
+                    summary='నీటి సరఫరా అంతరాయాన్ని పౌరుడు నివేదించారు.',
+                    clarification_question='ఇది ఎప్పుడు ప్రారంభమైంది?', uncertainty=None)
             return IntakeUnderstanding(language='en', subject='Water interruption',
                 summary='The citizen reports a water interruption.',
                 clarification_question='When did it begin?', uncertainty=None)
+        def transcribe(self, model, audio, audio_format, language, providers):
+            assert audio == b'synthetic-audio-only' and audio_format == 'webm'
+            assert language == 'te' and providers == []
+            return 'మా ప్రాంతంలో నీటి సరఫరా నిలిచిపోయింది'
     main.OpenRouterClient = SyntheticOpenRouter
     main.settings.openrouter_enabled = True
     main.settings.openrouter_api_key = SecretStr('synthetic-key')
     main.settings.openrouter_allowed_providers = ''
+    main.settings.openrouter_grievance_content_approved = True
+    main.settings.openrouter_grievance_approval_reference = 'synthetic-test-only'
     ai = client.post('/api/v1/ai/intake/understanding', json={
-        'text':'Synthetic water interruption near the test building.', 'language':'en'})
+        'text':'Synthetic water interruption near the test building.', 'language':'en',
+        'external_ai_consent':True})
     assert ai.status_code == 200, ai.status_code
     assert ai.json()['subject'] == 'Water interruption'
+    voice = client.post('/api/v1/ai/intake/voice', json={
+        'audio_base64':base64.b64encode(b'synthetic-audio-only').decode('ascii'),
+        'audio_format':'webm','language':'te','external_ai_consent':True})
+    assert voice.status_code == 200, voice.status_code
+    assert voice.json()['language'] == 'te'
+    assert voice.json()['transcript'] == 'మా ప్రాంతంలో నీటి సరఫరా నిలిచిపోయింది'
     submission = {'idempotency_key':str(uuid.uuid4()), 'title':'Synthetic water interruption',
         'description':'Synthetic water interruption near the test building.', 'language':'en',
         'incident_area_id':areas['village_id'], 'source_channel':'WEB'}
@@ -188,6 +241,7 @@ with TestClient(main.app) as client:
         citizen_me = unauthenticated.get('/api/v1/identity/me')
         assert citizen_me.status_code == 200 and citizen_me.json()['first_name'] == 'AdminCreated'
         assert citizen_me.json()['address_line1'] == citizen_profile['address_line1']
+        citizen_session_token = unauthenticated.cookies.get('grp_session')
     admin_home = client.get('/api/v1/staff/dashboard')
     assert admin_home.status_code == 200 and admin_home.json()['designation'] == 'Administrator'
     assert admin_home.json()['roles'] == ['ADMINISTRATOR']
@@ -208,6 +262,7 @@ with TestClient(main.app) as client:
     assert provisioned.status_code == 200 and provisioned.json()['status'] == 'pending_verification'
     assert len(provider.sent) == sends_before_provisioning
     staff_id = provisioned.json()['user_id']
+    synthetic_staff_id = staff_id
     sms_challenge = client.post('/api/v1/identity/staff-verification/challenges',json={'contact':staff_mobile})
     assert sms_challenge.status_code == 200
     sms_verified = client.post('/api/v1/identity/staff-verification/verify',json={
@@ -245,24 +300,14 @@ with TestClient(main.app) as client:
     for _ in range(1):
         assert client.post('/api/v1/identity/login/challenges', json={'contact':profile['mobile']}).status_code == 200
     assert client.post('/api/v1/identity/login/challenges', json={'contact':profile['mobile']}).status_code == 429
-    admin_url = os.environ.get('GRP_TEST_ADMIN_DATABASE_URL')
-    if admin_url is None:
-        # Also support direct invocation against an explicitly disposable database.
-        from dotenv import dotenv_values
-        config = dotenv_values(Path(__file__).resolve().parents[1] / '.env')
-        admin_url = URL.create('postgresql+psycopg', username=config['POSTGRES_ADMIN_USER'],
-                               password=config['POSTGRES_ADMIN_PASSWORD'], host='127.0.0.1',
-                               port=main.engine.url.port, database=main.engine.url.database)
-    admin = create_engine(admin_url)
-    assert admin.url.database.startswith('grp_fresh_test_')
     with admin.begin() as connection:
         # Audit storage is deliberately invisible to the application role.
         # Inspect it only through the test administrator connection.
-        assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE action='CREATE' AND subject_type='GRIEVANCE'")).scalar_one() == 2
-        assert connection.execute(text("SELECT count(*) FROM grp_audit.ai_executions WHERE workflow='INTAKE_UNDERSTANDING' AND outcome='SUCCESS' AND completed_at IS NOT NULL")).scalar_one() == 1
-        assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE action='AI_INTAKE_SUCCESS'")).scalar_one() == 1
+        assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='CREATE' AND subject_type='GRIEVANCE'"), {'actor':flow_actor_id}).scalar_one() == 2
+        assert connection.execute(text("SELECT count(*) FROM grp_audit.ai_executions WHERE actor_user_id=:actor AND workflow='INTAKE_UNDERSTANDING' AND outcome='SUCCESS' AND completed_at IS NOT NULL"), {'actor':flow_actor_id}).scalar_one() == 2
+        assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='AI_INTAKE_UNDERSTANDING_SUCCESS'"), {'actor':flow_actor_id}).scalar_one() == 2
+        assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='AI_VOICE_TRANSCRIPTION_SUCCESS'"), {'actor':flow_actor_id}).scalar_one() == 1
         connection.execute(text("SELECT set_config('grp.correlation_id',:id,true)"), {'id':str(uuid.uuid4())})
-        connection.execute(text("UPDATE grp.auth_sessions SET created_at=now()-interval '9 hours', expires_at=now()-interval '1 hour' WHERE token_digest=:digest"), {'digest':session_digest(token, bytes([3])*32)})
         assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE action='AUTH_FAILURE'")).scalar_one() >= 2
         assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE action='AUTH_FAILURE' AND outcome='UNAUTHORIZED'")).scalar_one() >= 2
         assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE action='AUTH_FAILURE' AND outcome='OTHER'")).scalar_one() >= 1
@@ -283,12 +328,70 @@ with TestClient(main.app) as client:
     assert staff_home.status_code == 200
     assert staff_home.json()['designation'] == 'SARPANCH' and staff_home.json()['department_names'] == ['Rural Water Supply']
     assert staff_home.json()['roles'] == ['OFFICER'] and staff_home.json()['work_queue'] == []
+    assert staff_home.json()['availability_status'] == 'UNKNOWN'
+    assert client.post('/api/v1/identity/language', json={'language':'te'}).json()['preferred_language'] == 'te'
+    assert client.get('/api/v1/staff/cases/' + str(created.json()['ticket_id'])).status_code == 404
+    assert client.post('/api/v1/staff/availability', json={'status':'AVAILABLE'}).json() == {'availability_status':'AVAILABLE'}
+    with admin.begin() as connection:
+        connection.execute(text("SELECT set_config('grp.correlation_id',:correlation,true),set_config('grp.actor_user_id',:actor,true)"), {
+            'correlation':str(uuid.uuid4()), 'actor':str(bootstrap_user_id)})
+        connection.execute(text('INSERT INTO grp.department_jurisdictions(department_id,area_id) VALUES (2,:area)'),
+                           {'area':areas['village_id']})
+
+    assert service.principal(citizen_session_token)['user_type'] == '1'
+    with TestClient(main.app) as citizen_client:
+        citizen_client.cookies.set('grp_session', citizen_session_token)
+        assert citizen_client.get('/api/v1/identity/me').status_code == 200
+        routed = citizen_client.post('/api/v1/grievances', json={
+            'idempotency_key':str(uuid.uuid4()), 'title':'Synthetic water interruption acceptance case',
+            'description':'Synthetic acceptance case: water is not reaching the test building.', 'language':'en',
+            'incident_area_id':areas['village_id'], 'location_source':'CITIZEN_SELECTED',
+            'input_mode':'TEXT', 'external_ai_consent':True, 'source_channel':'WEB'})
+        assert routed.status_code == 200, (routed.status_code, routed.json())
+        ticket_id = routed.json()['ticket_id']
+        assert client.get('/api/v1/staff/dashboard').json()['work_queue'][0]['ticket_id'] == ticket_id
+        case_path = f'/api/v1/staff/cases/{ticket_id}'
+        staff_case = client.get(case_path)
+        assert staff_case.status_code == 200, staff_case.text
+        details = staff_case.json()
+        assert details['current_status'] == 'ASSIGNED'
+        assert details['department_name'] == 'Rural Water Supply'
+        assert details['action_plan']['state'] == 'PENDING_OFFICER_REVIEW'
+        assert len(details['action_plan']['actions']) == 1
+        plan_id = details['action_plan']['plan_id']
+        review = client.post(f'{case_path}/action-plans/{plan_id}/review', json={'decision':'APPROVE'})
+        assert review.status_code == 200 and review.json()['state'] == 'APPROVED'
+        started_work = client.post(case_path + '/start-work', json={})
+        assert started_work.status_code == 200 and started_work.json()['current_status'] == 'IN_PROGRESS'
+        assert client.post(case_path + '/comments', json={
+            'comment_text':'Synthetic public update.', 'visibility':'PUBLIC'}).status_code == 200
+        assert client.post(case_path + '/comments', json={
+            'comment_text':'Synthetic internal note.', 'visibility':'INTERNAL'}).status_code == 200
+        assert citizen_client.get(case_path).status_code == 403
+        citizen_messages = citizen_client.get('/api/v1/identity/messages')
+        assert citizen_messages.status_code == 200
+        assert any(row['comment_text'] == 'Synthetic public update.' for row in citizen_messages.json())
+        assert all(row['comment_text'] != 'Synthetic internal note.' for row in citizen_messages.json())
+        citizen_cases = citizen_client.get('/api/v1/grievances?language=en')
+        assert citizen_cases.status_code == 200
+        citizen_case = next(row for row in citizen_cases.json() if row['ticket_id'] == ticket_id)
+        assert citizen_case['current_status'] == 'IN_PROGRESS'
+        assert client.get(case_path).json()['action_plan']['state'] == 'APPROVED'
+    assert client.get('/api/v1/staff/dashboard').json()['preferred_language'] == 'te'
     assert client.get('/api/v1/identity/me').status_code == 401
     assert client.post('/api/v1/identity/logout', json={}).status_code == 200
+    with admin.begin() as connection:
+        connection.execute(text("SELECT set_config('grp.correlation_id',:id,true)"), {'id':str(uuid.uuid4())})
+        connection.execute(text("UPDATE grp.auth_sessions SET created_at=now()-interval '9 hours', expires_at=now()-interval '1 hour' WHERE token_digest=:digest"), {'digest':session_digest(token, bytes([3])*32)})
+        assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='GRIEVANCE_ACTION_PLAN_REVIEWED'"), {'actor':staff_id}).scalar_one() == 1
+        assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='GRIEVANCE_WORK_STARTED'"), {'actor':staff_id}).scalar_one() == 1
+        assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='GRIEVANCE_STAFF_UPDATE_ADDED'"), {'actor':staff_id}).scalar_one() == 2
+        assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='STAFF_AVAILABILITY_CHANGED'"), {'actor':staff_id}).scalar_one() == 1
+        assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='PREFERRED_LANGUAGE_CHANGED'"), {'actor':staff_id}).scalar_one() == 1
     admin.dispose()
     try:
         service.profile(token)
         raise AssertionError('Expired session was accepted')
     except IdentityFailure as exc:
         assert exc.code == 'unauthorized'
-print('Synthetic-provider citizen registration/login/profile, verified first-administrator bootstrap, administrator staff provisioning, independent mobile/email activation, role authorization/dashboard, replay rejection, concurrency, rate limiting and logout passed against PostgreSQL.')
+print('Synthetic-provider citizen registration/login/profile, database-validated case routing, officer dashboard/detail, action-plan review, public/internal progress updates, administrator provisioning, staff authorization, audit, concurrency, rate limiting and session expiration passed against disposable PostgreSQL.')

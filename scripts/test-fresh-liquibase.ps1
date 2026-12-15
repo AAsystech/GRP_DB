@@ -24,7 +24,7 @@ try {
   docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update
   if ($LASTEXITCODE -ne 0) { throw 'Repeated fresh Liquibase update failed.' }
   $state = docker compose exec -T postgres psql -U grp_admin -d $dbName -Atc "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='grp') || ',' || (SELECT count(*) FROM liquibase.databasechangelog)"
-  if ($LASTEXITCODE -ne 0 -or $state.Trim() -ne '44,21') { throw "Fresh database verification failed: $state" }
+  if ($LASTEXITCODE -ne 0 -or $state.Trim() -ne '52,25') { throw "Fresh database verification failed: $state" }
   $reference = docker compose exec -T postgres psql -U grp_admin -d $dbName -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM grp.countries) || ',' || (SELECT count(*) FROM grp.departments) || ',' || (SELECT count(*) FROM grp.emp_roles) || ',' || (SELECT count(*) FROM grp.issue_categories) || ',' || (SELECT count(*) FROM grp.org_units) || ',' || (SELECT count(*) FROM grp.sys_user_roles) || ',' || (SELECT count(*) FROM grp.user_type) || ',' || (SELECT count(*) FROM grp.geo_areas WHERE source_org_unit_id IS NOT NULL) || ',' || (SELECT count(*) FROM grp.geo_areas WHERE source_org_unit_id IS NOT NULL AND btrim(name_en)='')"
   if ($LASTEXITCODE -ne 0 -or $reference.Trim() -ne '2,7,17,19,118133,5,4,118133,148') { throw 'Reference dataset counts or blank-name preservation failed.' }
   $config = @{}
@@ -74,12 +74,30 @@ BEGIN
      has_column_privilege('grp_app','grp.tickets','description','SELECT') OR
      has_table_privilege('grp_app','grp.tickets','INSERT') OR
      NOT has_function_privilege('grp_app','grp_api.create_grievance(bigint,uuid,uuid,bytea,text,text,character varying,bigint,character varying)'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.create_grievance_v2(bigint,uuid,uuid,bytea,uuid,text,text,character varying,bigint,character varying,character varying,character varying,text,boolean)'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.confirm_grievance_location(bigint,bigint,bigint,uuid)'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.search_my_incident_locations(bigint,text,character varying)'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.intake_reference_candidates(bigint,text,character varying)'::regprocedure,'EXECUTE') OR
+     has_table_privilege('grp_app','grp.intake_ai_drafts','SELECT') OR
+     has_table_privilege('grp_app','grp.grievance_ai_assessments','INSERT') OR
+     has_table_privilege('grp_app','grp.grievance_workflow_outbox','UPDATE') OR
      NOT has_function_privilege('grp_app','grp_api.current_application_access()'::regprocedure,'EXECUTE') OR
      NOT has_function_privilege('grp_app','grp_api.admin_staff_options()'::regprocedure,'EXECUTE') OR
      NOT has_function_privilege('grp_app','grp_api.admin_provision_staff(text,text,text,text,text,bigint,bigint,text,bigint[])'::regprocedure,'EXECUTE') OR
      NOT has_function_privilege('grp_app','grp_api.activate_verified_staff(bigint,uuid)'::regprocedure,'EXECUTE') OR
      NOT has_function_privilege('grp_app','grp_api.admin_provision_citizen(text,text,text,text,bigint,bigint,bigint,bigint,bigint,bigint,text,text,text,text)'::regprocedure,'EXECUTE') OR
-     NOT has_function_privilege('grp_app','grp_api.activate_provisioned_citizen(bigint,uuid)'::regprocedure,'EXECUTE') THEN
+     NOT has_function_privilege('grp_app','grp_api.activate_provisioned_citizen(bigint,uuid)'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.set_preferred_language(bigint,character varying,uuid)'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.current_staff_availability()'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.staff_case_detail(bigint,bigint)'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.review_staff_action_plan(bigint,bigint,bigint,character varying,text,jsonb,uuid)'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.add_staff_comment(bigint,bigint,text,character varying,uuid)'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.set_staff_availability(bigint,character varying,uuid)'::regprocedure,'EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.start_staff_work(bigint,bigint,uuid)'::regprocedure,'EXECUTE') OR
+     has_table_privilege('grp_app','grp.ticket_comments','INSERT') OR
+     has_table_privilege('grp_app','grp.ticket_comments','UPDATE') OR
+     has_table_privilege('grp_app','grp.ticket_action_plans','UPDATE') OR
+     has_table_privilege('grp_app','grp.ticket_assignments','UPDATE') THEN
     RAISE EXCEPTION 'unexpected application privilege';
   END IF;
   IF (SELECT count(*) FROM grp.application_roles) <> 3 OR

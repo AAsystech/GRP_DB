@@ -21,11 +21,19 @@ try {
 INSERT INTO grp.countries(country_id,country_code,country_name,is_service_country) OVERRIDING SYSTEM VALUE VALUES (999,'ZZ','Synthetic country',true);
 INSERT INTO grp.users(email,password_hash,first_name,last_name,address_line1,city,state,postal_code,sub_district,district,local_body,country_id,is_verified)
 SELECT 'synthetic@example.invalid','synthetic-hash','Synthetic','Existing','Example','City','State','12345','Subdistrict','District','Local body',country_id,true FROM grp.countries WHERE country_code='ZZ';
+INSERT INTO grp.tickets(ticket_number,created_by_user_id,title,description,priority,current_status,source_channel)
+SELECT 'FZU-POPULATED-UPGRADE',user_id,'Synthetic legacy grievance','Synthetic grievance content preserved across the upgrade',
+       'MEDIUM','OPEN','WEB'
+  FROM grp.users WHERE email='synthetic@example.invalid';
 '@
   $seed | docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1
   if ($LASTEXITCODE -ne 0) { throw 'Could not insert synthetic legacy user.' }
   docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update
   if ($LASTEXITCODE -ne 0) { throw 'Liquibase populated upgrade failed.' }
+  docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase validate
+  if ($LASTEXITCODE -ne 0) { throw 'Populated Liquibase validation failed.' }
+  docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update
+  if ($LASTEXITCODE -ne 0) { throw 'Repeated populated Liquibase update failed.' }
   $verify = @'
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM grp.users WHERE first_name='Synthetic' AND email='synthetic@example.invalid'
@@ -34,6 +42,13 @@ DO $$ BEGIN
   END IF;
   IF EXISTS (SELECT 1 FROM grp.user_contacts) OR EXISTS (SELECT 1 FROM grp.user_addresses) THEN
     RAISE EXCEPTION 'legacy contact or address was implicitly trusted or copied';
+  END IF;
+  IF (SELECT count(*) FROM grp.tickets WHERE ticket_number='FZU-POPULATED-UPGRADE'
+       AND title='Synthetic legacy grievance' AND description='Synthetic grievance content preserved across the upgrade'
+       AND current_status='OPEN') <> 1 OR EXISTS (
+       SELECT 1 FROM grp.grievance_submissions WHERE ticket_id IN
+         (SELECT ticket_id FROM grp.tickets WHERE ticket_number='FZU-POPULATED-UPGRADE')) THEN
+    RAISE EXCEPTION 'synthetic populated legacy grievance changed or was implicitly claimed';
   END IF;
   IF (SELECT count(*) FROM grp.application_roles) <> 3 OR EXISTS (SELECT 1 FROM grp.user_application_role_grants) THEN
     RAISE EXCEPTION 'application role catalog missing or a privileged account was implicitly granted';
@@ -48,6 +63,27 @@ DO $$ BEGIN
      NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='auth_challenges_purpose_check'
        AND pg_get_constraintdef(oid) LIKE '%CITIZEN_VERIFY%') THEN
     RAISE EXCEPTION 'administrator citizen provisioning or verification support missing';
+  END IF;
+  IF to_regprocedure('grp_api.create_grievance_v2(bigint,uuid,uuid,bytea,uuid,text,text,character varying,bigint,character varying,character varying,character varying,text,boolean)') IS NULL OR
+     to_regprocedure('grp_api.confirm_grievance_location(bigint,bigint,bigint,uuid)') IS NULL OR
+     to_regclass('grp.grievance_workflow_outbox') IS NULL OR to_regclass('grp.grievance_ai_assessments') IS NULL THEN
+    RAISE EXCEPTION 'AI-first grievance workflow migration missing';
+  END IF;
+  IF to_regprocedure('grp_api.set_preferred_language(bigint,character varying,uuid)') IS NULL OR
+     to_regprocedure('grp_api.current_staff_availability()') IS NULL OR
+     to_regprocedure('grp_api.staff_case_detail(bigint,bigint)') IS NULL OR
+     to_regprocedure('grp_api.review_staff_action_plan(bigint,bigint,bigint,character varying,text,jsonb,uuid)') IS NULL OR
+     to_regprocedure('grp_api.add_staff_comment(bigint,bigint,text,character varying,uuid)') IS NULL OR
+     to_regprocedure('grp_api.start_staff_work(bigint,bigint,uuid)') IS NULL OR
+     NOT has_function_privilege('grp_app','grp_api.set_preferred_language(bigint,character varying,uuid)','EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.current_staff_availability()','EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.staff_case_detail(bigint,bigint)','EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.review_staff_action_plan(bigint,bigint,bigint,character varying,text,jsonb,uuid)','EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.add_staff_comment(bigint,bigint,text,character varying,uuid)','EXECUTE') OR
+     NOT has_function_privilege('grp_app','grp_api.start_staff_work(bigint,bigint,uuid)','EXECUTE') OR
+     has_table_privilege('grp_app','grp.ticket_comments','INSERT') OR
+     has_table_privilege('grp_app','grp.ticket_action_plans','UPDATE') THEN
+    RAISE EXCEPTION 'staff workspace functions or least-privilege checks missing';
   END IF;
 END $$;
 '@
@@ -73,7 +109,7 @@ END $$;
     }
   } finally { $jobs | Remove-Job -Force -ErrorAction SilentlyContinue }
   Write-Host 'Concurrent challenge claim yielded exactly one winner.'
-  Write-Host 'Populated synthetic upgrade preserved legacy user values without claiming contacts.'
+  Write-Host 'Populated synthetic upgrade preserved legacy values and installed GRP-013 staff workspace controls.'
 } finally {
   if ($created) { docker compose exec -T postgres dropdb -U grp_admin --if-exists $dbName | Out-Null }
   Pop-Location

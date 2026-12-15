@@ -129,12 +129,10 @@
       "sha256": "20c0c11806d4d76993e05a37ea3955e41fc1fff220b7fa12ad1c559ba2a93c2a"
     }
   ],
-  "integrity_sha256": "c66680d786b4fdc44d61cfaf9c68d0f22c1dd6d493b722f9e85a7e193b371140",
+  "integrity_sha256": "f7b77e769f47b8baba6fb1a97140fb3bbb20c22c4249ddd020fa9e58b8f18c84",
   "normalization": "UTF-8 text; CRLF and CR normalize to LF",
   "schema_version": 2,
-  "source_revision": "82b8126af30b0ac72d7841f03a03135aea96a073",
-  "source_state": "uncommitted",
-  "uncommitted_files": [
-    "docs/requirements/open-decisions.md"
-  ]
+  "source_revision": "90c5b116ee6ee410931aadcde8698017fa9dfb1f",
+  "source_state": "clean",
+  "uncommitted_files": []
 }
