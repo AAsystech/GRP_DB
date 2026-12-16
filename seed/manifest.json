@@ -1,13 +1,85 @@
 {
-  "source": "Owner-provided Neon development reference export; supplied 2026-12-13",
-  "status": "Owner-approved initial reference data; no claims about current government policy",
-  "files": {
-    "countries.csv": {"rows": 2, "sha256": "49c450877dc9ee5a43bfd026b5fe5ddff5e343d2ac4aa6bc787f80aa33b3b6e2"},
-    "departments.csv": {"rows": 7, "sha256": "e9d79bede3d3efee2b271ab9cafe1ccee159dc5dc97617fcec50c4ed55f7006c"},
-    "emp_roles.csv": {"rows": 17, "sha256": "708cf7000febe298fa8d80cd5c363f9082bed6b16ca41a1bd82cc45c01458e44"},
-    "issue_categories.csv": {"rows": 19, "sha256": "b929d573366b892e6e5c8d6c61274cb28c776be852bbbe6e8d7dd5bf13a5f666"},
-    "org_units.csv": {"rows": 118133, "sha256": "7778eb27ecf26ed1623d1433777dd48924fcd610b91c898405da63e5355968c2"},
-    "sys_user_roles.csv": {"rows": 5, "sha256": "7ce89fa7ae80c783bade02d2ec82382ce93efe51e85c5164755b462533e0d753"},
-    "user_type.csv": {"rows": 4, "sha256": "ca5e3dd9a37c7017e57dcd366252037aba2d3e91a3e8d470eb10eb46adc94f2d"}
+  "source_row_counts": {
+    "countries": 2,
+    "users": 352,
+    "ai_requests": 10,
+    "ai_extractions": 5,
+    "alembic_version": 1,
+    "departments": 7,
+    "emp_dept_map": 126,
+    "emp_roles": 17,
+    "emp_roles_map": 126,
+    "escalation_rules": 0,
+    "issue_categories": 19,
+    "org_units": 118133,
+    "tickets": 5,
+    "field_visits": 0,
+    "routing_rules": 0,
+    "sys_user_roles": 5,
+    "ticket_assignments": 5,
+    "ticket_attachments": 0,
+    "ticket_comments": 0,
+    "ticket_status_history": 5,
+    "user_type": 4,
+    "work_orders": 0
+  },
+  "source_rows_total": 118822,
+  "source_rows_loaded": 118821,
+  "excluded_rows": {
+    "alembic_version": 1
+  },
+  "normalized_user_type_counts": {
+    "1": 226,
+    "2": 126
+  },
+  "employee_department_links": 126,
+  "employee_designation_links": 126,
+  "employee_unique_department_links": 126,
+  "employee_unique_designation_links": 126,
+  "org_unit_ids": 118133,
+  "org_unit_duplicate_code_groups": 2727,
+  "source_contact_duplicate_values": 372,
+  "seed_version": "grp-dev-seed-v1",
+  "seed_file": "seed.sql",
+  "seed_sha256": "407cb925a90ad9c1ed02662448e5d209141ad604721b99e6a704e0d3aafa9760",
+  "loaded_table_counts": {
+    "countries": 2,
+    "departments": 7,
+    "emp_roles": 17,
+    "issue_categories": 19,
+    "org_units": 118133,
+    "sys_user_roles": 5,
+    "user_type": 4,
+    "users": 352,
+    "emp_dept_map": 126,
+    "emp_roles_map": 126,
+    "ai_requests": 10,
+    "ai_extractions": 5,
+    "tickets": 5,
+    "ticket_assignments": 5,
+    "ticket_status_history": 5
+  },
+  "sanitization": {
+    "users": "preserve source IDs and canonical user types; replace names; clear phones, emails, password hashes and all address fields; set verified/active false; do not create OTP contacts, addresses or application grants",
+    "staff": "preserve all 126 source department and designation relationships; create PENDING profiles; put state-level jurisdiction coverage into explicitly synthetic, ended fixtures; no application role grants or reporting lines",
+    "grievances": "preserve compatible identifiers, categories, statuses and relationships; replace ticket content and history reasons; clear address and coordinates; make assignments historical",
+    "ai": "replace source narratives and extraction payloads with synthetic markers; clear audio URLs; do not treat old outputs as current AI evidence",
+    "excluded": "the one alembic_version row; Liquibase remains authoritative"
+  },
+  "jurisdiction_fixture": {
+    "source_state_root_id": 1,
+    "is_synthetic": true,
+    "effective": false,
+    "meaning": "development coverage fixture only; not an official employee working jurisdiction"
+  },
+  "authoritative_relationships": {
+    "source_designation_snapshot": "grp.emp_roles_map",
+    "current_designation": "grp.staff_profiles.designation",
+    "source_department_snapshot": "grp.emp_dept_map",
+    "current_department_membership": "grp.staff_department_memberships",
+    "official_work_jurisdiction": "grp.staff_jurisdictions and grp.department_jurisdictions; provisioned separately; synthetic seed rows are ended",
+    "reporting": "grp.staff_reporting_lines; no source reporting relationships supplied",
+    "employment_and_availability": "grp.staff_profiles; imported profiles remain PENDING",
+    "application_permissions": "grp.user_application_role_grants; seed creates none"
   }
 }

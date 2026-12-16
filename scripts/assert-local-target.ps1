@@ -16,6 +16,8 @@ $labels = (docker inspect --format '{{json .Config.Labels}}' $id) | ConvertFrom-
 if ($LASTEXITCODE -ne 0 -or [IO.Path]::GetFullPath($labels.'com.docker.compose.project.working_dir') -ne [IO.Path]::GetFullPath((Get-Location).Path)) { throw 'PostgreSQL container does not belong to this workspace.' }
 $project = $labels.'com.docker.compose.project'
 if ($LASTEXITCODE -ne 0 -or $project -ne $ExpectedProject) { throw 'Unexpected PostgreSQL Compose project.' }
+$containerName = docker inspect --format '{{.Name}}' $id
+if ($LASTEXITCODE -ne 0 -or $containerName.Trim().TrimStart('/') -ne "${project}-postgres-1") { throw 'Unexpected PostgreSQL container name.' }
 $mounts = (docker inspect --format '{{json .Mounts}}' $id) | ConvertFrom-Json
 $volume = @($mounts | Where-Object { $_.Destination -eq '/var/lib/postgresql/data' -and $_.Type -eq 'volume' })
 if ($volume.Count -ne 1) { throw 'Expected exactly one PostgreSQL data volume.' }

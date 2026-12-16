@@ -9,6 +9,10 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Could not start local PostgreSQL.' }
   python scripts/derive_portable_baseline.py --output .tmp/portable-baseline.sql
   if ($LASTEXITCODE -ne 0) { throw 'Approved baseline verification failed.' }
+  python scripts/verify-seed.py
+  if ($LASTEXITCODE -ne 0) { throw 'Consolidated seed verification failed.' }
+  python scripts/materialize-legacy-reference-data.py
+  if ($LASTEXITCODE -ne 0) { throw 'Immutable Liquibase reference resources could not be derived from seed.sql.' }
   docker compose exec -T postgres createdb -U grp_admin $dbName
   if ($LASTEXITCODE -ne 0) { throw 'Could not create disposable upgrade database.' }
   $created = $true
@@ -19,8 +23,9 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Could not install the GRP-004 baseline.' }
   $seed = @'
 INSERT INTO grp.countries(country_id,country_code,country_name,is_service_country) OVERRIDING SYSTEM VALUE VALUES (999,'ZZ','Synthetic country',true);
-INSERT INTO grp.users(email,password_hash,first_name,last_name,address_line1,city,state,postal_code,sub_district,district,local_body,country_id,is_verified)
-SELECT 'synthetic@example.invalid','synthetic-hash','Synthetic','Existing','Example','City','State','12345','Subdistrict','District','Local body',country_id,true FROM grp.countries WHERE country_code='ZZ';
+INSERT INTO grp.users(user_id,email,password_hash,first_name,last_name,address_line1,city,state,postal_code,sub_district,district,local_body,country_id,is_verified)
+OVERRIDING SYSTEM VALUE
+SELECT 900000,'synthetic@example.invalid','synthetic-hash','Synthetic','Existing','Example','City','State','12345','Subdistrict','District','Local body',country_id,true FROM grp.countries WHERE country_code='ZZ';
 INSERT INTO grp.tickets(ticket_number,created_by_user_id,title,description,priority,current_status,source_channel)
 SELECT 'FZU-POPULATED-UPGRADE',user_id,'Synthetic legacy grievance','Synthetic grievance content preserved across the upgrade',
        'MEDIUM','OPEN','WEB'
@@ -32,6 +37,10 @@ SELECT 'FZU-POPULATED-UPGRADE',user_id,'Synthetic legacy grievance','Synthetic g
   if ($LASTEXITCODE -ne 0) { throw 'Liquibase populated upgrade failed.' }
   docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase validate
   if ($LASTEXITCODE -ne 0) { throw 'Populated Liquibase validation failed.' }
+  python scripts/apply-consolidated-seed.py --database $dbName
+  if ($LASTEXITCODE -ne 0) { throw 'Consolidated seed failed against a populated upgraded database.' }
+  python scripts/apply-consolidated-seed.py --database $dbName
+  if ($LASTEXITCODE -ne 0) { throw 'Repeated seed application failed against a populated upgraded database.' }
   docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update
   if ($LASTEXITCODE -ne 0) { throw 'Repeated populated Liquibase update failed.' }
   $verify = @'
@@ -50,7 +59,7 @@ DO $$ BEGIN
          (SELECT ticket_id FROM grp.tickets WHERE ticket_number='FZU-POPULATED-UPGRADE')) THEN
     RAISE EXCEPTION 'synthetic populated legacy grievance changed or was implicitly claimed';
   END IF;
-  IF (SELECT count(*) FROM grp.application_roles) <> 3 OR EXISTS (SELECT 1 FROM grp.user_application_role_grants) THEN
+  IF (SELECT count(*) FROM grp.application_roles) <> 4 OR EXISTS (SELECT 1 FROM grp.user_application_role_grants) THEN
     RAISE EXCEPTION 'application role catalog missing or a privileged account was implicitly granted';
   END IF;
   IF to_regprocedure('grp_api.admin_provision_staff(text,text,text,text,text,bigint,bigint,text,bigint[])') IS NULL OR
@@ -89,6 +98,8 @@ END $$;
 '@
   $verify | docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1
   if ($LASTEXITCODE -ne 0) { throw 'Legacy preservation verification failed.' }
+  $seedState = docker compose exec -T postgres psql -U grp_admin -d $dbName -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM grp.users) || ',' || (SELECT count(*) FROM grp.staff_profiles) || ',' || (SELECT count(*) FROM grp.emp_dept_map) || ',' || (SELECT count(*) FROM grp.emp_roles_map) || ',' || (SELECT count(*) FROM grp.tickets) || ',' || (SELECT count(*) FROM grp.local_seed_runs) || ',' || (SELECT count(*) FROM grp.user_application_role_grants)"
+  if ($LASTEXITCODE -ne 0 -or $seedState.Trim() -ne '353,126,126,126,6,1,0') { throw 'Populated seed did not preserve runtime data and source relationships.' }
   $challenge = "INSERT INTO grp.auth_challenges(challenge_id,purpose,channel,contact_hmac,binding_hmac,key_id,state,expires_at) VALUES ('00000000-0000-4000-8000-000000000003','LOGIN','SMS',decode(repeat('01',32),'hex'),decode(repeat('02',32),'hex'),'synthetic','PENDING',now()+interval '5 minutes');"
   docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1 -c $challenge
   if ($LASTEXITCODE -ne 0) { throw 'Could not prepare synthetic challenge.' }

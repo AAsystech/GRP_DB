@@ -32,7 +32,7 @@ def build_test_admin_engine():
                                password=config['POSTGRES_ADMIN_PASSWORD'], host='127.0.0.1',
                                port=main.engine.url.port, database=main.engine.url.database)
     test_admin = create_engine(admin_url)
-    assert test_admin.url.database.startswith('grp_fresh_test_')
+    assert test_admin.url.database.startswith(('grp_fresh_test_', 'grp_seed_test_'))
     return test_admin
 
 
@@ -59,7 +59,7 @@ class SyntheticProvider:
 
 
 with main.engine.connect() as connection:
-    assert connection.engine.url.database.startswith('grp_fresh_test_')
+    assert connection.engine.url.database.startswith(('grp_fresh_test_', 'grp_seed_test_'))
     areas = connection.execute(text('''SELECT state.area_id AS state_id,district.area_id AS district_id,
         subdistrict.area_id AS sub_id,localbody.area_id AS local_id,village.area_id AS village_id
         FROM grp.geo_areas village JOIN grp.geo_areas localbody ON localbody.area_id=village.parent_area_id
@@ -80,8 +80,35 @@ profile = {'first_name':'FlowTest', 'last_name':'Synthetic',
            'country_id':1, 'state_area_id':areas['state_id'], 'district_area_id':areas['district_id'],
            'sub_district_area_id':areas['sub_id'], 'local_body_area_id':areas['local_id'],
            'city_area_id':areas['village_id'], 'address_line1':'Synthetic address', 'postal_code':'500001', 'language':'en'}
+unprivileged_mobile = '+1202'+f'{uuid.uuid4().int % 10_000_000:07d}'
+unprivileged_email = f'unprivileged-{run_suffix}@example.invalid'
+with admin.begin() as connection:
+    unprivileged_id = connection.execute(text("SELECT nextval('grp.users_user_id_seq')")).scalar_one()
+    connection.execute(text("SELECT set_config('grp.correlation_id',:id,true),set_config('grp.actor_user_id',:actor,true)"),
+                       {'id':str(uuid.uuid4()),'actor':str(unprivileged_id)})
+    connection.execute(text('''INSERT INTO grp.users(user_id,first_name,last_name,is_active,account_state,preferred_language,user_type)
+        OVERRIDING SYSTEM VALUE VALUES (:user,'Synthetic','Unprivileged',true,'ACTIVE','en','3')'''),
+        {'user':unprivileged_id})
+    connection.execute(text("INSERT INTO grp.user_contacts(user_id,channel,normalized_value,verified_at) VALUES (:user,'SMS',:mobile,now()),(:user,'EMAIL',:email,now())"),
+                       {'user':unprivileged_id,'mobile':unprivileged_mobile,'email':unprivileged_email})
+    connection.execute(text('''INSERT INTO grp.user_addresses
+        (user_id,country_id,state_area_id,district_area_id,sub_district_area_id,local_body_area_id,city_area_id,address_line1,postal_code)
+        VALUES (:user,1,:state,:district,:sub,:local,:city,'Synthetic unprivileged address','500001')'''),
+        {'user':unprivileged_id,'state':areas['state_id'],'district':areas['district_id'],
+         'sub':areas['sub_id'],'local':areas['local_id'],'city':areas['village_id']})
 
 with TestClient(main.app) as client:
+    unprivileged_challenge = client.post('/api/v1/identity/login/challenges',json={'contact':unprivileged_mobile})
+    assert unprivileged_challenge.status_code == 200
+    unprivileged_login = client.post('/api/v1/identity/login/verify',json={
+        'challenge_id':unprivileged_challenge.json()['challenge_id'],'contact':unprivileged_mobile,'otp':'123456'})
+    assert unprivileged_login.status_code == 400 and 'grp_session' not in client.cookies
+    with admin.connect() as connection:
+        unprivileged_access = connection.execute(text('''SELECT
+          (SELECT count(*) FROM grp.user_application_role_grants WHERE user_id=:user AND revoked_at IS NULL),
+          (SELECT count(*) FROM grp.auth_sessions WHERE user_id=:user AND revoked_at IS NULL)'''),
+          {'user':unprivileged_id}).one()
+        assert unprivileged_access == (0,0)
     invalid_staff = client.post('/api/v1/admin/staff',json={'mobile':'synthetic-mobile-marker','official_email':'private@example.invalid'})
     assert invalid_staff.status_code == 422
     assert 'synthetic-mobile-marker' not in invalid_staff.text and 'private@example.invalid' not in invalid_staff.text
@@ -107,7 +134,10 @@ with TestClient(main.app) as client:
     flow_actor_id = result.json()['user_id']
     assert result.json()['email_verified'] is False
     access = client.get('/api/v1/identity/access')
-    assert access.status_code == 200 and access.json() == {'roles': [], 'permissions': []}
+    assert access.status_code == 200 and access.json() == {
+        'roles':['CITIZEN'],
+        'permissions':['CITIZEN_DASHBOARD','CITIZEN_GRIEVANCE_READ','CITIZEN_GRIEVANCE_SUBMIT',
+                      'CITIZEN_PROFILE_READ','CITIZEN_PROFILE_UPDATE']}
     assert client.get('/api/v1/admin/staff/options').status_code == 403
     from grp_app.intake_ai import IntakeUnderstanding
     class SyntheticOpenRouter:
@@ -211,6 +241,21 @@ with TestClient(main.app) as client:
     assert bootstrap.status_code == 200 and bootstrap.json() == {'status':'administrator_ready','landing':'administrator'}
     assert 'no-store' in bootstrap.headers.get('cache-control','')
     bootstrap_user_id = service.principal(client.cookies.get('grp_session'))['user_id']
+    with main.engine.connect() as connection:
+        bootstrap_identity = connection.execute(text('''SELECT u.user_type,
+          EXISTS(SELECT 1 FROM grp.staff_profiles s WHERE s.user_id=u.user_id)
+          FROM grp.users u WHERE u.user_id=:user'''), {'user':bootstrap_user_id}).one()
+        assert bootstrap_identity.user_type == '3' and bootstrap_identity[1] is False
+    with TestClient(main.app) as administrator_login:
+        admin_challenge = administrator_login.post('/api/v1/identity/login/challenges',
+            json={'contact':profile['email']})
+        assert admin_challenge.status_code == 200
+        admin_login_result = administrator_login.post('/api/v1/identity/login/verify', json={
+            'challenge_id':admin_challenge.json()['challenge_id'],'contact':profile['email'],'otp':'123456'})
+        assert admin_login_result.status_code == 200
+        assert admin_login_result.json()['landing'] == 'administrator'
+        assert administrator_login.get('/api/v1/identity/access').json()['roles'] == ['ADMINISTRATOR']
+        assert administrator_login.get('/api/v1/staff/dashboard').status_code == 200
     with main.engine.begin() as connection:
         connection.execute(text("SELECT set_config('grp.correlation_id',:id,true),set_config('grp.actor_user_id',:actor,true)"),
                            {'id':str(uuid.uuid4()),'actor':str(bootstrap_user_id)})
@@ -219,6 +264,9 @@ with TestClient(main.app) as client:
     admin_access = client.get('/api/v1/identity/access')
     assert admin_access.status_code == 200
     assert admin_access.json() == {'roles':['ADMINISTRATOR'],'permissions':['ADMIN_DASHBOARD','CITIZEN_PROVISION','STAFF_PROVISION']}
+    assert client.get('/api/v1/grievances').status_code == 403
+    assert client.get('/api/v1/identity/messages').status_code == 403
+    assert client.get('/api/v1/geography/search', params={'query':'road'}).status_code == 403
     citizen_mobile = '+12025550202'
     citizen_profile = {**profile, 'first_name':'AdminCreated', 'last_name':'Citizen', 'mobile':citizen_mobile,
                        'email':'admin.created@example.invalid'}
@@ -236,8 +284,10 @@ with TestClient(main.app) as client:
         assert unauthenticated.get('/api/v1/identity/me').status_code == 401
         citizen_login = unauthenticated.post('/api/v1/identity/login/challenges', json={'contact':citizen_mobile})
         assert citizen_login.status_code == 200
-        assert unauthenticated.post('/api/v1/identity/login/verify', json={
-            'challenge_id':citizen_login.json()['challenge_id'],'contact':citizen_mobile,'otp':'123456'}).status_code == 200
+        citizen_login_result = unauthenticated.post('/api/v1/identity/login/verify', json={
+            'challenge_id':citizen_login.json()['challenge_id'],'contact':citizen_mobile,'otp':'123456'})
+        assert citizen_login_result.status_code == 200 and citizen_login_result.json()['landing'] == 'citizen'
+        assert unauthenticated.cookies.get('grp_session')
         citizen_me = unauthenticated.get('/api/v1/identity/me')
         assert citizen_me.status_code == 200 and citizen_me.json()['first_name'] == 'AdminCreated'
         assert citizen_me.json()['address_line1'] == citizen_profile['address_line1']
@@ -303,6 +353,12 @@ with TestClient(main.app) as client:
     with admin.begin() as connection:
         # Audit storage is deliberately invisible to the application role.
         # Inspect it only through the test administrator connection.
+        # This disposable-only synthetic department scope lets the test exercise
+        # officer authorization; it is never part of the shared seed or grp_dev.
+        connection.execute(text("SELECT set_config('grp.correlation_id',:correlation,true),set_config('grp.actor_user_id',:actor,true)"), {
+            'correlation':str(uuid.uuid4()), 'actor':str(bootstrap_user_id)})
+        connection.execute(text('INSERT INTO grp.department_jurisdictions(department_id,area_id) VALUES (2,:area)'),
+                           {'area':areas['village_id']})
         assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='CREATE' AND subject_type='GRIEVANCE'"), {'actor':flow_actor_id}).scalar_one() == 2
         assert connection.execute(text("SELECT count(*) FROM grp_audit.ai_executions WHERE actor_user_id=:actor AND workflow='INTAKE_UNDERSTANDING' AND outcome='SUCCESS' AND completed_at IS NOT NULL"), {'actor':flow_actor_id}).scalar_one() == 2
         assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='AI_INTAKE_UNDERSTANDING_SUCCESS'"), {'actor':flow_actor_id}).scalar_one() == 2
@@ -332,11 +388,6 @@ with TestClient(main.app) as client:
     assert client.post('/api/v1/identity/language', json={'language':'te'}).json()['preferred_language'] == 'te'
     assert client.get('/api/v1/staff/cases/' + str(created.json()['ticket_id'])).status_code == 404
     assert client.post('/api/v1/staff/availability', json={'status':'AVAILABLE'}).json() == {'availability_status':'AVAILABLE'}
-    with admin.begin() as connection:
-        connection.execute(text("SELECT set_config('grp.correlation_id',:correlation,true),set_config('grp.actor_user_id',:actor,true)"), {
-            'correlation':str(uuid.uuid4()), 'actor':str(bootstrap_user_id)})
-        connection.execute(text('INSERT INTO grp.department_jurisdictions(department_id,area_id) VALUES (2,:area)'),
-                           {'area':areas['village_id']})
 
     assert service.principal(citizen_session_token)['user_type'] == '1'
     with TestClient(main.app) as citizen_client:

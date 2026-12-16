@@ -1,15 +1,18 @@
-"""Compare every loaded source field with the approved CSV, without printing rows."""
+"""Compare legacy-loaded reference fields with generated inputs from seed.sql."""
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 import csv
 import os
+import subprocess
 import sys
 
 import psycopg
 from sqlalchemy.engine import make_url
 
 root = Path(__file__).resolve().parents[1]
+subprocess.run([sys.executable, str(root / 'scripts' / 'materialize-legacy-reference-data.py')],
+               cwd=root, check=True, stdout=subprocess.DEVNULL)
 sys.path.insert(0, str(root / 'scripts'))
 from compare_schema import local_dsn
 
@@ -19,7 +22,7 @@ for line in (root / '.env').read_text(encoding='utf-8-sig').splitlines():
         key, value = line.split('=', 1)
         configuration[key.strip()] = value.strip()
 app_url = make_url(os.environ['DATABASE_URL'])
-if app_url.database is None or not app_url.database.startswith('grp_fresh_test_'):
+if app_url.database is None or not app_url.database.startswith(('grp_fresh_test_', 'grp_seed_test_')):
     raise RuntimeError('Reference content test requires a disposable fresh-test database')
 migration_url = app_url.set(username='grp_migration', password=configuration['MIGRATION_DB_PASSWORD'])
 dsn = local_dsn(migration_url.render_as_string(hide_password=False))
@@ -40,6 +43,8 @@ decimals = {'latitude','longitude'}
 def normalize(name, value):
     if value is None or value == '':
         return '' if name == 'org_name' else None
+    if name == 'phone_code' and str(value).startswith("'"):
+        value = str(value)[1:]
     if name in integers:
         return int(value)
     if name in booleans:
@@ -63,4 +68,4 @@ with psycopg.connect(dsn) as connection:
                       for row in cursor}
             if expected != actual:
                 raise AssertionError(f'Reference content mismatch in {table}')
-print('Every loaded reference record matches the approved CSV fields.')
+print('Every loaded reference record matches the consolidated seed fields.')

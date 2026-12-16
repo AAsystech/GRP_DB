@@ -1,32 +1,80 @@
-﻿$ErrorActionPreference = 'Stop'
+param([string]$ExistingDatabase)
+$ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $PSNativeCommandUseErrorActionPreference = $false
 Push-Location $root
-$dbName = 'grp_fresh_test_' + [guid]::NewGuid().ToString('N').Substring(0, 10)
+$dbName = if ($ExistingDatabase) { $ExistingDatabase } else { 'grp_seed_test_' + [guid]::NewGuid().ToString('N').Substring(0, 12) }
 $created = $false
 $verified = $false
+$seedAlreadyApplied = $false
 try {
   if (-not (Test-Path '.env')) { throw 'Create GRP_DB/.env with local-only passwords first.' }
   & .\scripts\local-db.ps1 -Action start
   if ($LASTEXITCODE -ne 0) { throw 'Could not verify/start the intended local Docker PostgreSQL environment.' }
   python scripts/derive_portable_baseline.py --output .tmp/portable-baseline.sql
   if ($LASTEXITCODE -ne 0) { throw 'Approved baseline verification failed.' }
-  docker compose exec -T postgres createdb -U grp_admin $dbName
-  if ($LASTEXITCODE -ne 0) { throw 'Could not create disposable fresh-initialization database.' }
-  $created = $true
-  docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1 -c "CREATE SCHEMA grp AUTHORIZATION grp_migration; CREATE SCHEMA liquibase AUTHORIZATION grp_migration; CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public; CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public; GRANT CONNECT ON DATABASE $dbName TO grp_app; GRANT CREATE ON DATABASE $dbName TO grp_migration; GRANT USAGE ON SCHEMA grp TO grp_app;"
-  if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the disposable fresh database.' }
+  python scripts/verify-seed.py
+  if ($LASTEXITCODE -ne 0) { throw 'Consolidated seed verification failed.' }
+  python scripts/materialize-legacy-reference-data.py
+  if ($LASTEXITCODE -ne 0) { throw 'Immutable reference-data compatibility materialization failed.' }
+  if ($ExistingDatabase) {
+    if ($dbName -notmatch '^grp_seed_test_[0-9a-f]{12}$') { throw 'Existing database option accepts only the verified disposable test name.' }
+    $existing = docker compose exec -T postgres psql -U grp_admin -d postgres -Atc "SELECT count(*) FROM pg_database WHERE datname='$dbName'"
+    if ($LASTEXITCODE -ne 0 -or $existing.Trim() -ne '1') { throw 'The requested disposable test database does not exist.' }
+    $preState = docker compose exec -T postgres psql -U grp_admin -d $dbName -Atc "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='grp') || ',' || (SELECT count(*) FROM liquibase.databasechangelog) || ',' || (SELECT count(*) FROM grp.users) || ',' || (SELECT count(*) FROM grp.local_seed_runs)"
+    $preFields = $preState.Trim().Split(',')
+    if ($LASTEXITCODE -ne 0 -or $preFields.Count -ne 4 -or [int]$preFields[0] -lt 54 -or $preFields[1] -ne '31') { throw 'Existing disposable database is not a full fresh migration.' }
+    if ([int]$preFields[2] -ge 352 -and $preFields[3] -eq '1') { $seedAlreadyApplied = $true }
+    elseif ($preFields[2] -ne '0' -or $preFields[3] -ne '0') { throw 'Existing disposable database has an incomplete seed state.' }
+    $created = $true
+  } else {
+    docker compose exec -T postgres createdb -U grp_admin $dbName
+    if ($LASTEXITCODE -ne 0) { throw 'Could not create disposable fresh-initialization database.' }
+    $created = $true
+    docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1 -c "CREATE SCHEMA grp AUTHORIZATION grp_migration; CREATE SCHEMA liquibase AUTHORIZATION grp_migration; CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public; CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public; GRANT CONNECT ON DATABASE $dbName TO grp_app; GRANT CREATE ON DATABASE $dbName TO grp_migration; GRANT USAGE ON SCHEMA grp TO grp_app;"
+    if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the disposable fresh database.' }
+  }
   $url = "jdbc:postgresql://postgres:5432/${dbName}?currentSchema=grp"
-  docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update
-  if ($LASTEXITCODE -ne 0) { throw 'Fresh Liquibase initialization failed.' }
+  if (-not $ExistingDatabase) {
+    docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update
+    if ($LASTEXITCODE -ne 0) { throw 'Fresh Liquibase initialization failed.' }
+  }
   docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase validate
   if ($LASTEXITCODE -ne 0) { throw 'Fresh Liquibase validation failed.' }
+  if (-not $seedAlreadyApplied) {
+  $seedConflictUserId = python -c "import re; from pathlib import Path; text=Path('seed/seed.sql').read_text(encoding='utf-8'); match=re.search(r'^COPY stg_users \(.*?\) FROM STDIN;\r?\n(\d+)\t',text,re.M); print(match.group(1) if match else '')"
+  if ($LASTEXITCODE -ne 0 -or $seedConflictUserId.Trim() -notmatch '^\d+$') { throw 'Could not derive the sanitized seed conflict fixture.' }
+  $conflictSql = "BEGIN; SELECT set_config('grp.correlation_id','00000000-0000-4000-8000-000000000017',true); INSERT INTO grp.users(user_id,first_name,last_name,user_type) OVERRIDING SYSTEM VALUE VALUES ($($seedConflictUserId.Trim()),'Conflict','Probe','1'); COMMIT;"
+  docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1 -c $conflictSql
+  if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the disposable seed conflict probe.' }
+  $diagnosticTag = [guid]::NewGuid().ToString('N')
+  $diagnosticPath = Join-Path (Get-Location).Path (Join-Path '.tmp' ("seed-conflict-$diagnosticTag.stderr"))
+  $outputPath = Join-Path (Get-Location).Path (Join-Path '.tmp' ("seed-conflict-$diagnosticTag.stdout"))
+  $conflictProcess = Start-Process -FilePath (Get-Command python).Source -ArgumentList @('scripts/apply-consolidated-seed.py','--database',$dbName) -NoNewWindow -Wait -PassThru -RedirectStandardError $diagnosticPath -RedirectStandardOutput $outputPath
+  $conflictExit = $conflictProcess.ExitCode
+  $conflictResult = if (Test-Path -LiteralPath $diagnosticPath) { Get-Content -LiteralPath $diagnosticPath -Raw } else { '' }
+  Remove-Item -LiteralPath $diagnosticPath,$outputPath -Force -ErrorAction SilentlyContinue
+  if ($conflictExit -eq 0) { throw 'Seed conflict detection did not reject the synthetic mismatch safely.' }
+  if (($conflictResult -join ' ') -notmatch 'existing_record_conflict_users') { throw 'Seed conflict diagnostics did not identify the conflicting user table.' }
+  $rolledBack = docker compose exec -T postgres psql -U grp_admin -d $dbName -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM grp.users) || ',' || (SELECT count(*) FROM grp.emp_dept_map) || ',' || (SELECT count(*) FROM grp.tickets) || ',' || (SELECT count(*) FROM grp.local_seed_runs)"
+  if ($LASTEXITCODE -ne 0 -or $rolledBack.Trim() -ne '1,0,0,0') { throw 'Rejected seed conflict left partial data behind.' }
+  $deleteConflict = "BEGIN; SELECT set_config('grp.correlation_id','00000000-0000-4000-8000-000000000018',true); DELETE FROM grp.users WHERE user_id=$($seedConflictUserId.Trim()); COMMIT;"
+  docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1 -c $deleteConflict
+  if ($LASTEXITCODE -ne 0) { throw 'Could not remove the disposable seed conflict probe.' }
+  }
+  python scripts/apply-consolidated-seed.py --database $dbName
+  if ($LASTEXITCODE -ne 0) { throw 'Fresh consolidated seed application failed.' }
+  python scripts/apply-consolidated-seed.py --database $dbName
+  if ($LASTEXITCODE -ne 0) { throw 'Repeated consolidated seed application failed.' }
   docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update
   if ($LASTEXITCODE -ne 0) { throw 'Repeated fresh Liquibase update failed.' }
   $state = docker compose exec -T postgres psql -U grp_admin -d $dbName -Atc "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='grp') || ',' || (SELECT count(*) FROM liquibase.databasechangelog)"
-  if ($LASTEXITCODE -ne 0 -or $state.Trim() -ne '52,25') { throw "Fresh database verification failed: $state" }
+  $stateFields = $state.Trim().Split(',')
+  if ($LASTEXITCODE -ne 0 -or $stateFields.Count -ne 2 -or [int]$stateFields[0] -lt 54 -or $stateFields[1] -ne '31') { throw "Fresh database verification failed: $state" }
   $reference = docker compose exec -T postgres psql -U grp_admin -d $dbName -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM grp.countries) || ',' || (SELECT count(*) FROM grp.departments) || ',' || (SELECT count(*) FROM grp.emp_roles) || ',' || (SELECT count(*) FROM grp.issue_categories) || ',' || (SELECT count(*) FROM grp.org_units) || ',' || (SELECT count(*) FROM grp.sys_user_roles) || ',' || (SELECT count(*) FROM grp.user_type) || ',' || (SELECT count(*) FROM grp.geo_areas WHERE source_org_unit_id IS NOT NULL) || ',' || (SELECT count(*) FROM grp.geo_areas WHERE source_org_unit_id IS NOT NULL AND btrim(name_en)='')"
   if ($LASTEXITCODE -ne 0 -or $reference.Trim() -ne '2,7,17,19,118133,5,4,118133,148') { throw 'Reference dataset counts or blank-name preservation failed.' }
+  $seedCounts = docker compose exec -T postgres psql -U grp_admin -d $dbName -Atc "SELECT (SELECT count(*) FROM grp.users WHERE first_name='Development' AND last_name LIKE 'User %' AND email IS NULL AND phone IS NULL) || ',' || (SELECT count(*) FROM grp.emp_dept_map) || ',' || (SELECT count(*) FROM grp.emp_roles_map) || ',' || (SELECT count(*) FROM grp.ai_requests) || ',' || (SELECT count(*) FROM grp.ai_extractions) || ',' || (SELECT count(*) FROM grp.tickets) || ',' || (SELECT count(*) FROM grp.ticket_assignments) || ',' || (SELECT count(*) FROM grp.ticket_status_history) || ',' || (SELECT count(*) FROM grp.staff_profiles) || ',' || (SELECT count(*) FROM grp.staff_department_memberships) || ',' || (SELECT count(*) FROM grp.staff_jurisdictions WHERE is_synthetic) || ',' || (SELECT count(*) FROM grp.department_jurisdictions WHERE is_synthetic) || ',' || (SELECT count(*) FROM grp.local_seed_runs)"
+  if ($LASTEXITCODE -ne 0 -or $seedCounts.Trim() -ne '352,126,126,10,5,5,5,5,126,126,126,5,1') { throw 'Consolidated seed row counts or relationships are invalid.' }
   $config = @{}
   Get-Content '.env' | ForEach-Object { if ($_ -match '^([^=]+)=(.*)$') { $config[$matches[1]] = $matches[2] } }
   $dbPort = if ($env:POSTGRES_HOST_PORT) { $env:POSTGRES_HOST_PORT } else { $config['POSTGRES_HOST_PORT'] }
@@ -44,7 +92,7 @@ try {
   $probe = @'
 BEGIN;
 SELECT set_config('grp.correlation_id','00000000-0000-4000-8000-000000000001',true);
-INSERT INTO grp.users(first_name,last_name) VALUES ('Synthetic','Citizen');
+INSERT INTO grp.users(first_name,last_name,user_type) VALUES ('Synthetic','Citizen','1');
 INSERT INTO grp.user_contacts(user_id,channel,normalized_value,verified_at)
   SELECT user_id,'SMS','+12025550123',now() FROM grp.users WHERE first_name='Synthetic' AND last_name='Citizen';
 DO $$
@@ -81,6 +129,8 @@ BEGIN
      has_table_privilege('grp_app','grp.intake_ai_drafts','SELECT') OR
      has_table_privilege('grp_app','grp.grievance_ai_assessments','INSERT') OR
      has_table_privilege('grp_app','grp.grievance_workflow_outbox','UPDATE') OR
+     has_table_privilege('grp_app','grp.legacy_source_user_map','SELECT') OR
+     has_table_privilege('grp_app','grp.legacy_source_user_map','INSERT') OR
      NOT has_function_privilege('grp_app','grp_api.current_application_access()'::regprocedure,'EXECUTE') OR
      NOT has_function_privilege('grp_app','grp_api.admin_staff_options()'::regprocedure,'EXECUTE') OR
      NOT has_function_privilege('grp_app','grp_api.admin_provision_staff(text,text,text,text,text,bigint,bigint,text,bigint[])'::regprocedure,'EXECUTE') OR
@@ -100,8 +150,8 @@ BEGIN
      has_table_privilege('grp_app','grp.ticket_assignments','UPDATE') THEN
     RAISE EXCEPTION 'unexpected application privilege';
   END IF;
-  IF (SELECT count(*) FROM grp.application_roles) <> 3 OR
-     (SELECT count(*) FROM grp.application_role_permissions) <> 5 THEN
+  IF (SELECT count(*) FROM grp.application_roles) <> 4 OR
+     (SELECT count(*) FROM grp.application_role_permissions) <> 10 THEN
     RAISE EXCEPTION 'application roles or permission mappings are incomplete';
   END IF;
   IF (SELECT count(*) FROM grp_audit.events WHERE correlation_id='00000000-0000-4000-8000-000000000001') <> 2 THEN
@@ -148,6 +198,13 @@ BEGIN
   UPDATE grp.user_addresses SET city_area_id=village WHERE user_id=citizen;
   UPDATE grp.users SET account_state='ACTIVE' WHERE user_id=citizen;
   SET CONSTRAINTS ALL IMMEDIATE;
+  PERFORM set_config('grp.actor_user_id',citizen::text,true);
+  IF NOT EXISTS (SELECT 1 FROM grp_api.current_application_access() WHERE role_code='CITIZEN'
+       AND permission_code='CITIZEN_DASHBOARD') OR
+     (SELECT count(*) FROM grp.user_application_role_grants g JOIN grp.application_roles r ON r.role_id=g.role_id
+       WHERE g.user_id=citizen AND g.revoked_at IS NULL AND r.role_code='CITIZEN')<>1 THEN
+    RAISE EXCEPTION 'verified active citizen did not receive explicit citizen access';
+  END IF;
   INSERT INTO grp.auth_sessions(session_id,user_id,token_digest,expires_at)
     SELECT '00000000-0000-4000-8000-000000000002',user_id,decode(repeat('01',32),'hex'),now() + interval '1 hour'
     FROM grp.users WHERE first_name='Synthetic' AND last_name='Citizen';

@@ -309,3 +309,57 @@ databaseChangeLog:
             path: staff-progress.sql
             relativeToChangelogFile: true
             splitStatements: false
+  - changeSet:
+      id: GRP-015-private-legacy-identity-map-2026-12-15
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: legacy-user-reconciliation.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-016-local-seed-controls-2026-12-15
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: local-seed-controls.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-017-four-application-roles-2026-12-15
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: application-role-correction.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-018-country-phone-code-export-normalization-2026-12-15
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: country-phone-code-export-normalization.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-019-system-user-admin-dashboard-2026-12-15
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: application-admin-dashboard.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-020-system-user-first-admin-bootstrap-2026-12-15
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: first-admin-system-user.sql
+            relativeToChangelogFile: true
+            splitStatements: false

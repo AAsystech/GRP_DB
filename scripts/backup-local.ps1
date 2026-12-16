@@ -28,3 +28,4 @@ try {
   }
   $result = docker compose exec -T postgres rm -f -- $containerBackup $containerVerify 2>&1
 }
+if (Test-Path -LiteralPath $backupFile -PathType Leaf) { return [IO.Path]::GetFullPath($backupFile) }

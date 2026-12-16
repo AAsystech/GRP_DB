@@ -1,22 +1,22 @@
 {
   "canonical_repository": "GRP_AIENGINE",
-  "context_sha256": "b2e96464c3793eb9db824419663567f3dafb717fbe0f93720f9ceae5c51f6d51",
+  "context_sha256": "be3f7a779608863f707df70796f221c0893224b514af1a4d685eba7d20e5b3fc",
   "digest_algorithm": "sha256",
   "files": [
     {
-      "bytes": 2784,
+      "bytes": 4503,
       "path": "AGENTS.md",
-      "sha256": "e710610a8e6b6a115571eb6677e698c14b397259ed01e97546a8d5225cd10e28"
+      "sha256": "4f1db489cce4b1832efab2bd542604655116067db93cdb7dcda92ef2a2562d95"
     },
     {
-      "bytes": 3611,
+      "bytes": 5080,
       "path": "docs/architecture.md",
-      "sha256": "9caa1388e21bf4403fc0d1aba8a33a2beec721dd05b41665d7d9f8981ea9bd38"
+      "sha256": "84619ca8dac31e41aba25386ad7a7652dca11ee95e7cb3191035d1249cbced4b"
     },
     {
-      "bytes": 1540,
+      "bytes": 2236,
       "path": "docs/security.md",
-      "sha256": "0da1d0330ed3b83c3963bc7bd093c22c7f971922b540ee775449e63e78f872b4"
+      "sha256": "fc403c8fc1508d6862740cc6308de7628d5f1e7c42628fb53bb860238ccf94b1"
     },
     {
       "bytes": 1183,
@@ -49,14 +49,14 @@
       "sha256": "063f40f55192e5324260195b6a41c947b9e57377d0ad4ce6d039aa7cef047527"
     },
     {
-      "bytes": 3301,
+      "bytes": 3914,
       "path": "docs/requirements/source-register.md",
-      "sha256": "a20bfa4a40105a7b20b4a124d9ee97fa954a6bff44a50287c50856262bd9d477"
+      "sha256": "a2bc1816fcb3a5efdd429e777489181fee82969c0c276a72efcb7dac81f80f43"
     },
     {
-      "bytes": 73886,
+      "bytes": 74461,
       "path": "docs/requirements/traceability.csv",
-      "sha256": "42f0740eeb98797ea2100eb0f4175aa8415bb4a2ceab12920f42481ddd8f4a9d"
+      "sha256": "24f6bc5e1ac80ecfbd0707b51618d21339cf7127ef57968e8c914916cf55ed7c"
     },
     {
       "bytes": 5309,
@@ -129,10 +129,16 @@
       "sha256": "20c0c11806d4d76993e05a37ea3955e41fc1fff220b7fa12ad1c559ba2a93c2a"
     }
   ],
-  "integrity_sha256": "f7b77e769f47b8baba6fb1a97140fb3bbb20c22c4249ddd020fa9e58b8f18c84",
+  "integrity_sha256": "1992fc60ddf154d424393e56e0f5ffca67724954b2e76846b246fe848c0f7b2c",
   "normalization": "UTF-8 text; CRLF and CR normalize to LF",
   "schema_version": 2,
-  "source_revision": "90c5b116ee6ee410931aadcde8698017fa9dfb1f",
-  "source_state": "clean",
-  "uncommitted_files": []
+  "source_revision": "693484feab64c1eca2f8aaa57b77d71229eda60c",
+  "source_state": "uncommitted",
+  "uncommitted_files": [
+    "AGENTS.md",
+    "docs/architecture.md",
+    "docs/requirements/source-register.md",
+    "docs/requirements/traceability.csv",
+    "docs/security.md"
+  ]
 }
