@@ -1,5 +1,5 @@
-﻿changeLogFile=changelog/db.changelog-master.yaml
-url=jdbc:postgresql://localhost:5433/grp_dev_v2
+changeLogFile=changelog/db.changelog-master.yaml
+url=jdbc:postgresql://localhost:55435/grp_dev
 username=grp_migration
 password=change-me-local-only
 liquibase-schema-name=public

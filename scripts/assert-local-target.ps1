@@ -25,6 +25,14 @@ $volume = $volume[0].Name
 if ($LASTEXITCODE -ne 0 -or $volume -ne "${project}_grp_pgdata") { throw 'PostgreSQL data is not on the expected Compose volume.' }
 $port = @(docker port $id 5432/tcp)
 if ($LASTEXITCODE -ne 0 -or $port.Count -ne 1 -or $port[0].Trim() -ne "127.0.0.1:$ExpectedPort") { throw 'PostgreSQL is not bound to the expected loopback port.' }
-$identity = docker compose exec -T postgres psql -U grp_admin -d grp_dev -At -v ON_ERROR_STOP=1 -c "SELECT current_database() || ',' || current_user"
-if ($LASTEXITCODE -ne 0 -or $identity.Trim() -ne 'grp_dev,grp_admin') { throw 'Expected local grp_dev database and grp_admin provisioning account.' }
+$identity = $null
+for ($attempt = 0; $attempt -lt 60; $attempt++) {
+  $identity = docker compose exec -T postgres psql -U grp_admin -d postgres -At -v ON_ERROR_STOP=1 -c "SELECT current_database() || ',' || current_user" 2>$null
+  if ($LASTEXITCODE -eq 0) {
+    if ($identity.Trim() -ne 'postgres,grp_admin') { throw 'Unexpected local maintenance database identity.' }
+    break
+  }
+  Start-Sleep -Milliseconds 500
+}
+if ($LASTEXITCODE -ne 0 -or -not $identity -or $identity.Trim() -ne 'postgres,grp_admin') { throw 'Expected local postgres maintenance database and grp_admin provisioning account.' }
 return $id

@@ -8,7 +8,7 @@ dsn=os.environ['GRP_MIGRATION_DSN']
 name='TEST-'+uuid.uuid4().hex
 citizen=None
 with psycopg.connect(dsn) as c:
-    assert c.execute('select current_database()').fetchone()[0]=='grp_dev_v2'
+    assert c.execute('select current_database()').fetchone()[0]=='grp_dev'
     employee,old=c.execute('SELECT user_id,is_active FROM grp.users WHERE user_type_id=2 ORDER BY user_id LIMIT 1').fetchone()
     citizen=c.execute("INSERT INTO grp.users(user_type_id,phone,is_active) VALUES(1,%s,true) RETURNING user_id",('+'+str(uuid.uuid4().int)[:15],)).fetchone()[0]
     ticket=c.execute("INSERT INTO grp.tickets(ticket_number,created_by_user_id,raw_text,current_status) VALUES(%s,%s,'synthetic retained content','OPEN') RETURNING ticket_id",(name,citizen)).fetchone()[0]

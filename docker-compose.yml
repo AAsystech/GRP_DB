@@ -8,7 +8,7 @@ services:
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
       MIGRATION_DB_PASSWORD: ${MIGRATION_DB_PASSWORD:?Set MIGRATION_DB_PASSWORD in .env}
     ports:
-      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-55435}:5432"
     volumes:
       - grp_pgdata:/var/lib/postgresql/data
       - ./bootstrap/init-roles.sh:/docker-entrypoint-initdb.d/10-init-roles.sh:ro
@@ -23,7 +23,7 @@ services:
     working_dir: /liquibase/changelog
     environment:
       LIQUIBASE_COMMAND_CHANGELOG_FILE: changelog/db.changelog-master.yaml
-      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/grp_dev_v2
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/grp_dev
       LIQUIBASE_COMMAND_USERNAME: grp_migration
       LIQUIBASE_COMMAND_PASSWORD: ${MIGRATION_DB_PASSWORD}
       LIQUIBASE_LIQUIBASE_SCHEMA_NAME: public
