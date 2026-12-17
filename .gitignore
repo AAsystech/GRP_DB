@@ -1,6 +1,11 @@
 .env
 .env.*
 !.env.example
+# Private source dumps and derived exports must not be added to Git.
+/seed/neon-seed-full.sql
+**/neon-seed-raw.sql
+**/local-private-imports/
+**/*private-export*
 *.pem
 *.key
 *.p12

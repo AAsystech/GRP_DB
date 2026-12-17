@@ -1,7 +1,5 @@
-# GRP_DB architecture and ownership
+﻿# Database architecture
 
-GRP_DB owns relational schema, approved DDL changes, migration history, database role/grant policy, schema snapshots, synthetic reference data and recovery lifecycle documentation. GRP_AIENGINE owns business rules and canonical shared context; it must not create schema automatically or create a competing migration stream.
+The active database design is the consolidated Liquibase changelog and the 17 application tables documented in [schema.md](schema.md). The source Neon schema and earlier migration chain are superseded for new installations. `grp_dev` and any hosted installations with the earlier history require a separately approved migration; they must not receive this baseline. Framework-owned checkpoint tables use the official LangGraph setup API in a dedicated schema.
 
-The owner-approved sole starting baseline for future DB development is `baseline/schema.sql` (SHA-256 `163ada722f51b7810469dfd91e1e66830bce6279b98e6c3dce12d4c0aca4df98`). The older snapshot documented in `docs/schema-source/README.md` is historical and superseded; do not reconcile or use it for application development. Hosted schema compatibility and reference-data completeness remain unverified. Local DEV-01 uses PostgreSQL 17.6 and Liquibase Community 4.31.1; hosted database state, extension support and production access policy remain outside this validation. The approved local changesets and transformation are recorded in the GRP-004 spec and baseline documentation.
-
-Generated shared context under `docs/shared/context/` is synchronized from AIENGINE. Do not edit it directly.
+Backend authorization and integrity checks remain essential, including same-ticket validation for task references, safe worker leases, and identity verification. The shared context mirror describes the existing backend and historical design; it is not a migration specification for this database.

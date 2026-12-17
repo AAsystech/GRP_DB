@@ -1,8 +1,0 @@
-"department_id","dept_code","dept_name","is_active"
-"1","PR_ADMIN","Panchayati Raj Administration","true"
-"2","RWS","Rural Water Supply","true"
-"3","PR_ENG","Panchayati Raj Engineering (Roads & Drainage)","true"
-"4","SANITATION","Sanitation & Solid Waste Management","true"
-"5","MGNREGS","MGNREGS / Rural Employment","true"
-"6","PMAY","Rural Housing (PMAY-G)","true"
-"7","REVENUE","Revenue & Local Taxes","true"

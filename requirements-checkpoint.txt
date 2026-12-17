@@ -1,0 +1,4 @@
+# Database initialization only; GRP_AIENGINE requires a coordinated upgrade.
+langgraph-checkpoint==4.3.0
+langgraph-checkpoint-postgres==3.3.0
+psycopg[binary]==3.3.10

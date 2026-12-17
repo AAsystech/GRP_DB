@@ -12,7 +12,6 @@ services:
     volumes:
       - grp_pgdata:/var/lib/postgresql/data
       - ./bootstrap/init-roles.sh:/docker-entrypoint-initdb.d/10-init-roles.sh:ro
-      - ./.tmp:/tmp/grp-baseline:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 2s
@@ -24,14 +23,12 @@ services:
     working_dir: /liquibase/changelog
     environment:
       LIQUIBASE_COMMAND_CHANGELOG_FILE: changelog/db.changelog-master.yaml
-      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/grp_dev?currentSchema=grp
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/grp_dev_v2
       LIQUIBASE_COMMAND_USERNAME: grp_migration
       LIQUIBASE_COMMAND_PASSWORD: ${MIGRATION_DB_PASSWORD}
-      LIQUIBASE_COMMAND_CONTEXT_FILTER: "!legacy_reference_seed"
-      LIQUIBASE_LIQUIBASE_SCHEMA_NAME: liquibase
+      LIQUIBASE_LIQUIBASE_SCHEMA_NAME: public
     volumes:
       - ./:/liquibase/changelog:ro
-      - ./.tmp:/liquibase/changelog/.tmp:ro
     command: ["update"]
     depends_on:
       postgres:
