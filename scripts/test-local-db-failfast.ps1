@@ -6,7 +6,7 @@ if (-not $fixture.StartsWith($tmpRoot + [System.IO.Path]::DirectorySeparatorChar
   throw 'Fail-fast test fixture must remain inside GRP_DB/.tmp.'
 }
 $savedEnvironment = @{}
-foreach ($name in @('PATH', 'DOCKER_HOST', 'COMPOSE_FILE', 'COMPOSE_PROJECT_NAME', 'GRP_TEST_DOCKER_LOG', 'GRP_TEST_DOCKER_FAIL', 'GRP_TEST_PYTHON_EXIT', 'GRP_TEST_BACKUP_FAIL')) {
+foreach ($name in @('PATH', 'DOCKER_HOST', 'COMPOSE_FILE', 'COMPOSE_PROJECT_NAME', 'GRP_TEST_DOCKER_LOG', 'GRP_TEST_DOCKER_FAIL', 'GRP_TEST_PYTHON_EXIT')) {
   $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
 $dockerLog = Join-Path $fixture 'docker.log'
@@ -31,7 +31,6 @@ try {
   New-Item -ItemType Directory -Force -Path (Join-Path $fixture 'scripts'), (Join-Path $fixture '.tmp'), (Join-Path $fixture 'mock-bin') | Out-Null
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'local-db.ps1') -Destination (Join-Path $fixture 'scripts/local-db.ps1')
   Set-Content -LiteralPath (Join-Path $fixture 'scripts/assert-local-target.ps1') -Value "param([string]`$ExpectedPort,[string]`$ExpectedProject); 'synthetic-container'" -Encoding Ascii
-  Set-Content -LiteralPath (Join-Path $fixture 'scripts/backup-local.ps1') -Value 'param([string]$ContainerId); if ($env:GRP_TEST_BACKUP_FAIL -eq "1") { throw "Synthetic backup failure" }' -Encoding Ascii
   Set-Content -LiteralPath (Join-Path $fixture 'docker-compose.yml') -Value 'services: {}' -Encoding Ascii
   Set-Content -LiteralPath (Join-Path $fixture '.env') -Value 'POSTGRES_PASSWORD=synthetic-local-test' -Encoding Ascii
   Set-Content -LiteralPath (Join-Path $fixture 'mock-bin/python.cmd') -Encoding Ascii -Value @'
@@ -55,7 +54,7 @@ if "%1"=="compose" if "%4"=="config" (
   exit /b 0
 )
 if "%1"=="compose" if "%2"=="exec" (
-  echo t
+  echo t,t
   exit /b 0
 )
 if "%1"=="compose" if "%4"=="run" if not "%GRP_TEST_DOCKER_FAIL%"=="" if "%7"=="%GRP_TEST_DOCKER_FAIL%" exit /b 23
@@ -79,14 +78,6 @@ exit /b 0
     throw 'The stale portable baseline remained after failed derivation.'
   }
 
-  $env:GRP_TEST_BACKUP_FAIL = '1'
-  $backupFailure = Invoke-LocalDbCase 'migrate' '0' ''
-  $env:GRP_TEST_BACKUP_FAIL = $null
-  if ($backupFailure.Failure -ne 'Synthetic backup failure') { throw 'Backup failure did not stop migration.' }
-  if ($backupFailure.DockerCalls | Where-Object { $_ -match 'run --rm liquibase|GRANT CREATE' }) {
-    throw 'Migration or privilege grant ran after backup failure.'
-  }
-
   foreach ($case in @(
     @{ Action = 'verify'; Command = 'validate'; Message = 'Liquibase validate failed.' },
     @{ Action = 'preview'; Command = 'update-sql'; Message = 'Liquibase update-sql failed.' },
@@ -101,7 +92,7 @@ exit /b 0
     }
   }
 
-  Write-Host 'Baseline and backup failures stopped before migration; validate, update-sql, and update failures returned controlled errors.'
+  Write-Host 'Baseline failures stopped before migration; validate, update-sql, and update failures returned controlled errors.'
 } finally {
   foreach ($name in $savedEnvironment.Keys) {
     [Environment]::SetEnvironmentVariable($name, $savedEnvironment[$name], 'Process')

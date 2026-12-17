@@ -1,7 +1,6 @@
-param([ValidateSet('start','migrate','verify','preview','reset','stop')][string]$Action = 'start', [string]$Project = 'grp-ready', [switch]$AuthorizeLocalReset)
+param([ValidateSet('start','migrate','verify','preview','reset','finalize','stop')][string]$Action = 'start', [string]$Project = 'grp-ready')
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
-if ($Action -eq 'reset' -and -not $AuthorizeLocalReset) { throw 'Local database reset requires -AuthorizeLocalReset.' }
 $root = Split-Path -Parent $PSScriptRoot
 Push-Location $root
 try {
@@ -29,7 +28,7 @@ try {
   if ($Action -ne 'stop' -and (Select-String -Path '.env' -Pattern 'change-me-local-only' -Quiet)) { throw 'Replace every local-only password placeholder in .env before starting PostgreSQL.' }
   if ($Action -eq 'stop') { docker compose down; if ($LASTEXITCODE -ne 0) { throw 'Could not stop the local PostgreSQL container.' }; return }
   if ($Action -eq 'start') { docker compose up -d postgres; if ($LASTEXITCODE -ne 0) { throw 'Could not start the local PostgreSQL container.' } }
-  if ($Action -in @('migrate','verify','preview','reset')) {
+  if ($Action -in @('migrate','verify','preview','reset','finalize')) {
     docker compose up -d postgres
     if ($LASTEXITCODE -ne 0) { throw 'Could not start the local PostgreSQL container.' }
     $portableBaseline = Join-Path '.tmp' 'portable-baseline.sql'
@@ -43,13 +42,17 @@ try {
     if (-not (Test-Path -LiteralPath $portableBaseline -PathType Leaf)) { throw 'Portable baseline derivation produced no output; Liquibase was not run.' }
     python scripts/verify-seed.py
     if ($LASTEXITCODE -ne 0) { throw 'Reference seed verification failed; Liquibase was not run.' }
-    python scripts/materialize-legacy-reference-data.py
-    if ($LASTEXITCODE -ne 0) { throw 'Immutable Liquibase reference resources could not be derived from seed.sql.' }
     $containerId = & (Join-Path $PSScriptRoot 'assert-local-target.ps1') -ExpectedPort $hostPort -ExpectedProject $Project
     if ($Action -eq 'reset') {
       if ($Project -ne 'grp-ready') { throw 'Destructive reset is limited to the approved grp-ready local Compose project.' }
       & (Join-Path $PSScriptRoot 'reset-local-database.ps1') -ContainerId $containerId -ExpectedPort $hostPort -Project $Project
       if ($LASTEXITCODE -ne 0) { throw 'Guarded local database reset failed.' }
+      return
+    }
+    if ($Action -eq 'finalize') {
+      if ($Project -ne 'grp-ready') { throw 'Finalization is limited to the approved grp-ready local Compose project.' }
+      & (Join-Path $PSScriptRoot 'finalize-local-database.ps1') -ContainerId $containerId -ExpectedPort $hostPort -Project $Project
+      if ($LASTEXITCODE -ne 0) { throw 'Verified local database finalization failed.' }
       return
     }
     elseif ($Action -eq 'verify') {
@@ -67,7 +70,6 @@ try {
       $temporaryCreateGrant = $false
       $temporaryTempGrant = $false
       try {
-        & (Join-Path $PSScriptRoot 'backup-local.ps1') -ContainerId $containerId
         $migrationPrivileges = docker compose exec -T postgres psql -U grp_admin -d grp_dev -At -v ON_ERROR_STOP=1 -c "SELECT has_database_privilege('grp_migration', 'grp_dev', 'CREATE')::text || ',' || has_database_privilege('grp_migration', 'grp_dev', 'TEMP')::text"
         if ($LASTEXITCODE -ne 0 -or $migrationPrivileges.Trim() -notmatch '^(?:t|true|f|false),(?:t|true|f|false)$') { throw 'Could not validate migration privileges.' }
         $privilegeParts = $migrationPrivileges.Trim() -split ','

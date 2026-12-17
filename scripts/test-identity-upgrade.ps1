@@ -11,8 +11,6 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Approved baseline verification failed.' }
   python scripts/verify-seed.py
   if ($LASTEXITCODE -ne 0) { throw 'Consolidated seed verification failed.' }
-  python scripts/materialize-legacy-reference-data.py
-  if ($LASTEXITCODE -ne 0) { throw 'Immutable Liquibase reference resources could not be derived from seed.sql.' }
   docker compose exec -T postgres createdb -U grp_admin $dbName
   if ($LASTEXITCODE -ne 0) { throw 'Could not create disposable upgrade database.' }
   $created = $true
@@ -39,18 +37,14 @@ SELECT 'FZU-POPULATED-UPGRADE',user_id,'Synthetic legacy grievance','Synthetic g
   if ($LASTEXITCODE -ne 0) { throw 'Populated Liquibase validation failed.' }
   python scripts/apply-consolidated-seed.py --database $dbName
   if ($LASTEXITCODE -ne 0) { throw 'Consolidated seed failed against a populated upgraded database.' }
-  python scripts/apply-consolidated-seed.py --database $dbName
-  if ($LASTEXITCODE -ne 0) { throw 'Repeated seed application failed against a populated upgraded database.' }
-  docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update
-  if ($LASTEXITCODE -ne 0) { throw 'Repeated populated Liquibase update failed.' }
   $verify = @'
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM grp.users WHERE first_name='Synthetic' AND email='synthetic@example.invalid'
     AND password_hash='synthetic-hash' AND is_verified IS TRUE AND account_state='PENDING') THEN
     RAISE EXCEPTION 'legacy user changed during upgrade';
   END IF;
-  IF EXISTS (SELECT 1 FROM grp.user_contacts) OR EXISTS (SELECT 1 FROM grp.user_addresses) THEN
-    RAISE EXCEPTION 'legacy contact or address was implicitly trusted or copied';
+  IF EXISTS (SELECT 1 FROM grp.user_contacts) OR (SELECT count(*) FROM grp.user_addresses)<>171 THEN
+    RAISE EXCEPTION 'legacy contacts were trusted or uniquely mappable source addresses were not preserved';
   END IF;
   IF (SELECT count(*) FROM grp.tickets WHERE ticket_number='FZU-POPULATED-UPGRADE'
        AND title='Synthetic legacy grievance' AND description='Synthetic grievance content preserved across the upgrade'

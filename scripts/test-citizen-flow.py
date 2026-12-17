@@ -5,6 +5,7 @@ import base64
 import json
 import os
 import sys
+import time
 import uuid
 from unittest.mock import PropertyMock, patch
 
@@ -18,6 +19,7 @@ import grp_app.main as main
 from grp_app.citizen_identity import CitizenIdentity, IdentityFailure
 from grp_app.providers import ProviderError
 from grp_app.intake_ai import CaseProcessingRecommendation
+from grp_app.agents.contracts import SupervisorPlan
 from grp_app.identity_contracts import session_digest
 
 synthetic_staff_id = None
@@ -145,6 +147,10 @@ with TestClient(main.app) as client:
             pass
         def structured_chat(self, model, messages, output_type, providers):
             assert providers == []
+            if output_type is SupervisorPlan:
+                workflow = json.loads(messages[1]['content'])
+                return SupervisorPlan(delegations=workflow['required_specialists'],
+                    completion_reason='ALL_REQUIRED_WORK')
             if output_type is CaseProcessingRecommendation:
                 body = json.loads(messages[1]['content'])
                 context = body['database_context']
@@ -155,6 +161,23 @@ with TestClient(main.app) as client:
                     'evidence_to_collect':['Service inspection note']}],
                     citizen_message='Your report has been assigned for review.',
                     officer_message='Review the synthetic water service report.', requires_human_review=False)
+            if output_type.__name__ == 'IntakeUnderstanding':
+                body = json.loads(messages[1]['content'])
+                if body.get('reference_context', {}).get('language_hint') == 'te':
+                    return output_type(language='te', subject='\u0c28\u0c40\u0c1f\u0c3f \u0c38\u0c30\u0c2b\u0c30\u0c3e \u0c38\u0c2e\u0c38\u0c4d\u0c2f',
+                        summary='\u0c28\u0c40\u0c1f\u0c3f \u0c38\u0c30\u0c2b\u0c30\u0c3e \u0c05\u0c02\u0c24\u0c30\u0c3e\u0c2f\u0c3e\u0c28\u0c4d\u0c28\u0c3f \u0c2a\u0c4c\u0c30\u0c41\u0c21\u0c41 \u0c28\u0c3f\u0c35\u0c47\u0c26\u0c3f\u0c02\u0c1a\u0c3e\u0c30\u0c41.',
+                        clarification_question=None, uncertainty=None)
+                return output_type(language='en', subject='Water interruption',
+                    summary='The citizen reports a water interruption.', clarification_question=None,
+                    uncertainty=None, issue_category_id=None, location_query=None)
+            if output_type.__name__ == 'Match':
+                body = json.loads(messages[1]['content'])
+                candidate = body['authoritative_candidates'][0]
+                return output_type(selected_area_id=candidate.get('area_id', candidate.get('id')),
+                                   confidence=0.95)
+            if output_type.__name__ == '_ResolutionOutput':
+                return output_type(proposed_actions=[{'description':'Inspect the reported water service area.',
+                    'evidence_to_collect':['Service inspection note']}], uncertainty_codes=[])
             body = messages[1]['content'].casefold()
             assert 'synthetic water interruption' in body or 'నీటి సరఫరా నిలిచిపోయింది' in body
             if 'నీటి సరఫరా నిలిచిపోయింది' in body:
@@ -327,6 +350,43 @@ with TestClient(main.app) as client:
     email_verified = client.post('/api/v1/identity/staff-verification/verify',json={
         'challenge_id':email_challenge.json()['challenge_id'],'contact':staff_email,'otp':'123456'})
     assert email_verified.status_code == 200 and email_verified.json()['account_ready'] is True
+    supervisor_mobile = '+12025550198'
+    supervisor_email = 'synthetic.supervisor@example.invalid'
+    supervisor_provision = client.post('/api/v1/admin/staff', json={
+        'first_name':'Synthetic','last_name':'Supervisor','mobile':supervisor_mobile,
+        'official_email':supervisor_email,'employee_number':'SYNTH-FLOW-2',
+        'designation_role_id':10,'department_id':2,'application_role':'SUPERVISOR',
+        'jurisdiction_area_ids':[areas['village_id']]})
+    assert supervisor_provision.status_code == 200
+    supervisor_id = supervisor_provision.json()['user_id']
+    for contact in (supervisor_mobile, supervisor_email):
+        verification = client.post('/api/v1/identity/staff-verification/challenges',json={'contact':contact})
+        assert verification.status_code == 200
+        verified_contact = client.post('/api/v1/identity/staff-verification/verify',json={
+            'challenge_id':verification.json()['challenge_id'],'contact':contact,'otp':'123456'})
+        assert verified_contact.status_code == 200
+        if contact == supervisor_email:
+            assert verified_contact.json()['account_ready'] is True
+    with admin.connect() as connection:
+        assert connection.execute(text('''SELECT u.account_state,s.employment_status,
+          (SELECT count(*) FROM grp.user_contacts c WHERE c.user_id=u.user_id AND c.verified_at IS NOT NULL)
+          FROM grp.users u JOIN grp.staff_profiles s USING(user_id) WHERE u.user_id=:user'''),
+          {'user':supervisor_id}).one() == ('ACTIVE','ACTIVE',2)
+    with main.engine.begin() as connection:
+        connection.execute(text("SELECT set_config('grp.actor_user_id',:actor,true)"), {'actor':str(supervisor_id)})
+        assert connection.execute(text('SELECT count(*) FROM grp_api.current_application_access()')).scalar_one() == 0
+    with admin.begin() as connection:
+        connection.execute(text("SELECT set_config('grp.correlation_id',:correlation,true),set_config('grp.actor_user_id',:actor,true)"), {
+            'correlation':str(uuid.uuid4()), 'actor':str(bootstrap_user_id)})
+        connection.execute(text('INSERT INTO grp.department_jurisdictions(department_id,area_id) VALUES (2,:area)'),
+                           {'area':areas['village_id']})
+    with TestClient(main.app) as supervisor_client:
+        supervisor_login = supervisor_client.post('/api/v1/identity/login/challenges',json={'contact':supervisor_mobile})
+        assert supervisor_login.status_code == 200
+        supervisor_authenticated = supervisor_client.post('/api/v1/identity/login/verify',json={
+            'challenge_id':supervisor_login.json()['challenge_id'],'contact':supervisor_mobile,'otp':'123456'})
+        assert supervisor_authenticated.status_code == 200 and supervisor_authenticated.json()['landing'] == 'supervisor'
+        assert supervisor_client.post('/api/v1/staff/availability',json={'status':'AVAILABLE'}).status_code == 200
     assert client.post('/api/v1/identity/login/verify', json={'challenge_id':login_id,'contact':profile['mobile'],'otp':'123456'}).status_code == 400
     assert client.post('/api/v1/identity/logout', json={}).status_code == 200
     assert client.get('/api/v1/identity/me').status_code == 401
@@ -357,8 +417,6 @@ with TestClient(main.app) as client:
         # officer authorization; it is never part of the shared seed or grp_dev.
         connection.execute(text("SELECT set_config('grp.correlation_id',:correlation,true),set_config('grp.actor_user_id',:actor,true)"), {
             'correlation':str(uuid.uuid4()), 'actor':str(bootstrap_user_id)})
-        connection.execute(text('INSERT INTO grp.department_jurisdictions(department_id,area_id) VALUES (2,:area)'),
-                           {'area':areas['village_id']})
         assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='CREATE' AND subject_type='GRIEVANCE'"), {'actor':flow_actor_id}).scalar_one() == 2
         assert connection.execute(text("SELECT count(*) FROM grp_audit.ai_executions WHERE actor_user_id=:actor AND workflow='INTAKE_UNDERSTANDING' AND outcome='SUCCESS' AND completed_at IS NOT NULL"), {'actor':flow_actor_id}).scalar_one() == 2
         assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='AI_INTAKE_UNDERSTANDING_SUCCESS'"), {'actor':flow_actor_id}).scalar_one() == 2
@@ -389,6 +447,7 @@ with TestClient(main.app) as client:
     assert client.get('/api/v1/staff/cases/' + str(created.json()['ticket_id'])).status_code == 404
     assert client.post('/api/v1/staff/availability', json={'status':'AVAILABLE'}).json() == {'availability_status':'AVAILABLE'}
 
+    routed_actor_id = service.principal(citizen_session_token)['user_id']
     assert service.principal(citizen_session_token)['user_type'] == '1'
     with TestClient(main.app) as citizen_client:
         citizen_client.cookies.set('grp_session', citizen_session_token)
@@ -400,6 +459,35 @@ with TestClient(main.app) as client:
             'input_mode':'TEXT', 'external_ai_consent':True, 'source_channel':'WEB'})
         assert routed.status_code == 200, (routed.status_code, routed.json())
         ticket_id = routed.json()['ticket_id']
+        def claim_case():
+            lease_id = uuid.uuid4()
+            with main.engine.begin() as connection:
+                claim = connection.execute(text('''SELECT * FROM grp_api.claim_case_processing_job(
+                  :actor,:ticket,:lease)'''), {'actor':routed_actor_id,'ticket':ticket_id,'lease':lease_id}).first()
+                if claim:
+                    time.sleep(0.2)
+            return lease_id if claim else None
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            leases = list(pool.map(lambda _index: claim_case(), range(2)))
+        claimed_leases = [lease_id for lease_id in leases if lease_id]
+        assert len(claimed_leases) == 1, 'concurrent grievance claims did not yield exactly one winner'
+        lease_id = claimed_leases[0]
+        with main.engine.begin() as connection:
+            connection.execute(text('''SELECT grp_api.release_case_processing_job(
+              :actor,:ticket,:lease,'rate_limit')'''), {'actor':routed_actor_id,'ticket':ticket_id,'lease':lease_id})
+        with admin.begin() as connection:
+            connection.execute(text("SELECT set_config('grp.correlation_id',:id,true),set_config('grp.actor_user_id',:actor,true)"),
+                {'id':str(uuid.uuid4()),'actor':str(routed_actor_id)})
+            connection.execute(text('''UPDATE grp.grievance_workflow_outbox SET state='PENDING',attempt_count=0,
+              available_at=now(),lease_id=NULL,lease_until=NULL,last_error_category=NULL
+              WHERE ticket_id=:ticket AND workflow='CASE_PROCESSING' '''), {'ticket':ticket_id})
+        main.process_case_processing(routed_actor_id, ticket_id)
+        main.process_case_processing(routed_actor_id, ticket_id)
+        with admin.connect() as connection:
+            assert connection.execute(text('''SELECT count(*) FROM grp.grievance_ai_assessments
+              WHERE ticket_id=:ticket AND workflow='CASE_PROCESSING' '''), {'ticket':ticket_id}).scalar_one() == 1
+            assert connection.execute(text('''SELECT count(*) FROM grp.ticket_assignments
+              WHERE ticket_id=:ticket AND unassigned_at IS NULL '''), {'ticket':ticket_id}).scalar_one() == 1
         assert client.get('/api/v1/staff/dashboard').json()['work_queue'][0]['ticket_id'] == ticket_id
         case_path = f'/api/v1/staff/cases/{ticket_id}'
         staff_case = client.get(case_path)
@@ -428,6 +516,41 @@ with TestClient(main.app) as client:
         citizen_case = next(row for row in citizen_cases.json() if row['ticket_id'] == ticket_id)
         assert citizen_case['current_status'] == 'IN_PROGRESS'
         assert client.get(case_path).json()['action_plan']['state'] == 'APPROVED'
+        assert client.post('/api/v1/staff/availability',json={'status':'UNAVAILABLE'}).json() == {'availability_status':'UNAVAILABLE'}
+        synthetic_staff_id = supervisor_id
+        supervisor_case = citizen_client.post('/api/v1/grievances', json={
+            'idempotency_key':str(uuid.uuid4()),'title':'Synthetic supervisor fallback case',
+            'description':'Synthetic acceptance case: a service issue needs a supervisor fallback.',
+            'language':'en','incident_area_id':areas['village_id'],'location_source':'CITIZEN_SELECTED',
+            'input_mode':'TEXT','external_ai_consent':True,'source_channel':'WEB'})
+        assert supervisor_case.status_code == 200
+        supervisor_ticket_id = supervisor_case.json()['ticket_id']
+        main.process_case_processing(routed_actor_id, supervisor_ticket_id)
+        with admin.connect() as connection:
+            assignment = connection.execute(text('''SELECT assigned_to_user_id,assigned_role
+              FROM grp.ticket_assignments WHERE ticket_id=:ticket AND unassigned_at IS NULL'''),
+              {'ticket':supervisor_ticket_id}).one()
+            assert tuple(assignment) == (supervisor_id,'SUPERVISOR')
+        with TestClient(main.app) as supervisor_client:
+            supervisor_login = supervisor_client.post('/api/v1/identity/login/challenges',json={'contact':supervisor_mobile})
+            assert supervisor_login.status_code == 200
+            supervisor_authenticated = supervisor_client.post('/api/v1/identity/login/verify',json={
+                'challenge_id':supervisor_login.json()['challenge_id'],'contact':supervisor_mobile,'otp':'123456'})
+            assert supervisor_authenticated.status_code == 200 and supervisor_authenticated.json()['landing'] == 'supervisor'
+            supervisor_access = supervisor_client.get('/api/v1/identity/access')
+            assert supervisor_access.status_code == 200 and supervisor_access.json()['roles'] == ['SUPERVISOR']
+            queue = supervisor_client.get('/api/v1/staff/dashboard')
+            assert queue.status_code == 200
+            assert any(item['ticket_id'] == supervisor_ticket_id for item in queue.json()['work_queue'])
+            supervisor_case_path = f'/api/v1/staff/cases/{supervisor_ticket_id}'
+            supervisor_case_detail = supervisor_client.get(supervisor_case_path)
+            assert supervisor_case_detail.status_code == 200
+            supervisor_plan_id = supervisor_case_detail.json()['action_plan']['plan_id']
+            supervisor_review = supervisor_client.post(
+                f'{supervisor_case_path}/action-plans/{supervisor_plan_id}/review',json={'decision':'APPROVE'})
+            assert supervisor_review.status_code == 200 and supervisor_review.json()['state'] == 'APPROVED'
+            supervisor_work = supervisor_client.post(supervisor_case_path + '/start-work',json={})
+            assert supervisor_work.status_code == 200 and supervisor_work.json()['current_status'] == 'IN_PROGRESS'
     assert client.get('/api/v1/staff/dashboard').json()['preferred_language'] == 'te'
     assert client.get('/api/v1/identity/me').status_code == 401
     assert client.post('/api/v1/identity/logout', json={}).status_code == 200
@@ -437,7 +560,7 @@ with TestClient(main.app) as client:
         assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='GRIEVANCE_ACTION_PLAN_REVIEWED'"), {'actor':staff_id}).scalar_one() == 1
         assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='GRIEVANCE_WORK_STARTED'"), {'actor':staff_id}).scalar_one() == 1
         assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='GRIEVANCE_STAFF_UPDATE_ADDED'"), {'actor':staff_id}).scalar_one() == 2
-        assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='STAFF_AVAILABILITY_CHANGED'"), {'actor':staff_id}).scalar_one() == 1
+        assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='STAFF_AVAILABILITY_CHANGED'"), {'actor':staff_id}).scalar_one() == 2
         assert connection.execute(text("SELECT count(*) FROM grp_audit.events WHERE actor_user_id=:actor AND action='PREFERRED_LANGUAGE_CHANGED'"), {'actor':staff_id}).scalar_one() == 1
     admin.dispose()
     try:
@@ -445,4 +568,4 @@ with TestClient(main.app) as client:
         raise AssertionError('Expired session was accepted')
     except IdentityFailure as exc:
         assert exc.code == 'unauthorized'
-print('Synthetic-provider citizen registration/login/profile, database-validated case routing, officer dashboard/detail, action-plan review, public/internal progress updates, administrator provisioning, staff authorization, audit, concurrency, rate limiting and session expiration passed against disposable PostgreSQL.')
+print('Synthetic-provider citizen identity, one-submit processing, Officer-first routing, Supervisor fallback, role dashboards, case lifecycle, administrator provisioning, staff authorization, audit, concurrency, rate limiting and session expiration passed against disposable PostgreSQL.')

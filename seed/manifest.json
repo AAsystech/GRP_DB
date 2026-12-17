@@ -39,9 +39,11 @@
   "org_unit_ids": 118133,
   "org_unit_duplicate_code_groups": 2727,
   "source_contact_duplicate_values": 372,
-  "seed_version": "grp-dev-seed-v1",
+  "seed_version": "grp-dev-seed-v2",
   "seed_file": "seed.sql",
-  "seed_sha256": "407cb925a90ad9c1ed02662448e5d209141ad604721b99e6a704e0d3aafa9760",
+  "seed_sha256": "2a718c8cdaf32289ede6d951150d92c69895bc297e83a1007e049688aa34d47b",
+  "source_dump_sha256": "7b3e50b3c9d7e015301f5cd457eb651417e24e56987d335cff012d5dcab35caf",
+  "local_seed_contains_private_owner_data": true,
   "loaded_table_counts": {
     "countries": 2,
     "departments": 7,
@@ -59,25 +61,132 @@
     "ticket_assignments": 5,
     "ticket_status_history": 5
   },
-  "sanitization": {
-    "users": "preserve source IDs and canonical user types; replace names; clear phones, emails, password hashes and all address fields; set verified/active false; do not create OTP contacts, addresses or application grants",
-    "staff": "preserve all 126 source department and designation relationships; create PENDING profiles; put state-level jurisdiction coverage into explicitly synthetic, ended fixtures; no application role grants or reporting lines",
-    "grievances": "preserve compatible identifiers, categories, statuses and relationships; replace ticket content and history reasons; clear address and coordinates; make assignments historical",
-    "ai": "replace source narratives and extraction payloads with synthetic markers; clear audio URLs; do not treat old outputs as current AI evidence",
-    "excluded": "the one alembic_version row; Liquibase remains authoritative"
+  "loaded_additional_table_counts": {
+    "legacy_source_user_map": 352,
+    "user_addresses": 171
   },
-  "jurisdiction_fixture": {
-    "source_state_root_id": 1,
-    "is_synthetic": true,
-    "effective": false,
-    "meaning": "development coverage fixture only; not an official employee working jurisdiction"
+  "staged_content_sha256": {
+    "countries": "2767b501d0ffe5f33f4a4335239cc857a3712cd3cb821a9b9befdd85f263d37a",
+    "departments": "696878fb85cbc97d22a9b967f84887e9710f45914738f319331323c7cd35cb70",
+    "emp_roles": "fea6d15eab83d9aad8bbdf13b9fa18cc7339294e2942436ae0994f2776db6351",
+    "issue_categories": "66e3f62638605cb2eb34c358a2d223c8ae99c22d46761954ee75545341f9ddd5",
+    "org_units": "41067de2af52f3e02567abc846cd05d1fa94d93e46b8aba06c1fe6c649fd6c85",
+    "sys_user_roles": "0584563e74b7ba807d265c412810bb3e75d4d924dd5debba3052bb7ad35cbee7",
+    "user_type": "09b8207ac4066aed278dc9924c70e00771f90fb15d21dd8c87e293219cbe6f6b",
+    "users": "7d70c6dc482f3b5a7a8bae4447cf50cfc10bef0465268a553937070d1e9f964b",
+    "emp_dept_map": "2021987efc3e47b335a637950c11fcfe4229ce2fab0692b45e96911aff60f03e",
+    "emp_roles_map": "ec6668ad77566b747f782752508b652acdc75748db58b4344cf9d5982b2e936b",
+    "ai_requests": "08b9a27065f00e4d9063767a33e4a79d0526d2a51cbf19d6f45a194b9d3eb045",
+    "ai_extractions": "50457537fe379c71adf4dc5be3c11bea1eedeaa772d11f826eb6465d1374256b",
+    "tickets": "a8ff108c82de53aff81687dae70edc86eb733ab9953abb4e8cbaffdda1307d04",
+    "ticket_assignments": "d846f0f5515e8ee99b1d524fddc7c4cc67eebc2297336e33f73d6015adcaecc0",
+    "ticket_status_history": "02d61cb755789a59431bdbda907f7e249cdc848f32cab72ff0aca707e0d81957",
+    "legacy_identity": "dd9f6c002293f4c61567d27f1b1c95634b660f6112c024d3d5d4925101aa6690",
+    "user_addresses": "fb05e71e87b3bb5a46d7cfda823d67de7ba747bc6e94abced451b45217fe3073"
+  },
+  "unmapped_structured_personal_addresses": {
+    "citizen": 55,
+    "govt_emp": 126,
+    "other": 0
+  },
+  "identity_policy": {
+    "source_ids_and_names_contacts_password_hashes_and_textual_addresses": "preserved in grp.users",
+    "account_state": "PENDING; legacy activation and verification flags do not authorize sign-in",
+    "source_activation_and_verification_flags": "preserved only in protected grp.legacy_source_user_map",
+    "contacts": "no verified contact is inferred or inserted; legacy phone and email remain in grp.users",
+    "password_hash_access": "source hashes preserved; grp_app has no SELECT permission on users.password_hash",
+    "role_grants": "none imported"
+  },
+  "staff_mapping": {
+    "department_links": "all source links mapped to staff_department_memberships",
+    "designation_links": "all source links mapped to emp_roles_map and staff_profiles.designation_role_id",
+    "employee_number": "source has none; current column made nullable rather than inventing one",
+    "official_jurisdictions": "none imported; source has no designated work-office/jurisdiction field",
+    "reporting_lines": "none imported; source has no reporting relationships",
+    "application_permissions": "none imported; staff profiles remain PENDING"
+  },
+  "address_mapping": {
+    "method": "unique exact normalized name and valid source hierarchy; no ambiguous matches selected",
+    "settlement": "CITY or VILLAGE only; village records keep VILLAGE type",
+    "mapped": 171,
+    "unmapped": {
+      "citizen": 55,
+      "govt_emp": 126,
+      "other": 0
+    },
+    "unmapped_policy": "original textual address and geographic values remain in grp.users; no missing geography is invented"
+  },
+  "source_to_current_mapping": {
+    "countries": [
+      "grp.countries",
+      "grp.geo_areas country root"
+    ],
+    "departments": [
+      "grp.departments"
+    ],
+    "emp_roles": [
+      "grp.emp_roles",
+      "grp.staff_profiles.designation_role_id"
+    ],
+    "issue_categories": [
+      "grp.issue_categories"
+    ],
+    "org_units": [
+      "grp.org_units",
+      "grp.geo_areas"
+    ],
+    "sys_user_roles": [
+      "grp.sys_user_roles; no grants"
+    ],
+    "user_type": [
+      "grp.users.user_type canonical numeric value"
+    ],
+    "users": [
+      "grp.users",
+      "grp.legacy_source_user_map",
+      "grp.user_addresses where strict hierarchy is uniquely mappable"
+    ],
+    "emp_dept_map": [
+      "grp.emp_dept_map",
+      "grp.staff_department_memberships"
+    ],
+    "emp_roles_map": [
+      "grp.emp_roles_map",
+      "grp.staff_profiles"
+    ],
+    "ai_requests": [
+      "grp.ai_requests"
+    ],
+    "ai_extractions": [
+      "grp.ai_extractions"
+    ],
+    "tickets": [
+      "grp.tickets"
+    ],
+    "ticket_assignments": [
+      "grp.ticket_assignments"
+    ],
+    "ticket_status_history": [
+      "grp.ticket_status_history"
+    ],
+    "empty_source_tables": [
+      "escalation_rules",
+      "field_visits",
+      "routing_rules",
+      "ticket_attachments",
+      "ticket_comments",
+      "work_orders; zero rows"
+    ],
+    "alembic_version": [
+      "excluded migration metadata; Liquibase is authoritative"
+    ]
   },
   "authoritative_relationships": {
     "source_designation_snapshot": "grp.emp_roles_map",
     "current_designation": "grp.staff_profiles.designation",
     "source_department_snapshot": "grp.emp_dept_map",
     "current_department_membership": "grp.staff_department_memberships",
-    "official_work_jurisdiction": "grp.staff_jurisdictions and grp.department_jurisdictions; provisioned separately; synthetic seed rows are ended",
+    "official_work_jurisdiction": "grp.staff_jurisdictions and grp.department_jurisdictions; no authoritative source assignment supplied",
     "reporting": "grp.staff_reporting_lines; no source reporting relationships supplied",
     "employment_and_availability": "grp.staff_profiles; imported profiles remain PENDING",
     "application_permissions": "grp.user_application_role_grants; seed creates none"

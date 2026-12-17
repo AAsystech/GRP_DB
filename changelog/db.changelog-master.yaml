@@ -106,6 +106,7 @@ databaseChangeLog:
   - changeSet:
       id: GRP-005-owner-reference-data-2026-12-12
       author: GRP_DB
+      context: legacy_reference_seed
       runInTransaction: true
       changes:
         - sqlFile:
@@ -168,6 +169,7 @@ databaseChangeLog:
   - changeSet:
       id: GRP-005-owner-geography-mapping-2026-12-12
       author: GRP_DB
+      context: legacy_reference_seed
       runInTransaction: true
       changes:
         - sqlFile:
@@ -361,5 +363,68 @@ databaseChangeLog:
       changes:
         - sqlFile:
             path: first-admin-system-user.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-021-durable-grievance-worker-2026-12-15
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: grievance-worker.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-022-single-submit-grievance-2026-12-15
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: single-submit-grievance.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-023-supervisor-fallback-assignment-2026-12-15
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: supervisor-routing.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-024-supervisor-own-assignment-access-2026-12-15
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: supervisor-assignment-access.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-025-assignment-candidate-type-fix-2026-12-15
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: assignment-candidate-type-fix.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-026-legacy-seed-reconciliation-fields-2026-12-16
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: legacy-seed-reconciliation-fields.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+  - changeSet:
+      id: GRP-027-consolidated-geography-schema-2026-12-16
+      author: GRP_DB
+      runInTransaction: true
+      changes:
+        - sqlFile:
+            path: consolidated-geography-schema.sql
             relativeToChangelogFile: true
             splitStatements: false

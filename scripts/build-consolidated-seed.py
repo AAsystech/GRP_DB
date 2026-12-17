@@ -1,8 +1,7 @@
-"""Create the sanitized, version-controlled GRP development seed from a protected dump.
+"""Build the local consolidated seed from the owner-provided legacy export.
 
-This is an owner-maintenance tool. Its input is expected to contain personal data;
-it never prints source values and only writes the sanitized output to seed/seed.sql.
-Normal developer initialization does not need the source dump or this tool.
+The input and output contain personal and business data. This tool prints only
+aggregate verification results; neither file may be committed or shared.
 """
 from __future__ import annotations
 
@@ -12,6 +11,7 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -33,6 +33,10 @@ TABLE_ORDER = [
     "ai_requests", "ai_extractions", "tickets", "ticket_assignments",
     "ticket_status_history",
 ]
+SOURCE_TYPE_TO_CURRENT = {
+    "citizen": "1", "govt_emp": "2", "system_user": "3", "vendor": "4",
+    "1": "1", "2": "2", "3": "3", "4": "4",
+}
 CASTS = {
     "countries": {"country_id":"bigint","country_code":"varchar(3)","country_name":"varchar(100)","phone_code":"varchar(10)","currency_code":"varchar(3)","is_service_country":"boolean","is_active":"boolean","created_at":"timestamp"},
     "departments": {"department_id":"bigint","dept_code":"varchar(50)","dept_name":"varchar(150)","is_active":"boolean"},
@@ -49,6 +53,8 @@ CASTS = {
     "tickets": {"ticket_id":"bigint","ticket_number":"varchar(40)","created_by_user_id":"bigint","org_unit_id":"bigint","address_text":"text","ward_no":"varchar(30)","landmark":"varchar(200)","latitude":"numeric(10,6)","longitude":"numeric(10,6)","department_id":"bigint","category_id":"bigint","priority":"varchar(15)","title":"varchar(200)","description":"text","source_channel":"varchar(30)","current_status":"varchar(30)","reopened_count":"integer","sla_due_at":"timestamp","resolved_at":"timestamp","closed_at":"timestamp","ai_confidence":"numeric(5,2)","ai_used":"boolean","created_at":"timestamp","updated_at":"timestamp"},
     "ticket_assignments": {"assignment_id":"bigint","ticket_id":"bigint","assigned_to_user_id":"bigint","assigned_to_org_unit_id":"bigint","assigned_dept_id":"bigint","assigned_role":"varchar(60)","assigned_by_user_id":"bigint","assigned_at":"timestamp","unassigned_at":"timestamp","assignment_type":"varchar(30)"},
     "ticket_status_history": {"status_hist_id":"bigint","ticket_id":"bigint","old_status":"varchar(30)","new_status":"varchar(30)","changed_by":"bigint","change_reason":"text","changed_at":"timestamp"},
+    "legacy_identity": {"user_id":"bigint","source_is_active":"boolean","source_is_verified":"boolean","source_fingerprint":"varchar(64)"},
+    "user_addresses": {"user_id":"bigint","country_id":"bigint","state_org_unit_id":"bigint","district_org_unit_id":"bigint","sub_district_org_unit_id":"bigint","local_body_org_unit_id":"bigint","city_org_unit_id":"bigint","address_line1":"varchar(255)","address_line2":"varchar(255)","postal_code":"varchar(20)"},
 }
 PK = {
     "countries": ("country_id",), "departments": ("department_id",),
@@ -237,47 +243,96 @@ def verify_source(tables: dict[str, list[dict[str, str | None]]]) -> dict[str, A
         "org_unit_ids": len(org_ids),
         "org_unit_duplicate_code_groups": sum(1 for count in codes.values() if count > 1),
         "source_contact_duplicate_values": duplicate_contact_values,
-        "synthetic_jurisdiction_state_source_id": int(require(state_roots[0]["org_unit_id"], "state root id")),
     }
 
 
-def sanitize(tables: dict[str, list[dict[str, str | None]]]) -> dict[str, list[dict[str, str | None]]]:
-    clean = {table: [dict(row) for row in tables[table]] for table in TABLE_ORDER}
-    source_type_to_current = {
-        "citizen": "1", "govt_emp": "2", "system_user": "3", "vendor": "4",
-        "1": "1", "2": "2", "3": "3", "4": "4",
-    }
-    for row in clean["users"]:
-        identity = int(require(row["user_id"], "user id"))
-        row.update({
-            "phone": None, "email": None, "password_hash": None, "is_verified": "f",
-            "is_active": "f", "display_name": f"Development User {identity}",
-            "first_name": "Development", "last_name": f"User {identity}",
-            "address_line1": None, "address_line2": None, "city": None, "state": None,
-            "postal_code": None, "sub_district": None, "district": None, "local_body": None,
-            "user_type": source_type_to_current[require(row["user_type"], "user type").strip().casefold()],
+def transform(tables: dict[str, list[dict[str, str | None]]]) -> dict[str, list[dict[str, str | None]]]:
+    """Retain valid source business fields and map only identity types/status safely."""
+    result = {table: [dict(row) for row in tables[table]] for table in TABLE_ORDER}
+    for row in result["users"]:
+        value = require(row["user_type"], "user type").strip().casefold()
+        if value not in SOURCE_TYPE_TO_CURRENT:
+            raise ValueError("A source user has an unknown user type.")
+        row["user_type"] = SOURCE_TYPE_TO_CURRENT[value]
+        # Legacy flags are captured in the protected reconciliation map. They do
+        # not verify current contacts or activate application access.
+        row["is_verified"] = "f"
+        row["is_active"] = "f"
+    return result
+
+
+def normalized_name(value: str | None) -> str:
+    return " ".join(unicodedata.normalize("NFKC", value or "").casefold().split())
+
+
+def address_rows(tables: dict[str, list[dict[str, str | None]]]) -> tuple[list[dict[str, str | None]], dict[str, int]]:
+    """Map only unique exact address paths; unresolved addresses remain in users."""
+    units = {require(row["org_unit_id"], "org unit id"): row for row in tables["org_units"]}
+    by_name: dict[tuple[str, str], list[dict[str, str | None]]] = {}
+    for row in tables["org_units"]:
+        if row["is_active"] == "t" and row["org_name"] and row["org_name"].strip():
+            by_name.setdefault((require(row["org_type"], "org type"), normalized_name(row["org_name"])), []).append(row)
+
+    def ancestor(ancestor_id: str, descendant_id: str) -> bool:
+        current: str | None = descendant_id
+        visited: set[str] = set()
+        while current is not None and current in units and current not in visited:
+            if current == ancestor_id:
+                return True
+            visited.add(current)
+            current = units[current]["parent_org_unit_id"]
+        return False
+
+    def matches(kind: str, name: str | None, predicate: Any = None) -> list[dict[str, str | None]]:
+        rows = by_name.get((kind, normalized_name(name)), [])
+        return [row for row in rows if predicate is None or predicate(row)]
+
+    mapped: list[dict[str, str | None]] = []
+    skipped = {"citizen": 0, "govt_emp": 0, "other": 0}
+    for user in tables["users"]:
+        state = matches("STATE", user["state"])
+        state = state if len(state) == 1 else []
+        district = matches("DISTRICT", user["district"], lambda row: bool(state) and ancestor(state[0]["org_unit_id"], row["org_unit_id"]))
+        district = district if len(district) == 1 else []
+        subdistrict = matches("SUB_DISTRICT", user["sub_district"], lambda row: bool(district) and ancestor(district[0]["org_unit_id"], row["org_unit_id"]))
+        subdistrict = subdistrict if len(subdistrict) == 1 else []
+        local_body = matches("LOCAL_BODY", user["local_body"], lambda row: bool(subdistrict) and ancestor(subdistrict[0]["org_unit_id"], row["org_unit_id"]))
+        local_body = local_body if len(local_body) == 1 else []
+        settlement: list[dict[str, str | None]] = []
+        for kind in ("CITY", "VILLAGE"):
+            settlement.extend(matches(kind, user["city"], lambda row: bool(subdistrict)
+                and ancestor(subdistrict[0]["org_unit_id"], row["org_unit_id"])
+                and (kind != "VILLAGE" or (bool(local_body) and ancestor(local_body[0]["org_unit_id"], row["org_unit_id"])))))
+        settlement = settlement if len(settlement) == 1 else []
+        if not all((state, district, subdistrict, local_body, settlement)):
+            source_type = (user["user_type"] or "").strip().casefold()
+            bucket = "citizen" if source_type in {"citizen", "1"} else "govt_emp" if source_type in {"govt_emp", "2"} else "other"
+            skipped[bucket] += 1
+            continue
+        mapped.append({
+            "user_id": user["user_id"], "country_id": user["country_id"],
+            "state_org_unit_id": state[0]["org_unit_id"], "district_org_unit_id": district[0]["org_unit_id"],
+            "sub_district_org_unit_id": subdistrict[0]["org_unit_id"], "local_body_org_unit_id": local_body[0]["org_unit_id"],
+            "city_org_unit_id": settlement[0]["org_unit_id"], "address_line1": user["address_line1"],
+            "address_line2": user["address_line2"], "postal_code": user["postal_code"],
         })
-    for row in clean["ai_requests"]:
-        row.update({"raw_text": "Synthetic development AI request.",
-                    "translated_text": None, "audio_url": None})
-    for row in clean["ai_extractions"]:
-        row.update({"model_name": "synthetic-development-fixture",
-                    "prompt_version": "sanitized-seed-v1",
-                    "extracted_json": '{"synthetic":true,"purpose":"development-seed"}',
-                    "confidence": None, "validation_errors": "[]"})
-    for row in clean["tickets"]:
-        identity = int(require(row["ticket_id"], "ticket id"))
-        row.update({"ticket_number": f"DEV-SEED-{identity}",
-                    "address_text": None, "ward_no": None, "landmark": None,
-                    "latitude": None, "longitude": None,
-                    "title": f"Synthetic legacy grievance {identity}",
-                    "description": "Sanitized development-only legacy grievance fixture.",
-                    "ai_confidence": None, "ai_used": "f"})
-    for row in clean["ticket_assignments"]:
-        row["unassigned_at"] = row["unassigned_at"] or row["assigned_at"]
-    for row in clean["ticket_status_history"]:
-        row["change_reason"] = "Sanitized development seed history."
-    return clean
+    return mapped, skipped
+
+
+def legacy_identity_rows(source_users: list[dict[str, str | None]]) -> list[dict[str, str | None]]:
+    rows = []
+    for user in source_users:
+        payload = json.dumps(user, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        rows.append({"user_id": user["user_id"], "source_is_active": user["is_active"],
+                     "source_is_verified": user["is_verified"], "source_fingerprint": hashlib.sha256(payload).hexdigest()})
+    return rows
+
+
+def content_hash(rows: list[dict[str, str | None]]) -> str:
+    columns = list(rows[0]) if rows else []
+    values = [[row[column] for column in columns] for row in rows]
+    payload = json.dumps({"columns": columns, "rows": values}, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def copy_sql(table: str, rows: list[dict[str, str | None]]) -> str:
@@ -319,10 +374,11 @@ ON CONFLICT DO NOTHING;
 """.strip()
 
 
-def build_sql(clean: dict[str, list[dict[str, str | None]]], provenance: dict[str, Any]) -> str:
+def build_sql(clean: dict[str, list[dict[str, str | None]]], provenance: dict[str, Any],
+              legacy_rows: list[dict[str, str | None]], addresses: list[dict[str, str | None]]) -> str:
     chunks = [
         "\\set ON_ERROR_STOP on",
-        "-- Sanitized FixZup development seed v1; generated from owner-approved Neon development source.",
+        "-- Private local FixZup seed v2; contains owner-supplied legacy business and personal data.",
         "-- Apply only via scripts/local-db.ps1 after Liquibase. This file uses psql COPY input.",
         "BEGIN;",
         "SELECT set_config('grp.correlation_id','00000000-0000-4000-8000-000000000016',true);",
@@ -330,38 +386,105 @@ def build_sql(clean: dict[str, list[dict[str, str | None]]], provenance: dict[st
     ]
     for table in TABLE_ORDER:
         chunks.append(copy_sql(table, clean[table]))
+    chunks.append(copy_sql("legacy_identity", legacy_rows))
+    if addresses:
+        chunks.append(copy_sql("user_addresses", addresses))
     for table in TABLE_ORDER:
         chunks.append(merge_sql(table, clean[table]))
     chunks.append(r"""
+DO $seed_geo_root_check$
+BEGIN
+  IF EXISTS (SELECT 1 FROM grp.geo_areas g JOIN grp.countries c USING(country_id)
+    WHERE g.country_id=1 AND g.source_name='owner-countries-initial'
+      AND ROW(g.area_kind,g.official_code,g.name_en,g.is_active)
+        IS DISTINCT FROM ROW('COUNTRY',c.country_code,c.country_name,c.is_active)) THEN
+    RAISE EXCEPTION 'consolidated seed conflicts with existing country geography';
+  END IF;
+END;
+$seed_geo_root_check$;
+INSERT INTO grp.geo_areas(country_id,parent_area_id,area_kind,official_code,name_en,source_name,source_version,is_active)
+SELECT country_id,NULL,'COUNTRY',country_code,country_name,'owner-countries-initial','2026-12-16',is_active
+  FROM grp.countries WHERE country_id=1
+  AND NOT EXISTS (SELECT 1 FROM grp.geo_areas g WHERE g.country_id=1 AND g.source_name='owner-countries-initial');
+CREATE TEMP TABLE seed_geography_map(org_unit_id bigint PRIMARY KEY,area_id bigint NOT NULL UNIQUE) ON COMMIT DROP;
+INSERT INTO seed_geography_map(org_unit_id,area_id)
+SELECT source_org_unit_id,area_id FROM grp.geo_areas
+ WHERE source_name='owner-org-units-initial' AND source_org_unit_id IS NOT NULL;
+INSERT INTO seed_geography_map(org_unit_id,area_id)
+SELECT o.org_unit_id,nextval('grp.geo_areas_area_id_seq') FROM grp.org_units o
+ WHERE NOT EXISTS (SELECT 1 FROM seed_geography_map m WHERE m.org_unit_id=o.org_unit_id)
+ ORDER BY o.org_unit_id;
+DO $seed_geo_conflicts$
+BEGIN
+  IF EXISTS (SELECT 1 FROM grp.geo_areas g
+    JOIN seed_geography_map m ON m.org_unit_id=g.source_org_unit_id
+    JOIN grp.org_units o ON o.org_unit_id=m.org_unit_id
+    LEFT JOIN seed_geography_map pm ON pm.org_unit_id=o.parent_org_unit_id
+    LEFT JOIN grp.geo_areas country_root ON country_root.country_id=1 AND country_root.source_name='owner-countries-initial'
+    WHERE g.source_name='owner-org-units-initial'
+      AND ROW(g.area_kind,g.official_code,g.name_en,g.is_active,g.parent_area_id)
+       IS DISTINCT FROM ROW(o.org_type,o.org_code,coalesce(o.org_name,''),coalesce(o.is_active,false),coalesce(pm.area_id,country_root.area_id))) THEN
+    RAISE EXCEPTION 'consolidated seed conflicts with existing geographic mapping';
+  END IF;
+END;
+$seed_geo_conflicts$;
+-- The integrity trigger's cached parent lookup must use the parent indexes
+-- while this transaction grows the 118k-row hierarchy.
+SELECT set_config('enable_seqscan','off',true);
+INSERT INTO grp.geo_areas(area_id,country_id,parent_area_id,area_kind,official_code,name_en,source_name,source_version,is_active,source_org_unit_id)
+OVERRIDING SYSTEM VALUE
+SELECT m.area_id,1,coalesce(pm.area_id,root.area_id),o.org_type,o.org_code,coalesce(o.org_name,''),
+       'owner-org-units-initial','2026-12-16',coalesce(o.is_active,false),o.org_unit_id
+  FROM grp.org_units o JOIN seed_geography_map m ON m.org_unit_id=o.org_unit_id
+  LEFT JOIN seed_geography_map pm ON pm.org_unit_id=o.parent_org_unit_id
+  JOIN grp.geo_areas root ON root.country_id=1 AND root.source_name='owner-countries-initial'
+ WHERE NOT EXISTS (SELECT 1 FROM grp.geo_areas g WHERE g.source_org_unit_id=o.org_unit_id)
+ ORDER BY o.org_unit_id;
+-- Switch back to cost-based plans for the set-based full-dataset reconciliation.
+ANALYZE grp.geo_areas;
+SELECT set_config('enable_seqscan','on',true);
+DO $seed_geo_complete$
+BEGIN
+  IF (SELECT count(*) FROM grp.geo_areas WHERE source_name='owner-org-units-initial') < 118133
+     OR EXISTS (SELECT 1 FROM grp.org_units o JOIN seed_geography_map m USING(org_unit_id)
+       JOIN grp.geo_areas g ON g.area_id=m.area_id
+       LEFT JOIN seed_geography_map pm ON pm.org_unit_id=o.parent_org_unit_id
+       LEFT JOIN grp.geo_areas root ON root.country_id=1 AND root.source_name='owner-countries-initial'
+       WHERE g.source_org_unit_id IS DISTINCT FROM o.org_unit_id
+          OR g.parent_area_id IS DISTINCT FROM coalesce(pm.area_id,root.area_id)) THEN
+    RAISE EXCEPTION 'consolidated seed geographic relationship reconciliation failed';
+  END IF;
+END;
+$seed_geo_complete$;
+SELECT setval('grp.geo_areas_area_id_seq',GREATEST((SELECT max(area_id) FROM grp.geo_areas),(SELECT last_value FROM grp.geo_areas_area_id_seq)),true);
+""")
+    chunks.append(r"""
 DO $seed_employee_reconcile$
-DECLARE state_area bigint;
 BEGIN
   IF (SELECT count(*) FROM grp.users WHERE user_id IN (SELECT user_id FROM stg_emp_dept_map)) <> 126
      OR EXISTS (SELECT 1 FROM grp.users u JOIN stg_users s USING(user_id)
-       WHERE u.account_state<>'PENDING' OR u.is_active IS DISTINCT FROM false OR u.is_verified IS DISTINCT FROM false
-         OR u.phone IS NOT NULL OR u.email IS NOT NULL OR u.password_hash IS NOT NULL)
+       WHERE u.account_state<>'PENDING' OR u.is_active IS DISTINCT FROM false OR u.is_verified IS DISTINCT FROM false)
      OR EXISTS (SELECT 1 FROM grp.user_contacts c JOIN stg_users s USING(user_id))
-     OR EXISTS (SELECT 1 FROM grp.user_addresses a JOIN stg_users s USING(user_id)) THEN
+     OR EXISTS (SELECT 1 FROM grp.user_application_role_grants g JOIN stg_users s USING(user_id) WHERE g.revoked_at IS NULL)
+     OR EXISTS (SELECT 1 FROM grp.system_role_grants g JOIN stg_users s USING(user_id) WHERE g.revoked_at IS NULL) THEN
     RAISE EXCEPTION 'seed identity security precondition failed';
   END IF;
-  SELECT ga.area_id INTO state_area
-    FROM grp.geo_areas ga JOIN grp.org_units ou ON ou.org_unit_id=ga.source_org_unit_id
-   WHERE ga.source_name='owner-org-units-initial' AND ou.org_type='STATE' AND ou.parent_org_unit_id IS NULL;
-  IF state_area IS NULL OR (SELECT count(*) FROM grp.emp_roles_map WHERE user_id IN (SELECT user_id FROM stg_emp_roles_map))<>126 THEN
+  IF (SELECT count(*) FROM grp.emp_roles_map WHERE user_id IN (SELECT user_id FROM stg_emp_roles_map))<>126 THEN
     RAISE EXCEPTION 'source staff or geographic reconciliation is incomplete';
   END IF;
-  INSERT INTO grp.staff_profiles(user_id,employee_number,designation,employment_status)
-  SELECT e.user_id,'DEV-SEED-'||e.user_id::text,r.role_name,'PENDING'
+  INSERT INTO grp.staff_profiles(user_id,employee_number,designation,employment_status,designation_role_id)
+  SELECT e.user_id,NULL,r.role_name,'PENDING',r.role_id
     FROM stg_emp_roles_map e JOIN grp.emp_roles r ON r.role_id=e.role_id
     JOIN grp.users u ON u.user_id=e.user_id AND u.user_type='2'
    WHERE NOT EXISTS (SELECT 1 FROM grp.staff_profiles p WHERE p.user_id=e.user_id);
   IF EXISTS (SELECT 1 FROM stg_emp_roles_map e JOIN grp.staff_profiles p ON p.user_id=e.user_id
        JOIN grp.emp_roles r ON r.role_id=e.role_id
-      WHERE p.designation IS DISTINCT FROM r.role_name OR p.employment_status<>'PENDING') THEN
+      WHERE p.designation IS DISTINCT FROM r.role_name OR p.designation_role_id IS DISTINCT FROM r.role_id
+        OR p.employment_status<>'PENDING') THEN
     RAISE EXCEPTION 'seed staff profile conflicts with existing staff data';
   END IF;
   INSERT INTO grp.staff_department_memberships(user_id,department_id,is_primary,starts_at)
-  SELECT m.user_id,m.department_id,m.is_primary,'2000-01-01 00:00:00+00'::timestamptz
+  SELECT m.user_id,m.department_id,m.is_primary,now()
     FROM stg_emp_dept_map m
    WHERE NOT EXISTS (SELECT 1 FROM grp.staff_department_memberships x
        WHERE x.user_id=m.user_id AND x.department_id=m.department_id AND x.ends_at IS NULL);
@@ -370,23 +493,56 @@ BEGIN
       WHERE x.is_primary IS DISTINCT FROM m.is_primary) THEN
     RAISE EXCEPTION 'seed department membership conflicts with existing staff data';
   END IF;
-  INSERT INTO grp.department_jurisdictions(department_id,area_id,starts_at,ends_at,is_synthetic)
-  SELECT DISTINCT m.department_id,state_area,'2000-01-01 00:00:00+00'::timestamptz,'2000-01-02 00:00:00+00'::timestamptz,true
-    FROM stg_emp_dept_map m
-   WHERE NOT EXISTS (SELECT 1 FROM grp.department_jurisdictions d WHERE d.department_id=m.department_id
-       AND d.area_id=state_area AND d.is_synthetic IS TRUE);
-  INSERT INTO grp.staff_jurisdictions(membership_id,area_id,starts_at,ends_at,is_synthetic)
-  SELECT m.membership_id,state_area,'2000-01-01 00:00:00+00'::timestamptz,'2000-01-02 00:00:00+00'::timestamptz,true
-    FROM grp.staff_department_memberships m JOIN stg_emp_dept_map s
-      ON s.user_id=m.user_id AND s.department_id=m.department_id
-   WHERE NOT EXISTS (SELECT 1 FROM grp.staff_jurisdictions j WHERE j.membership_id=m.membership_id
-       AND j.area_id=state_area AND j.is_synthetic IS TRUE);
-  IF EXISTS (SELECT 1 FROM grp.user_application_role_grants g
-      JOIN stg_users s USING(user_id) WHERE g.revoked_at IS NULL)
+  IF EXISTS (SELECT 1 FROM grp.staff_jurisdictions j JOIN grp.staff_department_memberships m USING(membership_id)
+       JOIN stg_emp_dept_map s ON s.user_id=m.user_id AND s.department_id=m.department_id WHERE j.is_synthetic IS TRUE)
      OR EXISTS (SELECT 1 FROM grp.staff_reporting_lines r
       WHERE r.subordinate_id IN (SELECT user_id FROM stg_emp_dept_map)
          OR r.supervisor_id IN (SELECT user_id FROM stg_emp_dept_map)) THEN
-    RAISE EXCEPTION 'seed must not grant access or infer reporting relationships';
+    RAISE EXCEPTION 'seed must not fabricate staff jurisdictions or reporting relationships';
+  END IF;
+  IF EXISTS (SELECT 1 FROM grp.legacy_source_user_map l JOIN stg_legacy_identity s ON s.user_id=l.source_user_id
+      WHERE l.source_system='neon-dev-legacy' AND ROW(l.local_user_id,l.source_is_active,l.source_is_verified,l.source_fingerprint)
+        IS DISTINCT FROM ROW(s.user_id,s.source_is_active,s.source_is_verified,decode(s.source_fingerprint,'hex'))) THEN
+    RAISE EXCEPTION 'legacy source identity conflicts with existing reconciliation data';
+  END IF;
+  INSERT INTO grp.legacy_source_user_map(source_system,source_user_id,local_user_id,source_is_active,source_is_verified,source_fingerprint)
+  SELECT 'neon-dev-legacy',s.user_id,s.user_id,s.source_is_active,s.source_is_verified,decode(s.source_fingerprint,'hex')
+    FROM stg_legacy_identity s WHERE NOT EXISTS (SELECT 1 FROM grp.legacy_source_user_map l
+      WHERE l.source_system='neon-dev-legacy' AND l.source_user_id=s.user_id);
+  IF EXISTS (SELECT 1 FROM grp.user_addresses a JOIN stg_user_addresses s USING(user_id)
+       JOIN grp.geo_areas st ON st.source_org_unit_id=s.state_org_unit_id
+       JOIN grp.geo_areas di ON di.source_org_unit_id=s.district_org_unit_id
+       JOIN grp.geo_areas su ON su.source_org_unit_id=s.sub_district_org_unit_id
+       JOIN grp.geo_areas lb ON lb.source_org_unit_id=s.local_body_org_unit_id
+       JOIN grp.geo_areas ci ON ci.source_org_unit_id=s.city_org_unit_id
+      WHERE a.valid_to IS NULL AND ROW(a.country_id,a.state_area_id,a.district_area_id,a.sub_district_area_id,
+        a.local_body_area_id,a.city_area_id,a.address_line1,a.address_line2,a.postal_code)
+       IS DISTINCT FROM ROW(s.country_id,st.area_id,di.area_id,su.area_id,lb.area_id,ci.area_id,
+        s.address_line1,s.address_line2,s.postal_code)) THEN
+    RAISE EXCEPTION 'legacy address conflicts with existing structured address';
+  END IF;
+  INSERT INTO grp.user_addresses(user_id,country_id,state_area_id,district_area_id,sub_district_area_id,
+    local_body_area_id,city_area_id,address_line1,address_line2,postal_code)
+  SELECT s.user_id,s.country_id,st.area_id,di.area_id,su.area_id,lb.area_id,ci.area_id,
+    s.address_line1,s.address_line2,s.postal_code FROM stg_user_addresses s
+    JOIN grp.geo_areas st ON st.source_org_unit_id=s.state_org_unit_id
+    JOIN grp.geo_areas di ON di.source_org_unit_id=s.district_org_unit_id
+    JOIN grp.geo_areas su ON su.source_org_unit_id=s.sub_district_org_unit_id
+    JOIN grp.geo_areas lb ON lb.source_org_unit_id=s.local_body_org_unit_id
+    JOIN grp.geo_areas ci ON ci.source_org_unit_id=s.city_org_unit_id
+   WHERE NOT EXISTS (SELECT 1 FROM grp.user_addresses a WHERE a.user_id=s.user_id AND a.valid_to IS NULL);
+  IF EXISTS (SELECT 1 FROM grp.staff_jurisdictions j JOIN grp.staff_department_memberships m USING(membership_id)
+       JOIN stg_emp_dept_map s ON s.user_id=m.user_id AND s.department_id=m.department_id WHERE j.ends_at IS NULL)
+     OR EXISTS (SELECT 1 FROM grp.user_application_role_grants g JOIN stg_users s USING(user_id) WHERE g.revoked_at IS NULL)
+     OR EXISTS (SELECT 1 FROM grp.system_role_grants g JOIN stg_users s USING(user_id) WHERE g.revoked_at IS NULL) THEN
+    RAISE EXCEPTION 'seed must not create staff jurisdiction or authorization grants';
+  END IF;
+  IF (SELECT count(*) FROM grp.user_addresses WHERE user_id IN (SELECT user_id FROM stg_user_addresses) AND valid_to IS NULL)
+      <> (SELECT count(*) FROM stg_user_addresses) THEN
+    RAISE EXCEPTION 'legacy structured address reconciliation is incomplete';
+  END IF;
+  IF (SELECT count(*) FROM grp.legacy_source_user_map WHERE source_system='neon-dev-legacy') <> 352 THEN
+    RAISE EXCEPTION 'legacy identity reconciliation is incomplete';
   END IF;
 END;
 $seed_employee_reconcile$;
@@ -424,9 +580,9 @@ $seed_employee_reconcile$;
             chunks.append(f"SELECT setval('grp.{sequence}',GREATEST((SELECT last_value FROM grp.{sequence}),{maximum},COALESCE((SELECT max({column}) FROM grp.{table}),1)),true);")
     chunks.append("""
 INSERT INTO grp.local_seed_runs(seed_version,sha256,applied_at,source_rows)
-VALUES ('grp-dev-seed-v1',decode(:'seed_sha256','hex'),now(),118821)
+VALUES ('grp-dev-seed-v2',decode(:'seed_sha256','hex'),now(),118821)
 ON CONFLICT (seed_version) DO NOTHING;
-SELECT EXISTS (SELECT 1 FROM grp.local_seed_runs WHERE seed_version='grp-dev-seed-v1'
+SELECT EXISTS (SELECT 1 FROM grp.local_seed_runs WHERE seed_version='grp-dev-seed-v2'
   AND sha256=decode(:'seed_sha256','hex')) AS seed_hash_matches \\gset
 \\if :seed_hash_matches
 \\else
@@ -436,9 +592,10 @@ SELECT EXISTS (SELECT 1 FROM grp.local_seed_runs WHERE seed_version='grp-dev-see
 INSERT INTO grp_audit.events(actor_user_id,action,subject_type,subject_id,correlation_id,outcome,metadata)
 VALUES(NULL,'LOCAL_SEED_APPLIED','DATABASE_SEED','grp-dev-seed-v1',
   '00000000-0000-4000-8000-000000000016','SUCCESS',
-  jsonb_build_object('source_rows',118821,'sanitized',true));
+  jsonb_build_object('source_rows',118821,'seed_version','grp-dev-seed-v2','private_source',true));
 COMMIT;
 """)
+    chunks[-1] = chunks[-1].replace("'grp-dev-seed-v1'", "'grp-dev-seed-v2'")
     return "\n\n".join(chunks)
 
 
@@ -449,42 +606,73 @@ def main() -> int:
     try:
         tables = read_dump(args.source)
         provenance = verify_source(tables)
-        clean = sanitize(tables)
-        sql = build_sql(clean, provenance)
+        clean = transform(tables)
+        legacy_rows = legacy_identity_rows(tables["users"])
+        addresses, unmapped_addresses = address_rows(tables)
+        sql = build_sql(clean, provenance, legacy_rows, addresses)
         SEED_DIR.mkdir(exist_ok=True)
         output = SEED_DIR / "seed.sql"
         output.write_text(sql, encoding="utf-8", newline="\n")
         digest = hashlib.sha256(output.read_bytes()).hexdigest()
         provenance.update({
-            "seed_version": "grp-dev-seed-v1", "seed_file": "seed.sql", "seed_sha256": digest,
+            "seed_version": "grp-dev-seed-v2", "seed_file": "seed.sql", "seed_sha256": digest,
+            "source_dump_sha256": hashlib.sha256(args.source.read_bytes()).hexdigest(),
+            "local_seed_contains_private_owner_data": True,
             "loaded_table_counts": {table: len(rows) for table, rows in clean.items()},
-            "sanitization": {
-                "users": "preserve source IDs and canonical user types; replace names; clear phones, emails, password hashes and all address fields; set verified/active false; do not create OTP contacts, addresses or application grants",
-                "staff": "preserve all 126 source department and designation relationships; create PENDING profiles; put state-level jurisdiction coverage into explicitly synthetic, ended fixtures; no application role grants or reporting lines",
-                "grievances": "preserve compatible identifiers, categories, statuses and relationships; replace ticket content and history reasons; clear address and coordinates; make assignments historical",
-                "ai": "replace source narratives and extraction payloads with synthetic markers; clear audio URLs; do not treat old outputs as current AI evidence",
-                "excluded": "the one alembic_version row; Liquibase remains authoritative",
+            "loaded_additional_table_counts": {"legacy_source_user_map": len(legacy_rows), "user_addresses": len(addresses)},
+            "staged_content_sha256": {**{table: content_hash(rows) for table, rows in clean.items()},
+                                      "legacy_identity": content_hash(legacy_rows), "user_addresses": content_hash(addresses)},
+            "unmapped_structured_personal_addresses": unmapped_addresses,
+            "identity_policy": {
+                "source_ids_and_names_contacts_password_hashes_and_textual_addresses": "preserved in grp.users",
+                "account_state": "PENDING; legacy activation and verification flags do not authorize sign-in",
+                "source_activation_and_verification_flags": "preserved only in protected grp.legacy_source_user_map",
+                "contacts": "no verified contact is inferred or inserted; legacy phone and email remain in grp.users",
+                "password_hash_access": "source hashes preserved; grp_app has no SELECT permission on users.password_hash",
+                "role_grants": "none imported",
             },
-            "jurisdiction_fixture": {
-                "source_state_root_id": provenance["synthetic_jurisdiction_state_source_id"],
-                "is_synthetic": True, "effective": False,
-                "meaning": "development coverage fixture only; not an official employee working jurisdiction",
+            "staff_mapping": {
+                "department_links": "all source links mapped to staff_department_memberships",
+                "designation_links": "all source links mapped to emp_roles_map and staff_profiles.designation_role_id",
+                "employee_number": "source has none; current column made nullable rather than inventing one",
+                "official_jurisdictions": "none imported; source has no designated work-office/jurisdiction field",
+                "reporting_lines": "none imported; source has no reporting relationships",
+                "application_permissions": "none imported; staff profiles remain PENDING",
+            },
+            "address_mapping": {
+                "method": "unique exact normalized name and valid source hierarchy; no ambiguous matches selected",
+                "settlement": "CITY or VILLAGE only; village records keep VILLAGE type",
+                "mapped": len(addresses),
+                "unmapped": unmapped_addresses,
+                "unmapped_policy": "original textual address and geographic values remain in grp.users; no missing geography is invented",
+            },
+            "source_to_current_mapping": {
+                "countries": ["grp.countries", "grp.geo_areas country root"],
+                "departments": ["grp.departments"], "emp_roles": ["grp.emp_roles", "grp.staff_profiles.designation_role_id"],
+                "issue_categories": ["grp.issue_categories"], "org_units": ["grp.org_units", "grp.geo_areas"],
+                "sys_user_roles": ["grp.sys_user_roles; no grants"], "user_type": ["grp.users.user_type canonical numeric value"],
+                "users": ["grp.users", "grp.legacy_source_user_map", "grp.user_addresses where strict hierarchy is uniquely mappable"],
+                "emp_dept_map": ["grp.emp_dept_map", "grp.staff_department_memberships"],
+                "emp_roles_map": ["grp.emp_roles_map", "grp.staff_profiles"],
+                "ai_requests": ["grp.ai_requests"], "ai_extractions": ["grp.ai_extractions"],
+                "tickets": ["grp.tickets"], "ticket_assignments": ["grp.ticket_assignments"],
+                "ticket_status_history": ["grp.ticket_status_history"],
+                "empty_source_tables": ["escalation_rules", "field_visits", "routing_rules", "ticket_attachments", "ticket_comments", "work_orders; zero rows"],
+                "alembic_version": ["excluded migration metadata; Liquibase is authoritative"],
             },
             "authoritative_relationships": {
                 "source_designation_snapshot": "grp.emp_roles_map",
                 "current_designation": "grp.staff_profiles.designation",
                 "source_department_snapshot": "grp.emp_dept_map",
                 "current_department_membership": "grp.staff_department_memberships",
-                "official_work_jurisdiction": "grp.staff_jurisdictions and grp.department_jurisdictions; provisioned separately; synthetic seed rows are ended",
+                "official_work_jurisdiction": "grp.staff_jurisdictions and grp.department_jurisdictions; no authoritative source assignment supplied",
                 "reporting": "grp.staff_reporting_lines; no source reporting relationships supplied",
                 "employment_and_availability": "grp.staff_profiles; imported profiles remain PENDING",
                 "application_permissions": "grp.user_application_role_grants; seed creates none",
             },
         })
-        # The source-only location ID is provenance, not necessary runtime data.
-        provenance.pop("synthetic_jurisdiction_state_source_id", None)
         (SEED_DIR / "manifest.json").write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"Built sanitized development seed: {sum(len(rows) for rows in clean.values())} rows across {len(clean)} tables; SHA-256 {digest}.")
+        print(f"Built private local seed: {sum(len(rows) for rows in clean.values()) + len(legacy_rows) + len(addresses)} rows across {len(clean) + 2} tables; SHA-256 {digest}; no source values emitted.")
         return 0
     except (OSError, UnicodeError, ValueError, KeyError, TypeError) as exc:
         print(f"Seed build failed: {exc}", file=sys.stderr)

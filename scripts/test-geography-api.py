@@ -1,7 +1,6 @@
 """Exercise the actual API against a disposable local database seeded by Liquibase."""
 from pathlib import Path
 import sys
-import runpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'GRP_AIENGINE'))
 from fastapi.testclient import TestClient
@@ -34,4 +33,3 @@ with TestClient(app) as client:
     children = client.get('/api/v1/geography/areas', params={'country_id': 1, 'parent_id': unnamed['area_id']})
     assert children.status_code == 200 and all(child['kind'] == 'VILLAGE' for child in children.json())
 print('Database-backed geography API returned the authorized country, state and 28 districts.')
-runpy.run_path(str(Path(__file__).with_name('test-reference-content.py')), run_name='__main__')

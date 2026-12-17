@@ -1,6 +1,6 @@
 \set ON_ERROR_STOP on
 
--- Sanitized FixZup development seed v1; generated from owner-approved Neon development source.
+-- Private local FixZup seed v2; contains owner-supplied legacy business and personal data.
 
 -- Apply only via scripts/local-db.ps1 after Liquibase. This file uses psql COPY input.
 
@@ -118227,358 +118227,358 @@ COPY stg_user_type ("user_type_id","user_type") FROM STDIN;
 
 CREATE TEMP TABLE stg_users ("user_id" bigint,"phone" varchar(30),"email" varchar(255),"password_hash" text,"is_verified" boolean,"is_active" boolean,"created_at" timestamp,"display_name" varchar(100),"first_name" varchar(100),"last_name" varchar(100),"address_line1" varchar(255),"address_line2" varchar(255),"city" varchar(100),"state" varchar(100),"postal_code" varchar(20),"sub_district" varchar(100),"district" varchar(100),"local_body" varchar(100),"user_type" varchar(100),"country_id" bigint) ON COMMIT DROP;
 COPY stg_users ("user_id","phone","email","password_hash","is_verified","is_active","created_at","display_name","first_name","last_name","address_line1","address_line2","city","state","postal_code","sub_district","district","local_body","user_type","country_id") FROM STDIN;
-81341	\N	\N	\N	f	f	2026-04-05 16:38:37.77644	Development User 81341	Development	User 81341	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-18	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 18	Development	User 18	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-17	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 17	Development	User 17	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-22	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 22	Development	User 22	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-31	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 31	Development	User 31	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-19	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 19	Development	User 19	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-14	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 14	Development	User 14	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-24	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 24	Development	User 24	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81143	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81143	Development	User 81143	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81144	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81144	Development	User 81144	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81145	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81145	Development	User 81145	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-33	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 33	Development	User 33	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-35	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 35	Development	User 35	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-34	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 34	Development	User 34	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-39	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 39	Development	User 39	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-36	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 36	Development	User 36	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-37	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 37	Development	User 37	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-41	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 41	Development	User 41	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-40	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 40	Development	User 40	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-38	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 38	Development	User 38	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-231	\N	\N	\N	f	f	2026-02-16 02:13:53.838561	Development User 231	Development	User 231	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-21	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 21	Development	User 21	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-60	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 60	Development	User 60	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-66	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 66	Development	User 66	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-183	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 183	Development	User 183	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81115	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81115	Development	User 81115	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81116	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81116	Development	User 81116	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81117	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81117	Development	User 81117	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81118	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81118	Development	User 81118	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81119	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81119	Development	User 81119	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81120	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81120	Development	User 81120	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81121	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81121	Development	User 81121	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81146	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81146	Development	User 81146	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81147	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81147	Development	User 81147	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81148	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81148	Development	User 81148	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81149	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81149	Development	User 81149	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81150	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81150	Development	User 81150	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81151	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81151	Development	User 81151	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81152	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81152	Development	User 81152	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81153	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81153	Development	User 81153	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81154	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81154	Development	User 81154	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81155	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81155	Development	User 81155	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81156	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81156	Development	User 81156	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81157	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81157	Development	User 81157	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81158	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81158	Development	User 81158	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-28	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 28	Development	User 28	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-70	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 70	Development	User 70	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-80	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 80	Development	User 80	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81159	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81159	Development	User 81159	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81160	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81160	Development	User 81160	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81161	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81161	Development	User 81161	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81162	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81162	Development	User 81162	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81163	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81163	Development	User 81163	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81164	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81164	Development	User 81164	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81165	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81165	Development	User 81165	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81166	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81166	Development	User 81166	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81167	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81167	Development	User 81167	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81168	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81168	Development	User 81168	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81169	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81169	Development	User 81169	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81170	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81170	Development	User 81170	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81171	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81171	Development	User 81171	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81172	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81172	Development	User 81172	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81173	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81173	Development	User 81173	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81174	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81174	Development	User 81174	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81175	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81175	Development	User 81175	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81176	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81176	Development	User 81176	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81177	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81177	Development	User 81177	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81178	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81178	Development	User 81178	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81179	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81179	Development	User 81179	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81180	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81180	Development	User 81180	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81181	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81181	Development	User 81181	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-20	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 20	Development	User 20	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-42	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 42	Development	User 42	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-44	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 44	Development	User 44	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-47	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 47	Development	User 47	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-48	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 48	Development	User 48	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-49	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 49	Development	User 49	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-43	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 43	Development	User 43	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-45	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 45	Development	User 45	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-46	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 46	Development	User 46	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-51	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 51	Development	User 51	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-53	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 53	Development	User 53	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-52	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 52	Development	User 52	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-50	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 50	Development	User 50	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-54	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 54	Development	User 54	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-78	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 78	Development	User 78	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-186	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 186	Development	User 186	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81336	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81336	Development	User 81336	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81182	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81182	Development	User 81182	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81183	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81183	Development	User 81183	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81184	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81184	Development	User 81184	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81185	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81185	Development	User 81185	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81186	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81186	Development	User 81186	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81187	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81187	Development	User 81187	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81188	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81188	Development	User 81188	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81189	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81189	Development	User 81189	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81190	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81190	Development	User 81190	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81191	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81191	Development	User 81191	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81192	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81192	Development	User 81192	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-200	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 200	Development	User 200	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-201	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 201	Development	User 201	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-206	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 206	Development	User 206	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-208	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 208	Development	User 208	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-211	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 211	Development	User 211	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-212	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 212	Development	User 212	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-207	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 207	Development	User 207	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-209	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 209	Development	User 209	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-210	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 210	Development	User 210	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-228	\N	\N	\N	f	f	2026-02-16 02:04:40.79623	Development User 228	Development	User 228	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-229	\N	\N	\N	f	f	2026-02-16 02:13:53.838561	Development User 229	Development	User 229	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-230	\N	\N	\N	f	f	2026-02-16 02:13:53.838561	Development User 230	Development	User 230	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81193	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81193	Development	User 81193	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81194	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81194	Development	User 81194	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81195	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81195	Development	User 81195	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-56	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 56	Development	User 56	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-62	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 62	Development	User 62	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-61	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 61	Development	User 61	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-64	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 64	Development	User 64	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-65	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 65	Development	User 65	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-63	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 63	Development	User 63	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-67	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 67	Development	User 67	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-72	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 72	Development	User 72	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-75	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 75	Development	User 75	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-77	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 77	Development	User 77	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-76	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 76	Development	User 76	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-184	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 184	Development	User 184	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81196	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81196	Development	User 81196	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81197	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81197	Development	User 81197	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81198	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81198	Development	User 81198	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-191	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 191	Development	User 191	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-195	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 195	Development	User 195	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-194	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 194	Development	User 194	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-198	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 198	Development	User 198	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-196	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 196	Development	User 196	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-197	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 197	Development	User 197	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-199	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 199	Development	User 199	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-204	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 204	Development	User 204	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-205	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 205	Development	User 205	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-202	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 202	Development	User 202	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81199	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81199	Development	User 81199	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81200	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81200	Development	User 81200	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81201	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81201	Development	User 81201	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81202	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81202	Development	User 81202	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81203	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81203	Development	User 81203	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81204	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81204	Development	User 81204	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81205	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81205	Development	User 81205	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-27	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 27	Development	User 27	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-79	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 79	Development	User 79	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-190	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 190	Development	User 190	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-227	\N	\N	\N	f	f	2026-02-16 02:04:40.79623	Development User 227	Development	User 227	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81206	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81206	Development	User 81206	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81207	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81207	Development	User 81207	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81208	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81208	Development	User 81208	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-25	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 25	Development	User 25	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-185	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 185	Development	User 185	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-188	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 188	Development	User 188	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81209	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81209	Development	User 81209	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81210	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81210	Development	User 81210	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81211	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81211	Development	User 81211	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81212	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81212	Development	User 81212	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81213	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81213	Development	User 81213	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81214	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81214	Development	User 81214	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81215	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81215	Development	User 81215	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81216	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81216	Development	User 81216	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81217	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81217	Development	User 81217	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81218	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81218	Development	User 81218	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81219	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81219	Development	User 81219	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81220	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81220	Development	User 81220	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81221	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81221	Development	User 81221	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81222	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81222	Development	User 81222	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81223	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81223	Development	User 81223	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81224	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81224	Development	User 81224	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81225	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81225	Development	User 81225	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81226	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81226	Development	User 81226	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81227	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81227	Development	User 81227	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81228	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81228	Development	User 81228	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81229	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81229	Development	User 81229	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81230	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81230	Development	User 81230	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81231	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81231	Development	User 81231	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-73	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 73	Development	User 73	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-193	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 193	Development	User 193	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81232	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81232	Development	User 81232	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81233	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81233	Development	User 81233	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81234	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81234	Development	User 81234	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81235	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81235	Development	User 81235	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81236	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81236	Development	User 81236	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81237	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81237	Development	User 81237	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81238	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81238	Development	User 81238	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81239	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81239	Development	User 81239	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81240	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81240	Development	User 81240	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81241	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81241	Development	User 81241	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81242	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81242	Development	User 81242	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81243	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81243	Development	User 81243	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-12	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 12	Development	User 12	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81244	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81244	Development	User 81244	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81245	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81245	Development	User 81245	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81246	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81246	Development	User 81246	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81247	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81247	Development	User 81247	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81248	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81248	Development	User 81248	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81249	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81249	Development	User 81249	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81250	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81250	Development	User 81250	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81251	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81251	Development	User 81251	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81252	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81252	Development	User 81252	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81253	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81253	Development	User 81253	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-23	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 23	Development	User 23	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-187	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 187	Development	User 187	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81254	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81254	Development	User 81254	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81255	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81255	Development	User 81255	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81256	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81256	Development	User 81256	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81257	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81257	Development	User 81257	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81258	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81258	Development	User 81258	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81259	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81259	Development	User 81259	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81260	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81260	Development	User 81260	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81261	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81261	Development	User 81261	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81262	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81262	Development	User 81262	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81263	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81263	Development	User 81263	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81264	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81264	Development	User 81264	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81265	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81265	Development	User 81265	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81266	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81266	Development	User 81266	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81267	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81267	Development	User 81267	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81268	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81268	Development	User 81268	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81269	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81269	Development	User 81269	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81270	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81270	Development	User 81270	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81271	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81271	Development	User 81271	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81272	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81272	Development	User 81272	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81273	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81273	Development	User 81273	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81274	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81274	Development	User 81274	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81275	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81275	Development	User 81275	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81276	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81276	Development	User 81276	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81277	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81277	Development	User 81277	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-13	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 13	Development	User 13	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-192	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 192	Development	User 192	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81278	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81278	Development	User 81278	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81279	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81279	Development	User 81279	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81280	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81280	Development	User 81280	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81281	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81281	Development	User 81281	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81282	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81282	Development	User 81282	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81283	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81283	Development	User 81283	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81284	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81284	Development	User 81284	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81285	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81285	Development	User 81285	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81286	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81286	Development	User 81286	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81287	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81287	Development	User 81287	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81288	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81288	Development	User 81288	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81289	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81289	Development	User 81289	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81290	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81290	Development	User 81290	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81291	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81291	Development	User 81291	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81292	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81292	Development	User 81292	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81293	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81293	Development	User 81293	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81294	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81294	Development	User 81294	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81295	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81295	Development	User 81295	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81296	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81296	Development	User 81296	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81297	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81297	Development	User 81297	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81298	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81298	Development	User 81298	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81299	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81299	Development	User 81299	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81300	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81300	Development	User 81300	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81301	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81301	Development	User 81301	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-182	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 182	Development	User 182	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-181	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 181	Development	User 181	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-189	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 189	Development	User 189	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81302	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81302	Development	User 81302	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81303	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81303	Development	User 81303	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81304	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81304	Development	User 81304	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81305	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81305	Development	User 81305	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81306	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81306	Development	User 81306	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81307	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81307	Development	User 81307	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-203	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 203	Development	User 203	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81308	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81308	Development	User 81308	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-6	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 6	Development	User 6	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-7	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 7	Development	User 7	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-9	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 9	Development	User 9	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-8	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 8	Development	User 8	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-10	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 10	Development	User 10	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-11	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 11	Development	User 11	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-15	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 15	Development	User 15	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-29	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 29	Development	User 29	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-71	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 71	Development	User 71	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81309	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81309	Development	User 81309	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81310	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81310	Development	User 81310	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81311	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81311	Development	User 81311	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81312	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81312	Development	User 81312	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81313	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81313	Development	User 81313	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81314	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81314	Development	User 81314	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81315	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81315	Development	User 81315	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81316	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81316	Development	User 81316	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81317	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81317	Development	User 81317	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-55	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 55	Development	User 55	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81318	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81318	Development	User 81318	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81319	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81319	Development	User 81319	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81320	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81320	Development	User 81320	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81321	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81321	Development	User 81321	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81322	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81322	Development	User 81322	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81323	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81323	Development	User 81323	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81324	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81324	Development	User 81324	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81325	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81325	Development	User 81325	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81326	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81326	Development	User 81326	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81327	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81327	Development	User 81327	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81328	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81328	Development	User 81328	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81329	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81329	Development	User 81329	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81330	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81330	Development	User 81330	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-57	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 57	Development	User 57	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-74	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 74	Development	User 74	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-224	\N	\N	\N	f	f	2026-02-16 02:04:40.79623	Development User 224	Development	User 224	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81331	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81331	Development	User 81331	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81332	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81332	Development	User 81332	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81333	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81333	Development	User 81333	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81334	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81334	Development	User 81334	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81335	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81335	Development	User 81335	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-216	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 216	Development	User 216	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-221	\N	\N	\N	f	f	2026-02-16 02:04:40.79623	Development User 221	Development	User 221	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-220	\N	\N	\N	f	f	2026-02-16 02:04:40.79623	Development User 220	Development	User 220	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81134	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81134	Development	User 81134	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-16	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 16	Development	User 16	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-69	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 69	Development	User 69	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81135	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81135	Development	User 81135	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81136	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81136	Development	User 81136	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81137	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81137	Development	User 81137	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81138	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81138	Development	User 81138	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81139	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81139	Development	User 81139	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81140	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81140	Development	User 81140	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81141	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81141	Development	User 81141	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81142	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81142	Development	User 81142	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-26	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 26	Development	User 26	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-30	\N	\N	\N	f	f	2026-02-15 23:47:27.187245	Development User 30	Development	User 30	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-32	\N	\N	\N	f	f	2026-02-16 00:18:38.685567	Development User 32	Development	User 32	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-81122	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81122	Development	User 81122	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81123	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81123	Development	User 81123	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81124	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81124	Development	User 81124	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81125	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81125	Development	User 81125	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81126	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81126	Development	User 81126	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81127	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81127	Development	User 81127	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81128	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81128	Development	User 81128	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81129	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81129	Development	User 81129	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81130	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81130	Development	User 81130	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81131	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81131	Development	User 81131	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81132	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81132	Development	User 81132	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81133	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81133	Development	User 81133	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81337	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81337	Development	User 81337	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81338	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81338	Development	User 81338	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-81339	\N	\N	\N	f	f	2026-03-22 16:03:51.163029	Development User 81339	Development	User 81339	\N	\N	\N	\N	\N	\N	\N	\N	1	1
-59	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 59	Development	User 59	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-68	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 68	Development	User 68	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-225	\N	\N	\N	f	f	2026-02-16 02:04:40.79623	Development User 225	Development	User 225	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-58	\N	\N	\N	f	f	2026-02-16 00:18:52.804774	Development User 58	Development	User 58	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-219	\N	\N	\N	f	f	2026-02-16 02:04:40.79623	Development User 219	Development	User 219	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-214	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 214	Development	User 214	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-213	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 213	Development	User 213	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-218	\N	\N	\N	f	f	2026-02-16 02:04:40.79623	Development User 218	Development	User 218	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-215	\N	\N	\N	f	f	2026-02-16 01:48:47.546654	Development User 215	Development	User 215	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-222	\N	\N	\N	f	f	2026-02-16 02:04:40.79623	Development User 222	Development	User 222	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-217	\N	\N	\N	f	f	2026-02-16 02:04:40.79623	Development User 217	Development	User 217	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-226	\N	\N	\N	f	f	2026-02-16 02:04:40.79623	Development User 226	Development	User 226	\N	\N	\N	\N	\N	\N	\N	\N	2	1
-223	\N	\N	\N	f	f	2026-02-16 02:04:40.79623	Development User 223	Development	User 223	\N	\N	\N	\N	\N	\N	\N	\N	2	1
+81341	+919640874426	bhuvaneshaashi@gmail.com	$2b$12$rNBHwVO6hLO3MpBJ2HVCEOZew7oYQYzFkN87oicVYo3keMH5lHMh6	f	f	2026-04-05 16:38:37.77644	Bhuvanesh Potluri	Bhuvanesh	POTLURI	FLAT NO 401	MARUTHI NAGAR	CHINTALPUDI	Andhra Pradesh	534460	Chintalapudi	Eluru	Pragadavaram	1	1
+18	9000200377	kuragallu@ap.gov.in	$2a$06$WInL/pVXB27DaO8NoJ9hmulECppnvIwNyHddkxfMoNnL1aqDFlQGC	f	f	2026-02-15 23:47:27.187245	GP Secretary - Kuragallu	GP	Secretary	GP Office	\N	Guntur	Andhra Pradesh	000000	Mangalagiri	Guntur	Kuragallu	2	1
+17	9000200376	krishnayapalam@ap.gov.in	$2a$06$IgpVS6kkomq638c1WP1sSeJ3B8A.BsiHj/eiJ7cPOY.iLxm7dsbg2	f	f	2026-02-15 23:47:27.187245	GP Secretary - Krishnayapalam	GP	Secretary	GP Office	\N	Guntur	Andhra Pradesh	000000	Mangalagiri	Guntur	Krishnayapalam	2	1
+22	9000200378	neerukonda@ap.gov.in	$2a$06$1v9EGs8fI.QYhyqdvpXf4.rfFWfLUB2l6GuQBhYsiCpEINaS/bKRq	f	f	2026-02-15 23:47:27.187245	GP Secretary - Neerukonda	GP	Secretary	GP Office	\N	Guntur	Andhra Pradesh	000000	Mangalagiri	Guntur	Neerukonda	2	1
+31	9100197690	karlagatta_eng@ap.gov.in	$2a$06$wu10yGaXigtnJ0W4GFvhZueuaKSpTo6VTQx29Gjrp23TDpxPCCTLC	f	f	2026-02-16 00:18:38.685567	GP Engineer - Karlagatta	GP	Engineer	GP Office	\N	Chittoor	Andhra Pradesh	000000	Santhipuram	Chittoor	Karlagatta	2	1
+19	9000197047	sodiganipalle@ap.gov.in	$2a$06$p2RRbrANS3/E9/AgOL4/juOuOotvBD8Rke4P2ocC7YrcovoZ/sHT.	f	f	2026-02-15 23:47:27.187245	GP Secretary - Sodiganipalle	GP	Secretary	GP Office	\N	Chittoor	Andhra Pradesh	000000	Gudupalle	Chittoor	Sodiganipalle	2	1
+14	9000197194	chekkunatham@ap.gov.in	$2a$06$zGsEbSialCwPgObP4F7OuuCP3lWOH3fBl.JijR8CvJCZz3dG7TYsW	f	f	2026-02-15 23:47:27.187245	GP Secretary - Chekkunatham	GP	Secretary	GP Office	\N	Chittoor	Andhra Pradesh	000000	Kuppam	Chittoor	Chekkunatham	2	1
+24	9000199576	gokivada@ap.gov.in	$2a$06$RGmQEpp0d7rejvNZvP4C.uXOodj9IzWkkcInPlhM0U3j.AQbxn9Re	f	f	2026-02-15 23:47:27.187245	GP Secretary - Gokivada	GP	Secretary	GP Office	\N	Kakinada	Andhra Pradesh	000000	Pithapuram	Kakinada	Gokivada	2	1
+81143	9000000001	krishnayapalam_citizen_1@gmail.com	$2a$06$QV/ZIaZv84e2W5wyWQEs3uhg/4nZ.gWGmY17cJSjAWL00YqM83tQO	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Krishnayapalam	Citizen1	Krishnayapalam	House No 1, Krishnayapalam	\N	Krishnayapalam	Andhra Pradesh	500000	Mangalagiri	Guntur	Krishnayapalam	1	1
+81144	9000000001	sodiganipalle_citizen_1@gmail.com	$2a$06$G0eHwjCTAco2YUPm66SuTOiWSQ5zG2zKXV0lyLlkJNH25gZSdSSRm	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Sodiganipalle	Citizen1	Sodiganipalle	House No 1, Sodiganipalle	\N	Sodiganipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sodiganipalle	1	1
+81145	9000000001	neerukonda_citizen_1@gmail.com	$2a$06$4sdJqfjV4GPU6WVK.//i5e/AwXRP69pRTtoBivRRShy4nGSM05ji6	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Neerukonda	Citizen1	Neerukonda	House No 1, Neerukonda	\N	Neerukonda	Andhra Pradesh	500000	Mangalagiri	Guntur	Neerukonda	1	1
+33	9100245321	veerlapalem_eng@ap.gov.in	$2a$06$HtkA5Wee8taftq33wgm4/Oa6F8tj8ueeqH65rtrPZj7/kDrxnwEgC	f	f	2026-02-16 00:18:38.685567	GP Engineer - Veerlapalem	GP	Engineer	GP Office	\N	Guntur	Andhra Pradesh	000000	Duggirala	Guntur	Veerlapalem	2	1
+35	9100199163	k_mallavaram_eng@ap.gov.in	$2a$06$s.rrK4Z32mm5F/aKpzWfA.uCgAhXP78uha2Kh5T6NGyfqRDEYs7US	f	f	2026-02-16 00:18:38.685567	GP Engineer - K. Mallavaram	GP	Engineer	GP Office	\N	Kakinada	Andhra Pradesh	000000	Gollaprolu	Kakinada	K. Mallavaram	2	1
+34	9100200780	ippatam_eng@ap.gov.in	$2a$06$Y5erRz4E9JVcHT7EH7ju4.mOxO71MHM.0lL98JrCc67K6GbT62DqC	f	f	2026-02-16 00:18:38.685567	GP Engineer - Ippatam	GP	Engineer	GP Office	\N	Guntur	Andhra Pradesh	000000	Tadepalli	Guntur	Ippatam	2	1
+39	9100197194	chekkunatham_eng@ap.gov.in	$2a$06$.WqvxFHppbpYhn.uDoBnK.v.otq6Z/VWB5zBoa4qh6QeLaQ2ffME2	f	f	2026-02-16 00:18:38.685567	GP Engineer - Chekkunatham	GP	Engineer	GP Office	\N	Chittoor	Andhra Pradesh	000000	Kuppam	Chittoor	Chekkunatham	2	1
+36	9100199578	jamulapalli_eng@ap.gov.in	$2a$06$GJJb7zk0JNTz5DzJ5qRRDu4OHoznnnrrZvOtjuhAk4kiOHdxVVyxC	f	f	2026-02-16 00:18:38.685567	GP Engineer - Jamulapalli	GP	Engineer	GP Office	\N	Kakinada	Andhra Pradesh	000000	Pithapuram	Kakinada	Jamulapalli	2	1
+37	9100197200	jarugu_eng@ap.gov.in	$2a$06$rElftlF1k/1FKrPFgJnNYOZWUbdGkmzfdi.UXq1SCKJ.afn7ZHLnm	f	f	2026-02-16 00:18:38.685567	GP Engineer - Jarugu	GP	Engineer	GP Office	\N	Chittoor	Andhra Pradesh	000000	Kuppam	Chittoor	Jarugu	2	1
+41	9100199381	amaravilli_eng@ap.gov.in	$2a$06$Trn6XuPMK/.TDZqM4GVjP.PIdgwBXy1qlDxhKEy2ujzAE9/uTMhnS	f	f	2026-02-16 00:18:38.685567	GP Engineer - Amaravilli	GP	Engineer	GP Office	\N	Kakinada	Andhra Pradesh	000000	U.Kothapalli	Kakinada	Amaravilli	2	1
+40	9100197033	cheekatipalle_eng@ap.gov.in	$2a$06$KSyHl0jy2QV9QPVJqJ5qyuu.azuUuaS5xQvXzoPTcdVwB7eDfGZHm	f	f	2026-02-16 00:18:38.685567	GP Engineer - Cheekatipalle	GP	Engineer	GP Office	\N	Chittoor	Andhra Pradesh	000000	Gudupalle	Chittoor	Cheekatipalle	2	1
+38	9100199394	uppada_eng@ap.gov.in	$2a$06$SSjwcXI5c.jvLSWd617ZoOtmwSK7mLurIKSKYbY/VRAWDP0hJkIJG	f	f	2026-02-16 00:18:38.685567	GP Engineer - Uppada	GP	Engineer	GP Office	\N	Kakinada	Andhra Pradesh	000000	U.Kothapalli	Kakinada	Uppada	2	1
+231	9800000003	minister_pr@ap.gov.in	$2a$06$uCyi.mN7tI13C4wseq2fw.nixGnhUznCALmfGBwPnr79mk6TCpBIq	f	f	2026-02-16 02:13:53.838561	Minister - Panchayati Raj	Pawan	Kalyan	Secretariat	\N	Amaravati	Andhra Pradesh	000000	N/A	N/A	N/A	2	1
+21	9000197045	sanganapalle@ap.gov.in	$2a$06$K2agX9vRU0pPsdLb4G9XM.Eyy5mJekoa70mtDko/CeUe7wgpdueT.	f	f	2026-02-15 23:47:27.187245	GP Secretary - Sanganapalle	GP	Secretary	GP Office	\N	Chittoor	Andhra Pradesh	000000	Gudupalle	Chittoor	Sanganapalle	2	1
+60	9200199163	k_mallavaram_san@ap.gov.in	$2a$06$KHSv.WaSekzzF8kXYPfUVuHh2bgwND21DYyJt5zuOrQM7CPjbuZte	f	f	2026-02-16 00:18:52.804774	GP Sanitation - K. Mallavaram	GP	Sanitation	GP Office	\N	Kakinada	Andhra Pradesh	000000	Gollaprolu	Kakinada	K. Mallavaram	2	1
+66	9200199381	amaravilli_san@ap.gov.in	$2a$06$8/cejZu7MMyMM28tReCLqedXrwsy3VIL4xYxHbdrAxrn/lUNOARti	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Amaravilli	GP	Sanitation	GP Office	\N	Kakinada	Andhra Pradesh	000000	U.Kothapalli	Kakinada	Amaravilli	2	1
+183	95005076	duggirala_aepr@ap.gov.in	$2a$06$atCGlODx3F3lPTYBOMwmBu8VyUW4X42SAw/Cia6Zbm.3u8gFiCCQy	f	f	2026-02-16 01:48:47.546654	AE PR - Duggirala	Mandal	Officer	Mandal Office	\N	Guntur	Andhra Pradesh	000000	Duggirala	Guntur	N/A	2	1
+81115	9000000001	kuragallu_citizen_1@gmail.com	$2a$06$M0foZVFMw/2Jq/zgUgyTNuSVh7QMxM7BGIDYGjQ6wDFDTs8PZdZJC	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Kuragallu	Citizen1	Kuragallu	House No 1, Kuragallu	\N	Kuragallu	Andhra Pradesh	500000	Mangalagiri	Guntur	Kuragallu	1	1
+81116	9000000001	krishnayapalam_citizen_1@gmail.com	$2a$06$errDbaMJpkIdWpD9npX.nOH1Pg2z2A0Hx.IblZvx0ldXKby4Y3eze	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Krishnayapalam	Citizen1	Krishnayapalam	House No 1, Krishnayapalam	\N	Krishnayapalam	Andhra Pradesh	500000	Mangalagiri	Guntur	Krishnayapalam	1	1
+81117	9000000001	neerukonda_citizen_1@gmail.com	$2a$06$tBc07.HAOl/0w/i3vkirP.UssDN7ZZ6y.WOPZQmrgFHW2wDCY6nuu	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Neerukonda	Citizen1	Neerukonda	House No 1, Neerukonda	\N	Neerukonda	Andhra Pradesh	500000	Mangalagiri	Guntur	Neerukonda	1	1
+81118	9000000001	karlagatta_citizen_1@gmail.com	$2a$06$GkexERT9XX16/i/sUtG2cuRy4bTAN3RWzztViPI8obqTkJvSp0WWi	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Karlagatta	Citizen1	Karlagatta	House No 1, Karlagatta	\N	Karlagatta	Andhra Pradesh	500000	Santhipuram	Chittoor	Karlagatta	1	1
+81119	9000000001	sodiganipalle_citizen_1@gmail.com	$2a$06$ESRmiQ0jiCw8cXzZlroKsOEkR2cm9tkNSMrNK99R5tb4vtVWYSDte	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Sodiganipalle	Citizen1	Sodiganipalle	House No 1, Sodiganipalle	\N	Sodiganipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sodiganipalle	1	1
+81120	9000000001	chekkunatham_citizen_1@gmail.com	$2a$06$TaqtzmtalRpQIZWDKmAOre17lvmEUGQN8Sl7fSPeBsK5oggL.u5le	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Chekkunatham	Citizen1	Chekkunatham	House No 1, Chekkunatham	\N	Chekkunatham	Andhra Pradesh	500000	Kuppam	Chittoor	Chekkunatham	1	1
+81121	9000000001	gokivada_citizen_1@gmail.com	$2a$06$txhGjUeDv9LWM8rbgw6m3uigkri4xntXPR0krOGYjqR2oJRK0DVku	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Gokivada	Citizen1	Gokivada	House No 1, Gokivada	\N	Gokivada	Andhra Pradesh	500000	Pithapuram	Kakinada	Gokivada	1	1
+81146	9000000001	morampudi_citizen_1@gmail.com	$2a$06$zvTJJZ0TolnH0tNB8UZgfeoZ8/XTYNitWwDzZAmQmSIXsuDQdrAM6	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Morampudi	Citizen1	Morampudi	House No 1, Morampudi	\N	Morampudi	Andhra Pradesh	500000	Duggirala	Guntur	Morampudi	1	1
+81147	9000000001	gokivada_citizen_1@gmail.com	$2a$06$6k0lcc7szj0ynkTVuZUpXuZr21SoNNZCcbAUKV1Ycqtb7vmCjINn2	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Gokivada	Citizen1	Gokivada	House No 1, Gokivada	\N	Gokivada	Andhra Pradesh	500000	Pithapuram	Kakinada	Gokivada	1	1
+81148	9000000001	kuragallu_citizen_1@gmail.com	$2a$06$FnbZO9fNey.J5dj8v/DJveA2hOV.UnylQhF59K9iVODJyhBbd/X2u	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Kuragallu	Citizen1	Kuragallu	House No 1, Kuragallu	\N	Kuragallu	Andhra Pradesh	500000	Mangalagiri	Guntur	Kuragallu	1	1
+81149	9000000001	bhogapuram_citizen_1@gmail.com	$2a$06$nTY21UVHFqWi5l37rxfsBukkmkPa4jCbpzKrAZTrEgoGLDvInUOJO	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Bhogapuram	Citizen1	Bhogapuram	House No 1, Bhogapuram	\N	Bhogapuram	Andhra Pradesh	500000	Pithapuram	Kakinada	Bhogapuram	1	1
+81150	9000000001	sanganapalle_citizen_1@gmail.com	$2a$06$6Hzg2VcD772x5oC92e3sBOwymzjexK8fdaqq9GCWNIAjbMimAk6sW	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Sanganapalle	Citizen1	Sanganapalle	House No 1, Sanganapalle	\N	Sanganapalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sanganapalle	1	1
+81151	9000000001	kolamadugu_citizen_1@gmail.com	$2a$06$qBnRFR1pNM4.rl5Y05YKIeApILYVfzWAIN/fB3QF583VyaIxhfX9e	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Kolamadugu	Citizen1	Kolamadugu	House No 1, Kolamadugu	\N	Kolamadugu	Andhra Pradesh	500000	Santhipuram	Chittoor	Kolamadugu	1	1
+81152	9000000001	chendurthi_citizen_1@gmail.com	$2a$06$h5ZgQW5vtgQHN3q9MOQqruCpCtch15I5VVR0a/lYWOELtFkT2Q3sO	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Chendurthi	Citizen1	Chendurthi	House No 1, Chendurthi	\N	Chendurthi	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chendurthi	1	1
+81153	9000000001	ponnada_citizen_1@gmail.com	$2a$06$wGr.0nVzPD/tmNkrDZelo.BZZbR5BM2ENw6tafW1R.iYPxRZY5B0m	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Ponnada	Citizen1	Ponnada	House No 1, Ponnada	\N	Ponnada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Ponnada	1	1
+81154	9000000001	chebrolu_citizen_1@gmail.com	$2a$06$2tTF3iabkguvUHXhMM6rCOI6B8OBVrZv/EK.SSj7XoXD46aXB021e	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Chebrolu	Citizen1	Chebrolu	House No 1, Chebrolu	\N	Chebrolu	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chebrolu	1	1
+81155	9000000001	chinapalem_citizen_1@gmail.com	$2a$06$pB0PQxXdvz68QXFa4gv4tOIXsHYglEWsoOmP4Q4G7ObUgyRrfZkIe	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Chinapalem	Citizen1	Chinapalem	House No 1, Chinapalem	\N	Chinapalem	Andhra Pradesh	500000	Duggirala	Guntur	Chinapalem	1	1
+81156	9000000001	chendurthi_citizen_1@gmail.com	$2a$06$V1az65fFWsT/A6fI2jQemeQrlCnDGXmnp0zpwYTyxxesc1.UF65rS	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Chendurthi	Citizen1	Chendurthi	House No 1, Chendurthi	\N	Chendurthi	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chendurthi	1	1
+81157	9000000001	karlagatta_citizen_1@gmail.com	$2a$06$NbPTiaCqskBtbJiFwKbKV.glYsRsseFVt/sXGioePdliIPDgAhBbS	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Karlagatta	Citizen1	Karlagatta	House No 1, Karlagatta	\N	Karlagatta	Andhra Pradesh	500000	Santhipuram	Chittoor	Karlagatta	1	1
+81158	9000000001	jarugu_citizen_1@gmail.com	$2a$06$wik3QyRqwL9vUK36EMoiduHNH8dDJB.K.Yxs2bjyxGQTryju6/fa2	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Jarugu	Citizen1	Jarugu	House No 1, Jarugu	\N	Jarugu	Andhra Pradesh	500000	Kuppam	Chittoor	Jarugu	1	1
+28	9000199160	chendurthi@ap.gov.in	$2a$06$CDCJ.lTFjqNQ5RAWQ3nG8u8NzhS27FKTEk/qND.EEpIYAYDk3xs8u	f	f	2026-02-15 23:47:27.187245	GP Secretary - Chendurthi	GP	Secretary	GP Office	\N	Kakinada	Andhra Pradesh	000000	Gollaprolu	Kakinada	Chendurthi	2	1
+70	9200199573	bhogapuram_san@ap.gov.in	$2a$06$2IUL2LxalhiAFOvWBpbE1OuDgU9Hefv0U0o5VVB99ZIKdUhbotimq	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Bhogapuram	GP	Sanitation	GP Office	\N	Kakinada	Andhra Pradesh	000000	Pithapuram	Kakinada	Bhogapuram	2	1
+80	9200197700	sivaramapuram_san@ap.gov.in	$2a$06$5GrgOiAKQwurmloRWtNqreW2yT6ZeO0Z2ORaioBzXP/sqoHDWJ0NG	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Sivaramapuram	GP	Sanitation	GP Office	\N	Chittoor	Andhra Pradesh	000000	Santhipuram	Chittoor	Sivaramapuram	2	1
+81159	9000000001	jamulapalli_citizen_1@gmail.com	$2a$06$R5mPHUy6eRUfb8f7djwBMuTAeZXm1CMh/m1fhi.hCPqipPmG4jgZO	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Jamulapalli	Citizen1	Jamulapalli	House No 1, Jamulapalli	\N	Jamulapalli	Andhra Pradesh	500000	Pithapuram	Kakinada	Jamulapalli	1	1
+81160	9000000001	chekkunatham_citizen_1@gmail.com	$2a$06$D2uo5Fs/kDlrQHhKEIWPn.h21krcIDqckAm7tuUyiGRxOnRZTNlnW	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Chekkunatham	Citizen1	Chekkunatham	House No 1, Chekkunatham	\N	Chekkunatham	Andhra Pradesh	500000	Kuppam	Chittoor	Chekkunatham	1	1
+81161	9000000001	cheekatipalle_citizen_1@gmail.com	$2a$06$7NYnLrNAGMDFL..rJSBOzuCNwQ0fF4.ZaNSPEuoFtRHQMzblX.CAK	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Cheekatipalle	Citizen1	Cheekatipalle	House No 1, Cheekatipalle	\N	Cheekatipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Cheekatipalle	1	1
+81162	9000000001	uppada_citizen_1@gmail.com	$2a$06$CXUeoqeT/QPj59viP7mKTOt5qL2U17VnoWgwYJxpjRmUF8P96cGoe	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Uppada	Citizen1	Uppada	House No 1, Uppada	\N	Uppada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Uppada	1	1
+81163	9000000001	krishnayapalam_citizen_1@gmail.com	$2a$06$3XB0TtRvizNE.3tMfs9dyuVJ6U.kFd.YwwIBT5LcxNMpE3NwdtWqy	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Krishnayapalam	Citizen1	Krishnayapalam	House No 1, Krishnayapalam	\N	Krishnayapalam	Andhra Pradesh	500000	Mangalagiri	Guntur	Krishnayapalam	1	1
+81164	9000000001	neerukonda_citizen_1@gmail.com	$2a$06$lBw.QKdu2mp6CI6xN0yLzuJ.NvydVT586gQy9vXWMh9EB0GAxWely	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Neerukonda	Citizen1	Neerukonda	House No 1, Neerukonda	\N	Neerukonda	Andhra Pradesh	500000	Mangalagiri	Guntur	Neerukonda	1	1
+81165	9000000001	chebrolu_citizen_1@gmail.com	$2a$06$1qVf05xhzv.adyXw7pEnXOBWX9uiJwnQKlCq0q6FrLn9hUdzO6uLC	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Chebrolu	Citizen1	Chebrolu	House No 1, Chebrolu	\N	Chebrolu	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chebrolu	1	1
+81166	9000000001	ponnada_citizen_1@gmail.com	$2a$06$3GJ17xeOQLI0le3Q6cOhGeOUIPCjTIxaZw/ULcH16Lg4IsXF5Xhq6	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Ponnada	Citizen1	Ponnada	House No 1, Ponnada	\N	Ponnada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Ponnada	1	1
+81167	9000000001	kolamadugu_citizen_1@gmail.com	$2a$06$RwX.SdT8Fe8Xp4GFkl5ig.S/MN2hI65ai9YKodpBAGWqCIMDP5Hcq	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Kolamadugu	Citizen1	Kolamadugu	House No 1, Kolamadugu	\N	Kolamadugu	Andhra Pradesh	500000	Santhipuram	Chittoor	Kolamadugu	1	1
+81168	9000000001	ponnada_citizen_1@gmail.com	$2a$06$mFmrdN9anh5vHCDgc6yvxuVoEGr5cHqbl2ultoUpfPA9lwo65DGG.	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Ponnada	Citizen1	Ponnada	House No 1, Ponnada	\N	Ponnada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Ponnada	1	1
+81169	9000000001	chinapalem_citizen_1@gmail.com	$2a$06$FFMTZ.8C0URW1QAStl7fDOJwsZ51MJ1CUoKLNE/eCpiXDflLR07TS	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Chinapalem	Citizen1	Chinapalem	House No 1, Chinapalem	\N	Chinapalem	Andhra Pradesh	500000	Duggirala	Guntur	Chinapalem	1	1
+81170	9000000001	chebrolu_citizen_1@gmail.com	$2a$06$RVFuOL9edrIE6tkgK04kUe52D0GywoxIuxnHk7THHjBA6yUYE412u	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Chebrolu	Citizen1	Chebrolu	House No 1, Chebrolu	\N	Chebrolu	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chebrolu	1	1
+81171	9000000001	jarugu_citizen_1@gmail.com	$2a$06$f45m8hBm0kpHcvV8HEDoLe.0OzfwGM3B672y1rRuQyBFWQSM8G/li	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Jarugu	Citizen1	Jarugu	House No 1, Jarugu	\N	Jarugu	Andhra Pradesh	500000	Kuppam	Chittoor	Jarugu	1	1
+81172	9000000001	morampudi_citizen_1@gmail.com	$2a$06$h32u2pvw2njiojpJ4frKZ.3mNuiWTIQxHO0lia6Q5xmiw3uaj8Hne	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Morampudi	Citizen1	Morampudi	House No 1, Morampudi	\N	Morampudi	Andhra Pradesh	500000	Duggirala	Guntur	Morampudi	1	1
+81173	9000000001	morampudi_citizen_1@gmail.com	$2a$06$HLUMPRkZTRlruTUMiLrxouKZUb.cx5qAIRJq8gfI3D.xxGP9aoEHO	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Morampudi	Citizen1	Morampudi	House No 1, Morampudi	\N	Morampudi	Andhra Pradesh	500000	Duggirala	Guntur	Morampudi	1	1
+81174	9000000001	uppada_citizen_1@gmail.com	$2a$06$HvK8H4d8otGqlgbPdKIJX.Ehk7J4TVfVz3Nbcr4G1byjQgVT1NGWG	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Uppada	Citizen1	Uppada	House No 1, Uppada	\N	Uppada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Uppada	1	1
+81175	9000000001	karlagatta_citizen_1@gmail.com	$2a$06$.BpsBjHR/CrwexsBHdWIQut8Fo4lbwubie2tpbpqRTaAeE7TK2eE2	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Karlagatta	Citizen1	Karlagatta	House No 1, Karlagatta	\N	Karlagatta	Andhra Pradesh	500000	Santhipuram	Chittoor	Karlagatta	1	1
+81176	9000000001	krishnadasanapalle_citizen_1@gmail.com	$2a$06$gqvc65teSyuMcDB1931dNesqHe4RTcMLxIjagn2/tXgK1Qzf/r6se	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Krishnadasanapalle	Citizen1	Krishnadasanapalle	House No 1, Krishnadasanapalle	\N	Krishnadasanapalle	Andhra Pradesh	500000	Kuppam	Chittoor	Krishnadasanapalle	1	1
+81177	9000000001	ippatam_citizen_1@gmail.com	$2a$06$njoRMB3jV0ouI0fAz.Qy3uBjwf/Dt5XOR7am4XRuQmpRtq2G2r7xq	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Ippatam	Citizen1	Ippatam	House No 1, Ippatam	\N	Ippatam	Andhra Pradesh	500000	Tadepalli	Guntur	Ippatam	1	1
+81178	9000000001	veerlapalem_citizen_1@gmail.com	$2a$06$C7y5Vx2zhXUtFP9NaIwqQ.rWhPtxIXq5asAxXRkns4NcX5qmbcWQW	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Veerlapalem	Citizen1	Veerlapalem	House No 1, Veerlapalem	\N	Veerlapalem	Andhra Pradesh	500000	Duggirala	Guntur	Veerlapalem	1	1
+81179	9000000001	k. mallavaram_citizen_1@gmail.com	$2a$06$aKHoXGfUZKpYZZyjOyWXq.58i1QfkdUL/kB8wKvTOkthQ3vPjW.ji	f	f	2026-03-22 16:03:51.163029	Citizen 1 - K. Mallavaram	Citizen1	K. Mallavaram	House No 1, K. Mallavaram	\N	K. Mallavaram	Andhra Pradesh	500000	Gollaprolu	Kakinada	K. Mallavaram	1	1
+81180	9000000001	jamulapalli_citizen_1@gmail.com	$2a$06$RxgZNd93vCiHtlJTwyTDGexqhv2adEVzMuzMoj7xSYgq6bV3xZpAe	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Jamulapalli	Citizen1	Jamulapalli	House No 1, Jamulapalli	\N	Jamulapalli	Andhra Pradesh	500000	Pithapuram	Kakinada	Jamulapalli	1	1
+81181	9000000001	cheekatipalle_citizen_1@gmail.com	$2a$06$Ter1ti7PRAMcz8i7q0CE5.6wZC0Olhq0cKzdhrCZn5Qsl7f4vKjV.	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Cheekatipalle	Citizen1	Cheekatipalle	House No 1, Cheekatipalle	\N	Cheekatipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Cheekatipalle	1	1
+20	9000199573	bhogapuram@ap.gov.in	$2a$06$EsWTbh3L6rNxvrvLGIfX7eRpA2bLa4bK7mE9GbxI8M4UaPD/3p8Ty	f	f	2026-02-15 23:47:27.187245	GP Secretary - Bhogapuram	GP	Secretary	GP Office	\N	Kakinada	Andhra Pradesh	000000	Pithapuram	Kakinada	Bhogapuram	2	1
+42	9100200376	krishnayapalam_eng@ap.gov.in	$2a$06$XG2bO7MJ1TNmmgUCQ91FtuFQa.GRwjDDGNPPQQKqbsK/.v7U8svlW	f	f	2026-02-16 00:18:38.685567	GP Engineer - Krishnayapalam	GP	Engineer	GP Office	\N	Guntur	Andhra Pradesh	000000	Mangalagiri	Guntur	Krishnayapalam	2	1
+44	9100197047	sodiganipalle_eng@ap.gov.in	$2a$06$SMdn03vE1/PSnc/IQf8ukun8jiZ/ETP4ZUBg7tGlEc1advSfva6HC	f	f	2026-02-16 00:18:38.685567	GP Engineer - Sodiganipalle	GP	Engineer	GP Office	\N	Chittoor	Andhra Pradesh	000000	Gudupalle	Chittoor	Sodiganipalle	2	1
+47	9100200378	neerukonda_eng@ap.gov.in	$2a$06$8v1itlaasDlSJk8yczH3hexeVymr4rW.m.bBDNXIF1TzXkVP9gxgu	f	f	2026-02-16 00:18:38.685567	GP Engineer - Neerukonda	GP	Engineer	GP Office	\N	Guntur	Andhra Pradesh	000000	Mangalagiri	Guntur	Neerukonda	2	1
+48	9100200141	morampudi_eng@ap.gov.in	$2a$06$gU6Q4vICNVq2nwVOleks3e1l2FpUHjNzqA.6t8XFt6A9bWuspww4S	f	f	2026-02-16 00:18:38.685567	GP Engineer - Morampudi	GP	Engineer	GP Office	\N	Guntur	Andhra Pradesh	000000	Duggirala	Guntur	Morampudi	2	1
+49	9100199576	gokivada_eng@ap.gov.in	$2a$06$v3vu6bu.IeRyhkTDy4gFLOfSIqHz6eGtzRlaI4LDsM.1v71/EhSQu	f	f	2026-02-16 00:18:38.685567	GP Engineer - Gokivada	GP	Engineer	GP Office	\N	Kakinada	Andhra Pradesh	000000	Pithapuram	Kakinada	Gokivada	2	1
+43	9100200377	kuragallu_eng@ap.gov.in	$2a$06$jf6p315PgFVhYbA96Y4hBuzqqclXQ0sEP5SPfwV5EdBeR2ITACgvW	f	f	2026-02-16 00:18:38.685567	GP Engineer - Kuragallu	GP	Engineer	GP Office	\N	Guntur	Andhra Pradesh	000000	Mangalagiri	Guntur	Kuragallu	2	1
+45	9100199573	bhogapuram_eng@ap.gov.in	$2a$06$ej2Bf.B8cWh1DkDT1obZi.01b60bRWHd.lBWM.NDFDYHxSr/WJygu	f	f	2026-02-16 00:18:38.685567	GP Engineer - Bhogapuram	GP	Engineer	GP Office	\N	Kakinada	Andhra Pradesh	000000	Pithapuram	Kakinada	Bhogapuram	2	1
+46	9100197045	sanganapalle_eng@ap.gov.in	$2a$06$u5B8LT8ezlbRcmv82JqeJOLTODtGECsxb/mlgFX02TgecmUHvPm1u	f	f	2026-02-16 00:18:38.685567	GP Engineer - Sanganapalle	GP	Engineer	GP Office	\N	Chittoor	Andhra Pradesh	000000	Gudupalle	Chittoor	Sanganapalle	2	1
+51	9100197691	kolamadugu_eng@ap.gov.in	$2a$06$M7HMnd8iGn3qYJNSu73WJO4DCYVj05CBU.4wOlVvDdT7KFSQTX8b.	f	f	2026-02-16 00:18:38.685567	GP Engineer - Kolamadugu	GP	Engineer	GP Office	\N	Chittoor	Andhra Pradesh	000000	Santhipuram	Chittoor	Kolamadugu	2	1
+53	9100199160	chendurthi_eng@ap.gov.in	$2a$06$GFNAJUfe3ilAyh46j9teYeom5FZABxfZGMU6Uui0yqWbpFbCVnJvW	f	f	2026-02-16 00:18:38.685567	GP Engineer - Chendurthi	GP	Engineer	GP Office	\N	Kakinada	Andhra Pradesh	000000	Gollaprolu	Kakinada	Chendurthi	2	1
+52	9100199391	ponnada_eng@ap.gov.in	$2a$06$ZENC2jxwQOwABr5LLo1xWuKQHTDZT/Sd5WPhR6jlaeB7ZyXfupJOq	f	f	2026-02-16 00:18:38.685567	GP Engineer - Ponnada	GP	Engineer	GP Office	\N	Kakinada	Andhra Pradesh	000000	U.Kothapalli	Kakinada	Ponnada	2	1
+50	9100199159	chebrolu_eng@ap.gov.in	$2a$06$7EBe6eIWoeAAE3lvnL1fpOI1JVRaK9jM3k1qEXCEEVpqblPglu7re	f	f	2026-02-16 00:18:38.685567	GP Engineer - Chebrolu	GP	Engineer	GP Office	\N	Kakinada	Andhra Pradesh	000000	Gollaprolu	Kakinada	Chebrolu	2	1
+54	9100200134	chinapalem_eng@ap.gov.in	$2a$06$wdCSGgIS1/BePR5g16Dqn.efgl6ZS9wlChTo.JQqr.2aSZgamsb7u	f	f	2026-02-16 00:18:38.685567	GP Engineer - Chinapalem	GP	Engineer	GP Office	\N	Guntur	Andhra Pradesh	000000	Duggirala	Guntur	Chinapalem	2	1
+78	9200199160	chendurthi_san@ap.gov.in	$2a$06$8i8oZXAXypSSrq/PR8ivQ.dnMlzcSoOjBPBEEaS9fbdKbJi88cMS6	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Chendurthi	GP	Sanitation	GP Office	\N	Kakinada	Andhra Pradesh	000000	Gollaprolu	Kakinada	Chendurthi	2	1
+186	94004902	gollaprolu_aerws@ap.gov.in	$2a$06$3Xo3ZE9BZLkULZTIDfOfpOIhxDvloGCN/oCifqvFVocp9nB2huPqO	f	f	2026-02-16 01:48:47.546654	AE RWS - Gollaprolu	Mandal	Officer	Mandal Office	\N	Kakinada	Andhra Pradesh	000000	Gollaprolu	Kakinada	N/A	2	1
+81336	9000000003	gokivada_citizen_3@gmail.com	$2a$06$X1gsPPF4rM2qcDCzjTr6reqcm59UUgcEs49FFUPZFwT0pobr8.sGO	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Gokivada	Citizen3	Gokivada	House No 3, Gokivada	\N	Gokivada	Andhra Pradesh	500000	Pithapuram	Kakinada	Gokivada	1	1
+81182	9000000001	chinapalem_citizen_1@gmail.com	$2a$06$IEgtwqjUUWXbUZkbuZ9ct.mbGX6nCkxSPnKttL7ekZ73quxcrgBXK	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Chinapalem	Citizen1	Chinapalem	House No 1, Chinapalem	\N	Chinapalem	Andhra Pradesh	500000	Duggirala	Guntur	Chinapalem	1	1
+81183	9000000001	sanganapalle_citizen_1@gmail.com	$2a$06$n7Aacv8jEUamGKIwMueZM.HAG9.NrvGsWb5n30IAITkoWCLnAJxaW	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Sanganapalle	Citizen1	Sanganapalle	House No 1, Sanganapalle	\N	Sanganapalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sanganapalle	1	1
+81184	9000000001	sivaramapuram_citizen_1@gmail.com	$2a$06$HHhssWZqmpGIyEyy/fNLjOY68SstMr8/5d0fB3z5vKjCckzWjxMce	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Sivaramapuram	Citizen1	Sivaramapuram	House No 1, Sivaramapuram	\N	Sivaramapuram	Andhra Pradesh	500000	Santhipuram	Chittoor	Sivaramapuram	1	1
+81185	9000000001	krishnadasanapalle_citizen_1@gmail.com	$2a$06$oOA2aDdNLCL/vrXkiogL9u34wRMcrRqjquq02oRtqHnQK9UbPXNhG	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Krishnadasanapalle	Citizen1	Krishnadasanapalle	House No 1, Krishnadasanapalle	\N	Krishnadasanapalle	Andhra Pradesh	500000	Kuppam	Chittoor	Krishnadasanapalle	1	1
+81186	9000000001	gokivada_citizen_1@gmail.com	$2a$06$8Rs9y2ySLw6hnDPfiXDz1.2Dubfx/ClzT.YtGqNP.rEAb9QJ.lQca	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Gokivada	Citizen1	Gokivada	House No 1, Gokivada	\N	Gokivada	Andhra Pradesh	500000	Pithapuram	Kakinada	Gokivada	1	1
+81187	9000000001	ippatam_citizen_1@gmail.com	$2a$06$FTuUe9epsgFOBK6ainKfreVktBAc1H3AhVrttwXJg/syeLeSczKfa	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Ippatam	Citizen1	Ippatam	House No 1, Ippatam	\N	Ippatam	Andhra Pradesh	500000	Tadepalli	Guntur	Ippatam	1	1
+81188	9000000001	kuragallu_citizen_1@gmail.com	$2a$06$CINk5eas6V0Pva932qrn6.VtZvMOxn0IcstccYo11eYQZdGuwJaZ2	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Kuragallu	Citizen1	Kuragallu	House No 1, Kuragallu	\N	Kuragallu	Andhra Pradesh	500000	Mangalagiri	Guntur	Kuragallu	1	1
+81189	9000000001	veerlapalem_citizen_1@gmail.com	$2a$06$Xms4aoR/5/6b9FRfEXo0POulubewdyw5fM0vLgj6fChN.ni6DnCtW	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Veerlapalem	Citizen1	Veerlapalem	House No 1, Veerlapalem	\N	Veerlapalem	Andhra Pradesh	500000	Duggirala	Guntur	Veerlapalem	1	1
+81190	9000000002	kuragallu_citizen_2@gmail.com	$2a$06$a3o.OSxd9q6AnY4gE8nBN.mWWVQ3zn5FvoGZ91ZmOUOoX9LT7eaA2	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Kuragallu	Citizen2	Kuragallu	House No 2, Kuragallu	\N	Kuragallu	Andhra Pradesh	500000	Mangalagiri	Guntur	Kuragallu	1	1
+81191	9000000002	krishnayapalam_citizen_2@gmail.com	$2a$06$.L3pD1V1MQJ3/6nYK5enE.WV9Vmr8GRKuycWWk7MpIp/G3mJXwbDy	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Krishnayapalam	Citizen2	Krishnayapalam	House No 2, Krishnayapalam	\N	Krishnayapalam	Andhra Pradesh	500000	Mangalagiri	Guntur	Krishnayapalam	1	1
+81192	9000000002	neerukonda_citizen_2@gmail.com	$2a$06$LbjaTSl.LIREBkKLVdNaKOfywPpyx6qrr24xlK3xvkRuGgXYikkrG	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Neerukonda	Citizen2	Neerukonda	House No 2, Neerukonda	\N	Neerukonda	Andhra Pradesh	500000	Mangalagiri	Guntur	Neerukonda	1	1
+200	96005055	mangalagiri_pomgnregs@ap.gov.in	$2a$06$K4kt8Mz8utUozxUM8chCqOKXAK1cTrJeqLnKjlSdl.eWW2x2MiDLO	f	f	2026-02-16 01:48:47.546654	PO MGNREGS - Mangalagiri	Mandal	Officer	Mandal Office	\N	Guntur	Andhra Pradesh	000000	Mangalagiri	Guntur	N/A	2	1
+201	93004911	pithapuram_bdo@ap.gov.in	$2a$06$VbhVewB4rTZ7AnuwL7Wsf.o.ozxiceWUT50S5vF3c0GXDqWZ0Qzai	f	f	2026-02-16 01:48:47.546654	BDO - Pithapuram	Mandal	Officer	Mandal Office	\N	Kakinada	Andhra Pradesh	000000	Pithapuram	Kakinada	N/A	2	1
+206	94005425	santhipuram_aerws@ap.gov.in	$2a$06$cPnCo47zrwYjhX/YEtb/M.wgvdASt1tdEPyZ4OrSrXsoDOO4mZMGO	f	f	2026-02-16 01:48:47.546654	AE RWS - Santhipuram	Mandal	Officer	Mandal Office	\N	Chittoor	Andhra Pradesh	000000	Santhipuram	Chittoor	N/A	2	1
+208	96005425	santhipuram_pomgnregs@ap.gov.in	$2a$06$o2C4.7Ib47GDV3X0yIsjYujFGIu6RRuy.0lR18G5iQIx4BWFu16oq	f	f	2026-02-16 01:48:47.546654	PO MGNREGS - Santhipuram	Mandal	Officer	Mandal Office	\N	Chittoor	Andhra Pradesh	000000	Santhipuram	Chittoor	N/A	2	1
+211	95005054	tadepalli_aepr@ap.gov.in	$2a$06$iSYbx2caVmuatFw3utmMwOzHR1wG3HAbt7tctMKeLb.3BmiRqECES	f	f	2026-02-16 01:48:47.546654	AE PR - Tadepalli	Mandal	Officer	Mandal Office	\N	Guntur	Andhra Pradesh	000000	Tadepalli	Guntur	N/A	2	1
+212	96005054	tadepalli_pomgnregs@ap.gov.in	$2a$06$sLQ212mZVkZeM8vOgbj.YuB1HsbmrWPiNZfL2KU3VIdNl/QvSWTTa	f	f	2026-02-16 01:48:47.546654	PO MGNREGS - Tadepalli	Mandal	Officer	Mandal Office	\N	Guntur	Andhra Pradesh	000000	Tadepalli	Guntur	N/A	2	1
+207	95005425	santhipuram_aepr@ap.gov.in	$2a$06$F4zxXDPC0iQNQ3j.HH8PIOEtTTpkXP7PmKHesaENh.M5zYAnAxzyW	f	f	2026-02-16 01:48:47.546654	AE PR - Santhipuram	Mandal	Officer	Mandal Office	\N	Chittoor	Andhra Pradesh	000000	Santhipuram	Chittoor	N/A	2	1
+209	93005054	tadepalli_bdo@ap.gov.in	$2a$06$QjqHLbGavZqeppoKt5xBpuWBrOka5Sads8/cLJnaT4rHlDppj9/jS	f	f	2026-02-16 01:48:47.546654	BDO - Tadepalli	Mandal	Officer	Mandal Office	\N	Guntur	Andhra Pradesh	000000	Tadepalli	Guntur	N/A	2	1
+210	94005054	tadepalli_aerws@ap.gov.in	$2a$06$vZ6gd0PPcXsHQjCKm3mvAeBhMB1RjRwnLXw621BZN8HJb1ac17t8i	f	f	2026-02-16 01:48:47.546654	AE RWS - Tadepalli	Mandal	Officer	Mandal Office	\N	Guntur	Andhra Pradesh	000000	Tadepalli	Guntur	N/A	2	1
+228	9730746	kakinada_eepr@ap.gov.in	$2a$06$lAEYwX2puWwLm.Lqsm.RS.VpJMg5E1XEnOBvb4P7ZR1uM1UpuL/Jy	f	f	2026-02-16 02:04:40.79623	EE PR - Kakinada	District	Officer	District Office	\N	Kakinada	Andhra Pradesh	000000	N/A	Kakinada	N/A	2	1
+229	9800000001	commissioner_pr@ap.gov.in	$2a$06$Ie/aiEFkqk0SHQrSBSHHUevu1FL.vf3zsqC6LWvOfJy1NhXaDu/16	f	f	2026-02-16 02:13:53.838561	Commissioner - Panchayati Raj	Krishna Teja	Mylavarapu	Secretariat	\N	Amaravati	Andhra Pradesh	000000	N/A	N/A	N/A	2	1
+230	9800000002	principal_secretary@ap.gov.in	$2a$06$mTolptACw9cHH5jzSp6VFOOn9lyu1ps0g71htpxXRbENPa4.JCfXW	f	f	2026-02-16 02:13:53.838561	Principal Secretary - Panchayati Raj	Shashi Bhushan 	Kumar	Secretariat	\N	Amaravati	Andhra Pradesh	000000	N/A	N/A	N/A	2	1
+81193	9000000002	karlagatta_citizen_2@gmail.com	$2a$06$To2Lbl9tRtcwON0FwOgO0OrA/ll7pGKtwIX6CPEA9JnqigeDi8DI6	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Karlagatta	Citizen2	Karlagatta	House No 2, Karlagatta	\N	Karlagatta	Andhra Pradesh	500000	Santhipuram	Chittoor	Karlagatta	1	1
+81194	9000000002	sodiganipalle_citizen_2@gmail.com	$2a$06$VXoLkzcxZ7VoJCnqwfAy0eaFIaqIIuAdE4cFu4vPo7BZUKxV6ysyK	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Sodiganipalle	Citizen2	Sodiganipalle	House No 2, Sodiganipalle	\N	Sodiganipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sodiganipalle	1	1
+81195	9000000002	chekkunatham_citizen_2@gmail.com	$2a$06$0jD.AUq1Yh6CtwNkCL7v8OH3CZP7OqCKJJAic1EsXR06e6bAzcOIC	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Chekkunatham	Citizen2	Chekkunatham	House No 2, Chekkunatham	\N	Chekkunatham	Andhra Pradesh	500000	Kuppam	Chittoor	Chekkunatham	1	1
+56	9200197690	karlagatta_san@ap.gov.in	$2a$06$1oXaQbpmNO1M.EJCEI68eO.ndF07ofOGhdcsW6VDwz3oPgK/tgk3O	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Karlagatta	GP	Sanitation	GP Office	\N	Chittoor	Andhra Pradesh	000000	Santhipuram	Chittoor	Karlagatta	2	1
+62	9200197200	jarugu_san@ap.gov.in	$2a$06$.3fBH8/.MlQLGreF9gvBTOSwxtdca5IwCWrFwFgAQABbd5/n5zwFu	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Jarugu	GP	Sanitation	GP Office	\N	Chittoor	Andhra Pradesh	000000	Kuppam	Chittoor	Jarugu	2	1
+61	9200199578	jamulapalli_san@ap.gov.in	$2a$06$hi.X4W0nwVCVsj4YZerE2e4wbxBw.c3029/22xLiy6ATI7TPfUl2a	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Jamulapalli	GP	Sanitation	GP Office	\N	Kakinada	Andhra Pradesh	000000	Pithapuram	Kakinada	Jamulapalli	2	1
+64	9200197194	chekkunatham_san@ap.gov.in	$2a$06$37WSXNeLgKCsx4FmM42w.eCFtLkFQ15n031THp19UfvIsGnQGgwp.	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Chekkunatham	GP	Sanitation	GP Office	\N	Chittoor	Andhra Pradesh	000000	Kuppam	Chittoor	Chekkunatham	2	1
+65	9200197033	cheekatipalle_san@ap.gov.in	$2a$06$Cq9rpTMkVktGcF22WCSxf.De5/L.PUvHC9nPap07dN66smnRbcCJm	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Cheekatipalle	GP	Sanitation	GP Office	\N	Chittoor	Andhra Pradesh	000000	Gudupalle	Chittoor	Cheekatipalle	2	1
+63	9200199394	uppada_san@ap.gov.in	$2a$06$27tT9At1sPDachF.XNV2AuYtoUT6JQ8y1IeGxesLnwEysG5pjOkfK	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Uppada	GP	Sanitation	GP Office	\N	Kakinada	Andhra Pradesh	000000	U.Kothapalli	Kakinada	Uppada	2	1
+67	9200200376	krishnayapalam_san@ap.gov.in	$2a$06$Z0W6TJeUYBeWvwtXiBHVW.bAxBVdoNTn4q/FyjhntOg3HJTf4LhvW	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Krishnayapalam	GP	Sanitation	GP Office	\N	Guntur	Andhra Pradesh	000000	Mangalagiri	Guntur	Krishnayapalam	2	1
+72	9200200378	neerukonda_san@ap.gov.in	$2a$06$p/urMwv7Qkz/69yOotYrkuUrMykpydO1kZzPO/n0isYWrIbnBdLAy	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Neerukonda	GP	Sanitation	GP Office	\N	Guntur	Andhra Pradesh	000000	Mangalagiri	Guntur	Neerukonda	2	1
+75	9200199159	chebrolu_san@ap.gov.in	$2a$06$Bm4SJa/jTv9nt4D42Fs5p.GsYWn0XMKxnolz3kPHUIQ3rzBNKTv3i	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Chebrolu	GP	Sanitation	GP Office	\N	Kakinada	Andhra Pradesh	000000	Gollaprolu	Kakinada	Chebrolu	2	1
+77	9200199391	ponnada_san@ap.gov.in	$2a$06$zva08NMjJP1RpL/TjJfWPuq9equcOsq9C/0TL./FqMf8fU9lYNgDC	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Ponnada	GP	Sanitation	GP Office	\N	Kakinada	Andhra Pradesh	000000	U.Kothapalli	Kakinada	Ponnada	2	1
+76	9200197691	kolamadugu_san@ap.gov.in	$2a$06$yRI/xTYPkTd8Oe/aJCLk9upo8Awdsop9FipmEn6s1xkVHDzvVeoNO	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Kolamadugu	GP	Sanitation	GP Office	\N	Chittoor	Andhra Pradesh	000000	Santhipuram	Chittoor	Kolamadugu	2	1
+184	96005076	duggirala_pomgnregs@ap.gov.in	$2a$06$qFUf6QweodcP66u63FHtTOf9.emG0aefJS0vQZ3JnVENgN5zd8ATO	f	f	2026-02-16 01:48:47.546654	PO MGNREGS - Duggirala	Mandal	Officer	Mandal Office	\N	Guntur	Andhra Pradesh	000000	Duggirala	Guntur	N/A	2	1
+81196	9000000002	gokivada_citizen_2@gmail.com	$2a$06$jNfDfSLe23VG3aGZKQHkA.9waIiDXWa9co9owNzGgmHFmFfxgfVR.	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Gokivada	Citizen2	Gokivada	House No 2, Gokivada	\N	Gokivada	Andhra Pradesh	500000	Pithapuram	Kakinada	Gokivada	1	1
+81197	9000000002	kolamadugu_citizen_2@gmail.com	$2a$06$V5MrFqCdDJdzYFoYCfbYCeITo7E.47AkkraBhKQBIBGT5FthKxSki	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Kolamadugu	Citizen2	Kolamadugu	House No 2, Kolamadugu	\N	Kolamadugu	Andhra Pradesh	500000	Santhipuram	Chittoor	Kolamadugu	1	1
+81198	9000000002	sivaramapuram_citizen_2@gmail.com	$2a$06$MSor5L44Ya1EsU3KVd.eQuyqpp2k3h5YUvZSKXM9fx1bdumhueUui	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Sivaramapuram	Citizen2	Sivaramapuram	House No 2, Sivaramapuram	\N	Sivaramapuram	Andhra Pradesh	500000	Santhipuram	Chittoor	Sivaramapuram	1	1
+191	95005426	gudupalle_aepr@ap.gov.in	$2a$06$6qcJel8ScmXScRLk7jywpOESVkq9UGoxlD4C/DW8tlDJXL5E2MFoG	f	f	2026-02-16 01:48:47.546654	AE PR - Gudupalle	Mandal	Officer	Mandal Office	\N	Chittoor	Andhra Pradesh	000000	Gudupalle	Chittoor	N/A	2	1
+195	95005427	kuppam_aepr@ap.gov.in	$2a$06$utGVrxfkaL.tjMT.c074O.iM7YgKAuguNWQkL1rA5DwgHusDhM6DW	f	f	2026-02-16 01:48:47.546654	AE PR - Kuppam	Mandal	Officer	Mandal Office	\N	Chittoor	Andhra Pradesh	000000	Kuppam	Chittoor	N/A	2	1
+194	94005427	kuppam_aerws@ap.gov.in	$2a$06$ILmgzYi8VFfk849XwAOFwujUMBo9DEizGeBGqmlbss8q37A6xjkhu	f	f	2026-02-16 01:48:47.546654	AE RWS - Kuppam	Mandal	Officer	Mandal Office	\N	Chittoor	Andhra Pradesh	000000	Kuppam	Chittoor	N/A	2	1
+198	94005055	mangalagiri_aerws@ap.gov.in	$2a$06$OOXe729zHSrc4aY4LiUaNuROKMGKnnbwY9yj3QNTgwOI0VW48bfC2	f	f	2026-02-16 01:48:47.546654	AE RWS - Mangalagiri	Mandal	Officer	Mandal Office	\N	Guntur	Andhra Pradesh	000000	Mangalagiri	Guntur	N/A	2	1
+196	96005427	kuppam_pomgnregs@ap.gov.in	$2a$06$xaL24RfBjFw5msH4tVlzq.OVRU6Bg78PIYaGuwW5v4KlJTczJXgK.	f	f	2026-02-16 01:48:47.546654	PO MGNREGS - Kuppam	Mandal	Officer	Mandal Office	\N	Chittoor	Andhra Pradesh	000000	Kuppam	Chittoor	N/A	2	1
+197	93005055	mangalagiri_bdo@ap.gov.in	$2a$06$G5YnO9rNrvR1eCDwdX2A7e6P9omSFrF5SbpLyJoU805quPhDmFxOS	f	f	2026-02-16 01:48:47.546654	BDO - Mangalagiri	Mandal	Officer	Mandal Office	\N	Guntur	Andhra Pradesh	000000	Mangalagiri	Guntur	N/A	2	1
+199	95005055	mangalagiri_aepr@ap.gov.in	$2a$06$BsZAZ2CxHWqXiK/OCm5aEOcJQsiDG7Pfy9gnrDX2xk1JjNh2hfYv6	f	f	2026-02-16 01:48:47.546654	AE PR - Mangalagiri	Mandal	Officer	Mandal Office	\N	Guntur	Andhra Pradesh	000000	Mangalagiri	Guntur	N/A	2	1
+204	96004911	pithapuram_pomgnregs@ap.gov.in	$2a$06$7R5.UJGtvbvhk5PFYXEhg.7qaE5e0gEdmxdXcSx/NveJFadjHgyBC	f	f	2026-02-16 01:48:47.546654	PO MGNREGS - Pithapuram	Mandal	Officer	Mandal Office	\N	Kakinada	Andhra Pradesh	000000	Pithapuram	Kakinada	N/A	2	1
+205	93005425	santhipuram_bdo@ap.gov.in	$2a$06$dAn24v13V7yYkJSW/Fk3ieEVmA7CaUFNqZRMQJE1C56Anre8eztU2	f	f	2026-02-16 01:48:47.546654	BDO - Santhipuram	Mandal	Officer	Mandal Office	\N	Chittoor	Andhra Pradesh	000000	Santhipuram	Chittoor	N/A	2	1
+202	94004911	pithapuram_aerws@ap.gov.in	$2a$06$T/MQvWQzgeJjpt0P/FuLRudx0VMPACfbZ4D3BNzqDL31BDkOjwqwO	f	f	2026-02-16 01:48:47.546654	AE RWS - Pithapuram	Mandal	Officer	Mandal Office	\N	Kakinada	Andhra Pradesh	000000	Pithapuram	Kakinada	N/A	2	1
+81199	9000000002	krishnadasanapalle_citizen_2@gmail.com	$2a$06$RvMpDlPtU8qZ0WtTeuD/COuvpmIsySDbx8XGO5PREtplR8Gvoep3O	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Krishnadasanapalle	Citizen2	Krishnadasanapalle	House No 2, Krishnadasanapalle	\N	Krishnadasanapalle	Andhra Pradesh	500000	Kuppam	Chittoor	Krishnadasanapalle	1	1
+81200	9000000002	veerlapalem_citizen_2@gmail.com	$2a$06$u9xZQlAGZdEIrIDurc0CUu5Sdd3SIhxBFFprgZgCo7llELIYgfHBy	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Veerlapalem	Citizen2	Veerlapalem	House No 2, Veerlapalem	\N	Veerlapalem	Andhra Pradesh	500000	Duggirala	Guntur	Veerlapalem	1	1
+81201	9000000002	k. mallavaram_citizen_2@gmail.com	$2a$06$5Dk/nNE8BbNtcPOBvYHoa.chC0TYjNyPGIQPbXL9uIxPqqTdOyIdq	f	f	2026-03-22 16:03:51.163029	Citizen 2 - K. Mallavaram	Citizen2	K. Mallavaram	House No 2, K. Mallavaram	\N	K. Mallavaram	Andhra Pradesh	500000	Gollaprolu	Kakinada	K. Mallavaram	1	1
+81202	9000000002	ippatam_citizen_2@gmail.com	$2a$06$.fX8jWCWxmGgF4EgwhDrxOhVSMCkDzZJGpJn.BzzYlHba3MBJ4OvK	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Ippatam	Citizen2	Ippatam	House No 2, Ippatam	\N	Ippatam	Andhra Pradesh	500000	Tadepalli	Guntur	Ippatam	1	1
+81203	9000000002	chekkunatham_citizen_2@gmail.com	$2a$06$oPODMNIYti16zAN1eE/lO.mc9WnUNIJ86v3EXf5NOleSJOsHMtGYS	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Chekkunatham	Citizen2	Chekkunatham	House No 2, Chekkunatham	\N	Chekkunatham	Andhra Pradesh	500000	Kuppam	Chittoor	Chekkunatham	1	1
+81204	9000000002	jamulapalli_citizen_2@gmail.com	$2a$06$couu5L8Lk6MghBvMFz9M6.c6lJpgezRGqJmdZMV1I2O39/P53YDQe	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Jamulapalli	Citizen2	Jamulapalli	House No 2, Jamulapalli	\N	Jamulapalli	Andhra Pradesh	500000	Pithapuram	Kakinada	Jamulapalli	1	1
+81205	9000000002	jarugu_citizen_2@gmail.com	$2a$06$32YA.BfAcjlOcNRUpVEcZed/FZ.78y9KdX30l0YsCnr.jmlc4/ake	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Jarugu	Citizen2	Jarugu	House No 2, Jarugu	\N	Jarugu	Andhra Pradesh	500000	Kuppam	Chittoor	Jarugu	1	1
+27	9000199391	ponnada@ap.gov.in	$2a$06$M8K71XJ0zpqMB2lMDxccLeaJkAprJs7SzRYEiFpYNV0efcSQ9m0uO	f	f	2026-02-15 23:47:27.187245	GP Secretary - Ponnada	GP	Secretary	GP Office	\N	Kakinada	Andhra Pradesh	000000	U.Kothapalli	Kakinada	Ponnada	2	1
+79	9200200134	chinapalem_san@ap.gov.in	$2a$06$gS1dbqB2bSfqSvm9uguDgO1f0wMij6X7wMtq.aqCDdHNcokge1HIS	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Chinapalem	GP	Sanitation	GP Office	\N	Guntur	Andhra Pradesh	000000	Duggirala	Guntur	Chinapalem	2	1
+190	94005426	gudupalle_aerws@ap.gov.in	$2a$06$GfReq4QAROxYpNO5bICMMuZakyjcMYX1hgUYE5Q25Au18AvJT0kSe	f	f	2026-02-16 01:48:47.546654	AE RWS - Gudupalle	Mandal	Officer	Mandal Office	\N	Chittoor	Andhra Pradesh	000000	Gudupalle	Chittoor	N/A	2	1
+227	9720746	kakinada_eerws@ap.gov.in	$2a$06$SdY3prs3pBg71yAXQ7GfwewDeMs884ZBbvqYeKJhaiNb54Ul1Qqai	f	f	2026-02-16 02:04:40.79623	EE RWS - Kakinada	District	Officer	District Office	\N	Kakinada	Andhra Pradesh	000000	N/A	Kakinada	N/A	2	1
+81206	9000000002	amaravilli_citizen_2@gmail.com	$2a$06$Lye7nDQfS/gUyI1nwOb/r.UPjFsXz2isGGCKqsVO0318Uk7ROVUsW	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Amaravilli	Citizen2	Amaravilli	House No 2, Amaravilli	\N	Amaravilli	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Amaravilli	1	1
+81207	9000000002	cheekatipalle_citizen_2@gmail.com	$2a$06$UwaSTlUI7hXQLuqnfgMpx.loxySj0MvAwo8YI8WV2lknvTfYqGrwK	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Cheekatipalle	Citizen2	Cheekatipalle	House No 2, Cheekatipalle	\N	Cheekatipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Cheekatipalle	1	1
+81208	9000000002	uppada_citizen_2@gmail.com	$2a$06$BmQTwOnzPgwvQVL8vkuxouryrYJ2evuUHJ.aIy0KUtU41jwFjTA.W	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Uppada	Citizen2	Uppada	House No 2, Uppada	\N	Uppada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Uppada	1	1
+25	9000199159	chebrolu@ap.gov.in	$2a$06$o0TeZEaCnDCDXv2027shoeLQ1e44mRdmYxBgEOBCTylIuD/pN4AW2	f	f	2026-02-15 23:47:27.187245	GP Secretary - Chebrolu	GP	Secretary	GP Office	\N	Kakinada	Andhra Pradesh	000000	Gollaprolu	Kakinada	Chebrolu	2	1
+185	93004902	gollaprolu_bdo@ap.gov.in	$2a$06$kIZkM7wzBUrc6H8PSblqQevZ99JfjhuSefU.etA3HTjlv6ni3yNIi	f	f	2026-02-16 01:48:47.546654	BDO - Gollaprolu	Mandal	Officer	Mandal Office	\N	Kakinada	Andhra Pradesh	000000	Gollaprolu	Kakinada	N/A	2	1
+188	96004902	gollaprolu_pomgnregs@ap.gov.in	$2a$06$7BEpsmjKI1E2yMg/LAVEVO7fNZ9omg60QDRoumKl/FbxhSSA57sYu	f	f	2026-02-16 01:48:47.546654	PO MGNREGS - Gollaprolu	Mandal	Officer	Mandal Office	\N	Kakinada	Andhra Pradesh	000000	Gollaprolu	Kakinada	N/A	2	1
+81209	9000000002	sanganapalle_citizen_2@gmail.com	$2a$06$hpMK/MNiWWCOu/XHHq0Tv.sYLFZzrf4OYw.txgmeCXM8uH1iMe10y	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Sanganapalle	Citizen2	Sanganapalle	House No 2, Sanganapalle	\N	Sanganapalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sanganapalle	1	1
+81210	9000000002	k. mallavaram_citizen_2@gmail.com	$2a$06$UrRlVOKdqAWnfIVAjstqhO1ybaVZVZNwWvthF2ppMk3rArpa7lE2K	f	f	2026-03-22 16:03:51.163029	Citizen 2 - K. Mallavaram	Citizen2	K. Mallavaram	House No 2, K. Mallavaram	\N	K. Mallavaram	Andhra Pradesh	500000	Gollaprolu	Kakinada	K. Mallavaram	1	1
+81211	9000000002	amaravilli_citizen_2@gmail.com	$2a$06$1ITzAjxavCT2pNBpsC1MOO45Rp/YgYErWJry/zFlUq8hejSlglJaG	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Amaravilli	Citizen2	Amaravilli	House No 2, Amaravilli	\N	Amaravilli	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Amaravilli	1	1
+81212	9000000002	amaravilli_citizen_2@gmail.com	$2a$06$nYZCSHNkY4ZgFdsxcvxKu.7GNVxK6XX35Ix1Pmky6qaHcfeNhGjD6	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Amaravilli	Citizen2	Amaravilli	House No 2, Amaravilli	\N	Amaravilli	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Amaravilli	1	1
+81213	9000000002	sodiganipalle_citizen_2@gmail.com	$2a$06$qTgkANhQs2cbnldCzVMIne8.4sOQvhFlwBbEH4yzhUPVIUhbKNJ/q	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Sodiganipalle	Citizen2	Sodiganipalle	House No 2, Sodiganipalle	\N	Sodiganipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sodiganipalle	1	1
+81214	9000000002	chendurthi_citizen_2@gmail.com	$2a$06$TVeVJ0NHFd5zLNOosOJbWuFRpAXvQoMar2PlBovDD/gMHq8mff0sG	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Chendurthi	Citizen2	Chendurthi	House No 2, Chendurthi	\N	Chendurthi	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chendurthi	1	1
+81215	9000000002	bhogapuram_citizen_2@gmail.com	$2a$06$k6tCeObJ.CUAZx4fKzTGcuLpWwhI.Lnj0hPktayiuy4zvM4h5YN8.	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Bhogapuram	Citizen2	Bhogapuram	House No 2, Bhogapuram	\N	Bhogapuram	Andhra Pradesh	500000	Pithapuram	Kakinada	Bhogapuram	1	1
+81216	9000000002	sivaramapuram_citizen_2@gmail.com	$2a$06$upo9vavzsfZ3UmGVJPssxO0TbOkW.BwBBYT4oKfrPAaTsdR8nlwPG	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Sivaramapuram	Citizen2	Sivaramapuram	House No 2, Sivaramapuram	\N	Sivaramapuram	Andhra Pradesh	500000	Santhipuram	Chittoor	Sivaramapuram	1	1
+81217	9000000002	bhogapuram_citizen_2@gmail.com	$2a$06$0jVKsv2Cjvv9oRRoJUCtF.Skqm2NaZCx.WQ1jm25UZ8nXiAPrCGZ2	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Bhogapuram	Citizen2	Bhogapuram	House No 2, Bhogapuram	\N	Bhogapuram	Andhra Pradesh	500000	Pithapuram	Kakinada	Bhogapuram	1	1
+81218	9000000002	krishnayapalam_citizen_2@gmail.com	$2a$06$Mx.lX2HvnZCvpD/D210Wd.qaoXSyf/VoqmYT3Yqr47Mv/xMfM93GW	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Krishnayapalam	Citizen2	Krishnayapalam	House No 2, Krishnayapalam	\N	Krishnayapalam	Andhra Pradesh	500000	Mangalagiri	Guntur	Krishnayapalam	1	1
+81219	9000000002	sodiganipalle_citizen_2@gmail.com	$2a$06$84TTuF7jamh9fjyvgMMt8OCCCd6LXAa2jUpwJB/LFcO5UNa5sIHzC	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Sodiganipalle	Citizen2	Sodiganipalle	House No 2, Sodiganipalle	\N	Sodiganipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sodiganipalle	1	1
+81220	9000000002	neerukonda_citizen_2@gmail.com	$2a$06$a95LdKWVAmeyIlbw.nSrDu9I0amgvAfoXVBlQT5rMwZi6aU4R3pZ6	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Neerukonda	Citizen2	Neerukonda	House No 2, Neerukonda	\N	Neerukonda	Andhra Pradesh	500000	Mangalagiri	Guntur	Neerukonda	1	1
+81221	9000000002	morampudi_citizen_2@gmail.com	$2a$06$IQVrI4.yafUkrKSB.gYkd.GDu4mEGirnJ0gpZ7ALMe0NSE5YyzgKG	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Morampudi	Citizen2	Morampudi	House No 2, Morampudi	\N	Morampudi	Andhra Pradesh	500000	Duggirala	Guntur	Morampudi	1	1
+81222	9000000002	gokivada_citizen_2@gmail.com	$2a$06$.oD.TLM.MUluUn9cugTePO.RXjOKtHmvA5lnRKlT3TKaa4OIPjeF6	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Gokivada	Citizen2	Gokivada	House No 2, Gokivada	\N	Gokivada	Andhra Pradesh	500000	Pithapuram	Kakinada	Gokivada	1	1
+81223	9000000002	kuragallu_citizen_2@gmail.com	$2a$06$aMmPF5XscyH2Vc0ERQ6JuOr7q8CcSWVROihV0wBCzvvpmOKlMK2UW	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Kuragallu	Citizen2	Kuragallu	House No 2, Kuragallu	\N	Kuragallu	Andhra Pradesh	500000	Mangalagiri	Guntur	Kuragallu	1	1
+81224	9000000002	bhogapuram_citizen_2@gmail.com	$2a$06$hhDPuusG8ECsBGKXxpOAT.V2CTDBiY7DSvyYldill8VfAVNNFd6ii	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Bhogapuram	Citizen2	Bhogapuram	House No 2, Bhogapuram	\N	Bhogapuram	Andhra Pradesh	500000	Pithapuram	Kakinada	Bhogapuram	1	1
+81225	9000000002	sanganapalle_citizen_2@gmail.com	$2a$06$nB9uJ6RxnlBRtOdxPa8bZOj7.vzoiV2ejFGYullrGi7Sa8drq0icy	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Sanganapalle	Citizen2	Sanganapalle	House No 2, Sanganapalle	\N	Sanganapalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sanganapalle	1	1
+81226	9000000002	kolamadugu_citizen_2@gmail.com	$2a$06$uxLn8.PC6Ee3Z3fCxf1fwu.xS1dBMbOku0/LeT6ANgCgOhBigrwsi	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Kolamadugu	Citizen2	Kolamadugu	House No 2, Kolamadugu	\N	Kolamadugu	Andhra Pradesh	500000	Santhipuram	Chittoor	Kolamadugu	1	1
+81227	9000000002	chendurthi_citizen_2@gmail.com	$2a$06$f1y.FwxP5OVYC7I1ctLPZ.CAN5EUBDfKZLk0rEAaqTy1ivLqwS/TK	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Chendurthi	Citizen2	Chendurthi	House No 2, Chendurthi	\N	Chendurthi	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chendurthi	1	1
+81228	9000000002	ponnada_citizen_2@gmail.com	$2a$06$bDQAJDW3yUtyI4yThDrL3.03tZQ2RfhOsGksYJsFthvm.P/h1qCjW	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Ponnada	Citizen2	Ponnada	House No 2, Ponnada	\N	Ponnada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Ponnada	1	1
+81229	9000000002	chebrolu_citizen_2@gmail.com	$2a$06$bffG2haVidG3dO/S5poo4.FbAylwpPp9Xjqo/9yTji1/8CsY5N7EG	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Chebrolu	Citizen2	Chebrolu	House No 2, Chebrolu	\N	Chebrolu	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chebrolu	1	1
+81230	9000000002	chinapalem_citizen_2@gmail.com	$2a$06$5MiAKD9/ubH.qFBtJlWK9ebN4iNg8tJ1T1m2s/xANmGXv.d9X4dVe	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Chinapalem	Citizen2	Chinapalem	House No 2, Chinapalem	\N	Chinapalem	Andhra Pradesh	500000	Duggirala	Guntur	Chinapalem	1	1
+81231	9000000002	chendurthi_citizen_2@gmail.com	$2a$06$OzIkiU/NqOM6G.xL3OEHe.jTw/qY3eOCUQrN4kdttnChK/rsef6ie	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Chendurthi	Citizen2	Chendurthi	House No 2, Chendurthi	\N	Chendurthi	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chendurthi	1	1
+73	9200200141	morampudi_san@ap.gov.in	$2a$06$jqOfz8MYQNsAEBI2dyqrXOWLj5eULj4cQSTuutqCX72YqBJ28Jv0C	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Morampudi	GP	Sanitation	GP Office	\N	Guntur	Andhra Pradesh	000000	Duggirala	Guntur	Morampudi	2	1
+193	93005427	kuppam_bdo@ap.gov.in	$2a$06$WFPZdcOo3vSX.pwo4UE4N.fhOR4FdkPhT/77Vn.vWIlkj24Po0oDi	f	f	2026-02-16 01:48:47.546654	BDO - Kuppam	Mandal	Officer	Mandal Office	\N	Chittoor	Andhra Pradesh	000000	Kuppam	Chittoor	N/A	2	1
+81232	9000000002	karlagatta_citizen_2@gmail.com	$2a$06$wpnd.6/dMxuQhjhikV698eR.BCetCmcWr8zjgrtF0DTRN6SPKKGue	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Karlagatta	Citizen2	Karlagatta	House No 2, Karlagatta	\N	Karlagatta	Andhra Pradesh	500000	Santhipuram	Chittoor	Karlagatta	1	1
+81233	9000000002	jarugu_citizen_2@gmail.com	$2a$06$lGw4gcCC9uGV6OAXjkAql.CaPTM9DaX1.AL1lxjEt0q/2hu7kxwjW	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Jarugu	Citizen2	Jarugu	House No 2, Jarugu	\N	Jarugu	Andhra Pradesh	500000	Kuppam	Chittoor	Jarugu	1	1
+81234	9000000002	jamulapalli_citizen_2@gmail.com	$2a$06$XrvlPN9fZU5OtTPEoj./v.XRhKGPE4M7qJYgtQ/IK.EDy4r2/8Hk2	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Jamulapalli	Citizen2	Jamulapalli	House No 2, Jamulapalli	\N	Jamulapalli	Andhra Pradesh	500000	Pithapuram	Kakinada	Jamulapalli	1	1
+81235	9000000002	chekkunatham_citizen_2@gmail.com	$2a$06$6eNj2dHAQvs550lQU2UzduAbWijd6BcRa0Ngtfenhau0AlBgEGEra	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Chekkunatham	Citizen2	Chekkunatham	House No 2, Chekkunatham	\N	Chekkunatham	Andhra Pradesh	500000	Kuppam	Chittoor	Chekkunatham	1	1
+81236	9000000002	cheekatipalle_citizen_2@gmail.com	$2a$06$78crvzWdDJyjL8/gbhnNpemxT9rVbLyB331usonuw7bRo5vM7M0GW	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Cheekatipalle	Citizen2	Cheekatipalle	House No 2, Cheekatipalle	\N	Cheekatipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Cheekatipalle	1	1
+81237	9000000002	uppada_citizen_2@gmail.com	$2a$06$i44rImSFhQANhqhaBl.YEugFEzPj3DiIGjWz18YGmQAB.Byk1Pkhy	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Uppada	Citizen2	Uppada	House No 2, Uppada	\N	Uppada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Uppada	1	1
+81238	9000000002	krishnayapalam_citizen_2@gmail.com	$2a$06$GjKJ0jAUrvftxTBm8afg0.RjCUVtPoJLlEx1H65Fkw5e0CEXFLmVm	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Krishnayapalam	Citizen2	Krishnayapalam	House No 2, Krishnayapalam	\N	Krishnayapalam	Andhra Pradesh	500000	Mangalagiri	Guntur	Krishnayapalam	1	1
+81239	9000000002	neerukonda_citizen_2@gmail.com	$2a$06$rN9E3foRWYuMW9Y/ennaIeAtm6VCISMzsWHpUORU7aI3DUyqUEf5C	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Neerukonda	Citizen2	Neerukonda	House No 2, Neerukonda	\N	Neerukonda	Andhra Pradesh	500000	Mangalagiri	Guntur	Neerukonda	1	1
+81240	9000000002	chebrolu_citizen_2@gmail.com	$2a$06$nG6F2D3gSuEHrUoR3/Q3z.3ZhfpDUpVw4n2.p5OxCwPSRULHglcmq	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Chebrolu	Citizen2	Chebrolu	House No 2, Chebrolu	\N	Chebrolu	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chebrolu	1	1
+81241	9000000002	ponnada_citizen_2@gmail.com	$2a$06$ca7u05eKNFMypeoj6pvuPuzDVgttH.ekoxrrPJnLeQaafNXFTEXc2	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Ponnada	Citizen2	Ponnada	House No 2, Ponnada	\N	Ponnada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Ponnada	1	1
+81242	9000000002	kolamadugu_citizen_2@gmail.com	$2a$06$2v6TlPgp5GCcP36Uq7wCAOt2cPFRbtnmM9Q9X7HZzMB1fpCm0fjh6	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Kolamadugu	Citizen2	Kolamadugu	House No 2, Kolamadugu	\N	Kolamadugu	Andhra Pradesh	500000	Santhipuram	Chittoor	Kolamadugu	1	1
+81243	9000000002	ponnada_citizen_2@gmail.com	$2a$06$.grMJaB.M4iiZgtWAFMtn.zpEj6FFIyzvA.SfvGMeNgxRwzXr8rba	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Ponnada	Citizen2	Ponnada	House No 2, Ponnada	\N	Ponnada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Ponnada	1	1
+12	9000197200	jarugu@ap.gov.in	$2a$06$BTQRHXcASerP0aBq3jKs4.4tfh1xzWNHtivYRhrZSVJLYd9umaELC	f	f	2026-02-15 23:47:27.187245	GP Secretary - Jarugu	GP	Secretary	GP Office	\N	Chittoor	Andhra Pradesh	000000	Kuppam	Chittoor	Jarugu	2	1
+81244	9000000002	chinapalem_citizen_2@gmail.com	$2a$06$7TiouOcXNAFn5uFOdDEcue4e0Z4U94viTFGH/3PjQCL.9FZShVOs.	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Chinapalem	Citizen2	Chinapalem	House No 2, Chinapalem	\N	Chinapalem	Andhra Pradesh	500000	Duggirala	Guntur	Chinapalem	1	1
+81245	9000000002	chebrolu_citizen_2@gmail.com	$2a$06$6A6lgjZUulyI7YPTQHOAt.1OEXW3UdM0fCZdIZn0.6YHq49EPy1qS	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Chebrolu	Citizen2	Chebrolu	House No 2, Chebrolu	\N	Chebrolu	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chebrolu	1	1
+81246	9000000002	jarugu_citizen_2@gmail.com	$2a$06$Sis7jmuZ90Qh171QZkhN1OrgOJeTXNOwWnsX3bS8Nold7dWsw7HCW	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Jarugu	Citizen2	Jarugu	House No 2, Jarugu	\N	Jarugu	Andhra Pradesh	500000	Kuppam	Chittoor	Jarugu	1	1
+81247	9000000002	morampudi_citizen_2@gmail.com	$2a$06$.9WviHQSqyn9Hkdh/3YBHOd/Ds3M/hFHX51Tr64ue9jYQ50OxLOY6	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Morampudi	Citizen2	Morampudi	House No 2, Morampudi	\N	Morampudi	Andhra Pradesh	500000	Duggirala	Guntur	Morampudi	1	1
+81248	9000000002	morampudi_citizen_2@gmail.com	$2a$06$KrPvIfKilVD2xnSjIORfjOwf8jmNIl0lZcU3rT42OSLiQ0CIE8JAq	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Morampudi	Citizen2	Morampudi	House No 2, Morampudi	\N	Morampudi	Andhra Pradesh	500000	Duggirala	Guntur	Morampudi	1	1
+81249	9000000002	uppada_citizen_2@gmail.com	$2a$06$CToyb02RQkoJFBi8YHmAP.qKTakHlD0Y9AlLT4x9zAmoR1XLzicY2	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Uppada	Citizen2	Uppada	House No 2, Uppada	\N	Uppada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Uppada	1	1
+81250	9000000002	karlagatta_citizen_2@gmail.com	$2a$06$FRT1U3zKPAevRX5dyXYsPOrP9xHhss0zB3xxiKeTpct.aamw5EsZG	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Karlagatta	Citizen2	Karlagatta	House No 2, Karlagatta	\N	Karlagatta	Andhra Pradesh	500000	Santhipuram	Chittoor	Karlagatta	1	1
+81251	9000000002	krishnadasanapalle_citizen_2@gmail.com	$2a$06$2O1L3pq8H7yCDxhtHzDQfenKSp86Ci3h58x3QjEfvAqouQagdHwKO	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Krishnadasanapalle	Citizen2	Krishnadasanapalle	House No 2, Krishnadasanapalle	\N	Krishnadasanapalle	Andhra Pradesh	500000	Kuppam	Chittoor	Krishnadasanapalle	1	1
+81252	9000000002	ippatam_citizen_2@gmail.com	$2a$06$vS/eJzaEm4/F8mUCEIET0.MrWzs.nPnA3VO27jduQrXGoPp3h6FB6	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Ippatam	Citizen2	Ippatam	House No 2, Ippatam	\N	Ippatam	Andhra Pradesh	500000	Tadepalli	Guntur	Ippatam	1	1
+81253	9000000002	veerlapalem_citizen_2@gmail.com	$2a$06$FUBYNBFQWOUEgfjzcguT0uIF1E.sWMP9/8ntHW9NvR1lVRoOVEY2.	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Veerlapalem	Citizen2	Veerlapalem	House No 2, Veerlapalem	\N	Veerlapalem	Andhra Pradesh	500000	Duggirala	Guntur	Veerlapalem	1	1
+23	9000200141	morampudi@ap.gov.in	$2a$06$npKCphLlmk6XzJktxaf4qOPdFV8zH3wVoBqlNQdCEYgCeccvrOOMW	f	f	2026-02-15 23:47:27.187245	GP Secretary - Morampudi	GP	Secretary	GP Office	\N	Guntur	Andhra Pradesh	000000	Duggirala	Guntur	Morampudi	2	1
+187	95004902	gollaprolu_aepr@ap.gov.in	$2a$06$APVflT3zXnTix5i/xlSCVu85NX1XhP7yhNxsU.FCoJtYV/ZvQW2OS	f	f	2026-02-16 01:48:47.546654	AE PR - Gollaprolu	Mandal	Officer	Mandal Office	\N	Kakinada	Andhra Pradesh	000000	Gollaprolu	Kakinada	N/A	2	1
+81254	9000000002	k. mallavaram_citizen_2@gmail.com	$2a$06$9RxqXgVUIU3oE7LuYQVZxuS5BNpSqnE8LtZrfWYCncBgyyoiS9G3e	f	f	2026-03-22 16:03:51.163029	Citizen 2 - K. Mallavaram	Citizen2	K. Mallavaram	House No 2, K. Mallavaram	\N	K. Mallavaram	Andhra Pradesh	500000	Gollaprolu	Kakinada	K. Mallavaram	1	1
+81255	9000000002	jamulapalli_citizen_2@gmail.com	$2a$06$Ibwq/Tq9VlQA.bpS.pUB7evcecPxNx96ZhcvliJX1aUZu7nvsT1CG	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Jamulapalli	Citizen2	Jamulapalli	House No 2, Jamulapalli	\N	Jamulapalli	Andhra Pradesh	500000	Pithapuram	Kakinada	Jamulapalli	1	1
+81256	9000000002	cheekatipalle_citizen_2@gmail.com	$2a$06$m8kkmdZpbIhQJCcxdxUYcuXTb.yIUj31m8LzT60jpuG0qJP/9FhQW	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Cheekatipalle	Citizen2	Cheekatipalle	House No 2, Cheekatipalle	\N	Cheekatipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Cheekatipalle	1	1
+81257	9000000002	chinapalem_citizen_2@gmail.com	$2a$06$3DSf39b0q3mpiRbruUtVqOUDEyHpnCKgX11iQJjDmzZGVM41qb1k2	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Chinapalem	Citizen2	Chinapalem	House No 2, Chinapalem	\N	Chinapalem	Andhra Pradesh	500000	Duggirala	Guntur	Chinapalem	1	1
+81258	9000000002	sanganapalle_citizen_2@gmail.com	$2a$06$yFAAAaP5nJvvvV8gcexhhu8j8ZDZZnp2B1W44M.L1OYLK62ptFRgi	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Sanganapalle	Citizen2	Sanganapalle	House No 2, Sanganapalle	\N	Sanganapalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sanganapalle	1	1
+81259	9000000002	sivaramapuram_citizen_2@gmail.com	$2a$06$EzHBZdKDHoFKe6joL/jVhOrHndVk3/lSRlAz7ut7Or3nQA3d8UJGi	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Sivaramapuram	Citizen2	Sivaramapuram	House No 2, Sivaramapuram	\N	Sivaramapuram	Andhra Pradesh	500000	Santhipuram	Chittoor	Sivaramapuram	1	1
+81260	9000000002	krishnadasanapalle_citizen_2@gmail.com	$2a$06$cLJHk4IM5HS459Em9KRdt.3hCxrt43Vjt3lwrzHluyP5GGZhwshQy	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Krishnadasanapalle	Citizen2	Krishnadasanapalle	House No 2, Krishnadasanapalle	\N	Krishnadasanapalle	Andhra Pradesh	500000	Kuppam	Chittoor	Krishnadasanapalle	1	1
+81261	9000000002	gokivada_citizen_2@gmail.com	$2a$06$FRtBtm7bzvob/gtTL90uk.X6B4BRX67Tvw5dF4twyPsi4hLM1Z5QO	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Gokivada	Citizen2	Gokivada	House No 2, Gokivada	\N	Gokivada	Andhra Pradesh	500000	Pithapuram	Kakinada	Gokivada	1	1
+81262	9000000002	ippatam_citizen_2@gmail.com	$2a$06$Kkzm1Tt47EGZLj4qQGfMc.VBpJbMXU5QtvtKfItdCUUv90NZXI4Vm	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Ippatam	Citizen2	Ippatam	House No 2, Ippatam	\N	Ippatam	Andhra Pradesh	500000	Tadepalli	Guntur	Ippatam	1	1
+81263	9000000002	kuragallu_citizen_2@gmail.com	$2a$06$oUnzD.JoCWRzvyokCDQTY.pOhfl30NSZSqGNGHVD2x7PjQTbcSNVy	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Kuragallu	Citizen2	Kuragallu	House No 2, Kuragallu	\N	Kuragallu	Andhra Pradesh	500000	Mangalagiri	Guntur	Kuragallu	1	1
+81264	9000000002	veerlapalem_citizen_2@gmail.com	$2a$06$u4RK/p/flB/kl3PnRPtSquye6PkJ95sNI.0i8T.JGg1I8eCD3CN8u	f	f	2026-03-22 16:03:51.163029	Citizen 2 - Veerlapalem	Citizen2	Veerlapalem	House No 2, Veerlapalem	\N	Veerlapalem	Andhra Pradesh	500000	Duggirala	Guntur	Veerlapalem	1	1
+81265	9000000003	kuragallu_citizen_3@gmail.com	$2a$06$a4JJ.K1czKH2F94Gv4hh3uLZs6XeztefOpsKPF..SRDJeoQiKO9G.	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Kuragallu	Citizen3	Kuragallu	House No 3, Kuragallu	\N	Kuragallu	Andhra Pradesh	500000	Mangalagiri	Guntur	Kuragallu	1	1
+81266	9000000003	krishnayapalam_citizen_3@gmail.com	$2a$06$swB85Ua/GZnqkEbtPOX9w.KJCozaZ6ISPniaRdcDnxUhqNRQZGU/C	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Krishnayapalam	Citizen3	Krishnayapalam	House No 3, Krishnayapalam	\N	Krishnayapalam	Andhra Pradesh	500000	Mangalagiri	Guntur	Krishnayapalam	1	1
+81267	9000000003	neerukonda_citizen_3@gmail.com	$2a$06$vZCMxwqKlTHpkx1R1CDtsO1dgfeNQeOR129DJ6Hva1FI2rW4A6Mkq	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Neerukonda	Citizen3	Neerukonda	House No 3, Neerukonda	\N	Neerukonda	Andhra Pradesh	500000	Mangalagiri	Guntur	Neerukonda	1	1
+81268	9000000003	karlagatta_citizen_3@gmail.com	$2a$06$/GQreVtPlcto3NhnBez0LO3h/WnfN62zPi1teLMUeCmLjy8r82VS2	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Karlagatta	Citizen3	Karlagatta	House No 3, Karlagatta	\N	Karlagatta	Andhra Pradesh	500000	Santhipuram	Chittoor	Karlagatta	1	1
+81269	9000000003	sodiganipalle_citizen_3@gmail.com	$2a$06$tk8qPt2Y4yJyUBdySBtf/./XMgRT9Llfl1ZAp2wqrtKiqfqHij4je	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Sodiganipalle	Citizen3	Sodiganipalle	House No 3, Sodiganipalle	\N	Sodiganipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sodiganipalle	1	1
+81270	9000000003	chekkunatham_citizen_3@gmail.com	$2a$06$/EcuRVUYzoC/ydIhu54Iz.p5u3OOKB8kHJLP3UjtB24eEKxku3kte	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Chekkunatham	Citizen3	Chekkunatham	House No 3, Chekkunatham	\N	Chekkunatham	Andhra Pradesh	500000	Kuppam	Chittoor	Chekkunatham	1	1
+81271	9000000003	gokivada_citizen_3@gmail.com	$2a$06$yKd2rLOe3rFp63j0gWG9n.wXbi.iMadrcfi1EgfeQe.C1CqQUCMv6	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Gokivada	Citizen3	Gokivada	House No 3, Gokivada	\N	Gokivada	Andhra Pradesh	500000	Pithapuram	Kakinada	Gokivada	1	1
+81272	9000000003	kolamadugu_citizen_3@gmail.com	$2a$06$qHvhFIZt5MTiz2RwmdVUwuqsmLB4zZME5rSdtIqQt94LfdVEdpMXC	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Kolamadugu	Citizen3	Kolamadugu	House No 3, Kolamadugu	\N	Kolamadugu	Andhra Pradesh	500000	Santhipuram	Chittoor	Kolamadugu	1	1
+81273	9000000003	sivaramapuram_citizen_3@gmail.com	$2a$06$YtoFD31frfv3xgDBQ10npuuZh83/L1VTdg6TSlPQ9RyuD92UY2DdS	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Sivaramapuram	Citizen3	Sivaramapuram	House No 3, Sivaramapuram	\N	Sivaramapuram	Andhra Pradesh	500000	Santhipuram	Chittoor	Sivaramapuram	1	1
+81274	9000000003	krishnadasanapalle_citizen_3@gmail.com	$2a$06$tBEOEkJdHAOrG0LQFN15IOXacw62GNkcIrn4iL6Anz3FCJubKV7b2	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Krishnadasanapalle	Citizen3	Krishnadasanapalle	House No 3, Krishnadasanapalle	\N	Krishnadasanapalle	Andhra Pradesh	500000	Kuppam	Chittoor	Krishnadasanapalle	1	1
+81275	9000000003	veerlapalem_citizen_3@gmail.com	$2a$06$8UW9xrPrQ68.j00XpI81Iu8GgFLZV4mNua1jDI1PF9.3/HmKIk832	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Veerlapalem	Citizen3	Veerlapalem	House No 3, Veerlapalem	\N	Veerlapalem	Andhra Pradesh	500000	Duggirala	Guntur	Veerlapalem	1	1
+81276	9000000003	k. mallavaram_citizen_3@gmail.com	$2a$06$MFIocrShii0zeCPlOoS1mODt8ztlj7FdfkXEYICsG5HXtJ9gTdy8u	f	f	2026-03-22 16:03:51.163029	Citizen 3 - K. Mallavaram	Citizen3	K. Mallavaram	House No 3, K. Mallavaram	\N	K. Mallavaram	Andhra Pradesh	500000	Gollaprolu	Kakinada	K. Mallavaram	1	1
+81277	9000000003	ippatam_citizen_3@gmail.com	$2a$06$AA.vqRkcU/SfmaMsabQYGOkREAdWkukVMjyv9X1Er1ZC1PgDN0RVe	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Ippatam	Citizen3	Ippatam	House No 3, Ippatam	\N	Ippatam	Andhra Pradesh	500000	Tadepalli	Guntur	Ippatam	1	1
+13	9000199394	uppada@ap.gov.in	$2a$06$x.n02FY2Sr78IX9ERNyjMOlysE.gGqayhl3dUhdPTMotwvBrXPiW6	f	f	2026-02-15 23:47:27.187245	GP Secretary - Uppada	GP	Secretary	GP Office	\N	Kakinada	Andhra Pradesh	000000	U.Kothapalli	Kakinada	Uppada	2	1
+192	96005426	gudupalle_pomgnregs@ap.gov.in	$2a$06$vd63VxaQkfc3oC8B1Pv3leHFtZZl6tVmC/DQuDFqoHdRShRb0zHzG	f	f	2026-02-16 01:48:47.546654	PO MGNREGS - Gudupalle	Mandal	Officer	Mandal Office	\N	Chittoor	Andhra Pradesh	000000	Gudupalle	Chittoor	N/A	2	1
+81278	9000000003	chekkunatham_citizen_3@gmail.com	$2a$06$aP535eJv7pvF69HSUvnIuehpLlG38.c27DGsb8IZhvaZUoeKFvCbK	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Chekkunatham	Citizen3	Chekkunatham	House No 3, Chekkunatham	\N	Chekkunatham	Andhra Pradesh	500000	Kuppam	Chittoor	Chekkunatham	1	1
+81279	9000000003	jamulapalli_citizen_3@gmail.com	$2a$06$5.yj9Ecr3DziVeB7JanxqulA6./DyeAQr4xF8dBaP76p2QxAf2CHW	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Jamulapalli	Citizen3	Jamulapalli	House No 3, Jamulapalli	\N	Jamulapalli	Andhra Pradesh	500000	Pithapuram	Kakinada	Jamulapalli	1	1
+81280	9000000003	jarugu_citizen_3@gmail.com	$2a$06$fyi0i3P6DCdl8/z22FJMI.dFMBs5RPGsctKeSs2runsiCV5zRrUw2	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Jarugu	Citizen3	Jarugu	House No 3, Jarugu	\N	Jarugu	Andhra Pradesh	500000	Kuppam	Chittoor	Jarugu	1	1
+81281	9000000003	amaravilli_citizen_3@gmail.com	$2a$06$wSzG/FTcdOgEfvuYgYG7jeJR8NCiyb.rGbms9sl0wfNjgPoaZkSuC	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Amaravilli	Citizen3	Amaravilli	House No 3, Amaravilli	\N	Amaravilli	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Amaravilli	1	1
+81282	9000000003	cheekatipalle_citizen_3@gmail.com	$2a$06$U3HbPq5t.0Bn4scO/jNLvOgIQbMxLB1DHvhYzzTj88scunVIB1KhW	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Cheekatipalle	Citizen3	Cheekatipalle	House No 3, Cheekatipalle	\N	Cheekatipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Cheekatipalle	1	1
+81283	9000000003	uppada_citizen_3@gmail.com	$2a$06$Tw5H0YABU/I0MXEqBwCpJudNgcNRkrFuY74JtgHBVUxaXfRpO2qZi	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Uppada	Citizen3	Uppada	House No 3, Uppada	\N	Uppada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Uppada	1	1
+81284	9000000003	sanganapalle_citizen_3@gmail.com	$2a$06$jIJvQQeSIDsQ1HpEyUv77OLFIqVothYNh.rLg5tS6PAPPll18FyZm	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Sanganapalle	Citizen3	Sanganapalle	House No 3, Sanganapalle	\N	Sanganapalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sanganapalle	1	1
+81285	9000000003	k. mallavaram_citizen_3@gmail.com	$2a$06$QhEt8P4RzacVXBHUT9ACHubTosg6ZWMmesRwUtABzZtT/MLgk5hGq	f	f	2026-03-22 16:03:51.163029	Citizen 3 - K. Mallavaram	Citizen3	K. Mallavaram	House No 3, K. Mallavaram	\N	K. Mallavaram	Andhra Pradesh	500000	Gollaprolu	Kakinada	K. Mallavaram	1	1
+81286	9000000003	amaravilli_citizen_3@gmail.com	$2a$06$Bdndku2IdxmqObtQJGk.Vuvsb51Nhkjt7MZ/SGRUuHk8GCLJwWV7K	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Amaravilli	Citizen3	Amaravilli	House No 3, Amaravilli	\N	Amaravilli	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Amaravilli	1	1
+81287	9000000003	amaravilli_citizen_3@gmail.com	$2a$06$AMD7kMcFfb5SyjhrmM9dKe9iXbjiCuOC096cPkJAKiI6PduOvUbZW	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Amaravilli	Citizen3	Amaravilli	House No 3, Amaravilli	\N	Amaravilli	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Amaravilli	1	1
+81288	9000000003	sodiganipalle_citizen_3@gmail.com	$2a$06$avC9xQSBTPudRIAhZavvvuiQuZO8CpTEQ058hMxi8cCFGi.A4BPji	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Sodiganipalle	Citizen3	Sodiganipalle	House No 3, Sodiganipalle	\N	Sodiganipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sodiganipalle	1	1
+81289	9000000003	chendurthi_citizen_3@gmail.com	$2a$06$AETY/d5.nhbHySY3uSstb.ZLpGdQXNm226AixVTGq9EUNnr0dtIE2	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Chendurthi	Citizen3	Chendurthi	House No 3, Chendurthi	\N	Chendurthi	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chendurthi	1	1
+81290	9000000003	bhogapuram_citizen_3@gmail.com	$2a$06$uDpxtm1xgOEwuNUf0Nia4.QIZGnSyPwluVPHdB274nAZbuibEJffW	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Bhogapuram	Citizen3	Bhogapuram	House No 3, Bhogapuram	\N	Bhogapuram	Andhra Pradesh	500000	Pithapuram	Kakinada	Bhogapuram	1	1
+81291	9000000003	sivaramapuram_citizen_3@gmail.com	$2a$06$7x.K9FNv/R1PUx4LHHEBqOz52gKVC4zLWnFKJBJWwconh171KQAIK	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Sivaramapuram	Citizen3	Sivaramapuram	House No 3, Sivaramapuram	\N	Sivaramapuram	Andhra Pradesh	500000	Santhipuram	Chittoor	Sivaramapuram	1	1
+81292	9000000003	bhogapuram_citizen_3@gmail.com	$2a$06$6wdA/.YGEAnYE6fWSkyH4en0AqeaIYqyFftpA95OSEBpYzikK8hUq	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Bhogapuram	Citizen3	Bhogapuram	House No 3, Bhogapuram	\N	Bhogapuram	Andhra Pradesh	500000	Pithapuram	Kakinada	Bhogapuram	1	1
+81293	9000000003	krishnayapalam_citizen_3@gmail.com	$2a$06$AzXh3v.WwGvtdjw.oq.Tz.Ijc1JlBxZV.PhGjttT9i/bDNzfu9UQa	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Krishnayapalam	Citizen3	Krishnayapalam	House No 3, Krishnayapalam	\N	Krishnayapalam	Andhra Pradesh	500000	Mangalagiri	Guntur	Krishnayapalam	1	1
+81294	9000000003	sodiganipalle_citizen_3@gmail.com	$2a$06$y.wKG7PswyO7bDzuvxKM1.SKHfx1OxFF/GZpiAkZQgK3RFALssWlq	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Sodiganipalle	Citizen3	Sodiganipalle	House No 3, Sodiganipalle	\N	Sodiganipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sodiganipalle	1	1
+81295	9000000003	neerukonda_citizen_3@gmail.com	$2a$06$junfcCMmV106dyGTow.5gOmjAAinX4KDXHdecwM2LJqhi3hbE3Byu	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Neerukonda	Citizen3	Neerukonda	House No 3, Neerukonda	\N	Neerukonda	Andhra Pradesh	500000	Mangalagiri	Guntur	Neerukonda	1	1
+81296	9000000003	morampudi_citizen_3@gmail.com	$2a$06$WcnQJwGHRZxIBdhbSJrJvOvu3VVys3t7pHxlyochxe9YbMwk3P8eS	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Morampudi	Citizen3	Morampudi	House No 3, Morampudi	\N	Morampudi	Andhra Pradesh	500000	Duggirala	Guntur	Morampudi	1	1
+81297	9000000003	gokivada_citizen_3@gmail.com	$2a$06$HUPlR0TxrJd3yVr/cuKtauk3DfrUxgW6PrpUQpY3lql37VRZXNFXy	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Gokivada	Citizen3	Gokivada	House No 3, Gokivada	\N	Gokivada	Andhra Pradesh	500000	Pithapuram	Kakinada	Gokivada	1	1
+81298	9000000003	kuragallu_citizen_3@gmail.com	$2a$06$D0N0B8zWWZxpYrAh.n4Iq.PT0d05l.XaLh1W9W6Tbug11/5frUGWK	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Kuragallu	Citizen3	Kuragallu	House No 3, Kuragallu	\N	Kuragallu	Andhra Pradesh	500000	Mangalagiri	Guntur	Kuragallu	1	1
+81299	9000000003	bhogapuram_citizen_3@gmail.com	$2a$06$sRx8xkHZU.QnunPgprj6q.HMOy7EtCkWBESbfX8ToCghKLE74I5Ea	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Bhogapuram	Citizen3	Bhogapuram	House No 3, Bhogapuram	\N	Bhogapuram	Andhra Pradesh	500000	Pithapuram	Kakinada	Bhogapuram	1	1
+81300	9000000003	sanganapalle_citizen_3@gmail.com	$2a$06$GAp0AfldXR5/zZ.vOiFtJO8vzHklJTv7.ppUT.Z2a6KWjhmiylnRG	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Sanganapalle	Citizen3	Sanganapalle	House No 3, Sanganapalle	\N	Sanganapalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sanganapalle	1	1
+81301	9000000003	kolamadugu_citizen_3@gmail.com	$2a$06$slEWObMG3vkL4IMgjRu41uNbbzkBKyfP2CJoJc3yitlPATgg.jcxe	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Kolamadugu	Citizen3	Kolamadugu	House No 3, Kolamadugu	\N	Kolamadugu	Andhra Pradesh	500000	Santhipuram	Chittoor	Kolamadugu	1	1
+182	94005076	duggirala_aerws@ap.gov.in	$2a$06$SNFDcsi8UZR981IDfYyzhuwwHWAY9ocJNfnTBj0D9Zcnm1TOS4bdC	f	f	2026-02-16 01:48:47.546654	AE RWS - Duggirala	Mandal	Officer	Mandal Office	\N	Guntur	Andhra Pradesh	000000	Duggirala	Guntur	N/A	2	1
+181	93005076	duggirala_bdo@ap.gov.in	$2a$06$9DPNqBJeVEbG9KuB9tkDQuzpMaoe1dyozWu3oY0PTvdjl3Q2ixaN2	f	f	2026-02-16 01:48:47.546654	BDO - Duggirala	Mandal	Officer	Mandal Office	\N	Guntur	Andhra Pradesh	000000	Duggirala	Guntur	N/A	2	1
+189	93005426	gudupalle_bdo@ap.gov.in	$2a$06$JhKuj6wRd//mFDLo77SfgOVBJWG97bGhLtvZ0Ryb2xKIgMxbqGgNG	f	f	2026-02-16 01:48:47.546654	BDO - Gudupalle	Mandal	Officer	Mandal Office	\N	Chittoor	Andhra Pradesh	000000	Gudupalle	Chittoor	N/A	2	1
+81302	9000000003	chendurthi_citizen_3@gmail.com	$2a$06$NR04oVNf9kde8KbQObS2Ku2VoVSvkjCzwDgMfeAMmEHHSVUz6HyJi	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Chendurthi	Citizen3	Chendurthi	House No 3, Chendurthi	\N	Chendurthi	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chendurthi	1	1
+81303	9000000003	ponnada_citizen_3@gmail.com	$2a$06$xZt3n97cXIeiR3UBo12dquoKwJ9ZFQ.g4jBEyDFCCovGhnltjHbRO	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Ponnada	Citizen3	Ponnada	House No 3, Ponnada	\N	Ponnada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Ponnada	1	1
+81304	9000000003	chebrolu_citizen_3@gmail.com	$2a$06$3HNKfjLkadBbuw/aEgdZ0eyzDQon1wKMuU1Xx031..6QUF5ObjYA2	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Chebrolu	Citizen3	Chebrolu	House No 3, Chebrolu	\N	Chebrolu	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chebrolu	1	1
+81305	9000000003	chinapalem_citizen_3@gmail.com	$2a$06$Woi1PyGUOa54BZghbdzesuNTygUZs5/cWC6aDirKYFtwDekUsKOWi	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Chinapalem	Citizen3	Chinapalem	House No 3, Chinapalem	\N	Chinapalem	Andhra Pradesh	500000	Duggirala	Guntur	Chinapalem	1	1
+81306	9000000003	chendurthi_citizen_3@gmail.com	$2a$06$9yRq7I9oMMcrsnXxJMVifuuMku4KEylRQXnHTr6gOARkMgUZ/GI.S	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Chendurthi	Citizen3	Chendurthi	House No 3, Chendurthi	\N	Chendurthi	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chendurthi	1	1
+81307	9000000003	karlagatta_citizen_3@gmail.com	$2a$06$P9IeyU59rHpFSwkmsQLqxug9m3fljH6u2HsqMd188aOBAHTT5QCna	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Karlagatta	Citizen3	Karlagatta	House No 3, Karlagatta	\N	Karlagatta	Andhra Pradesh	500000	Santhipuram	Chittoor	Karlagatta	1	1
+203	95004911	pithapuram_aepr@ap.gov.in	$2a$06$aSoyF0hJqmkqK8N6L/w4fOv0ADxREKqddRXEtzxV9zPDURtcH1rSe	f	f	2026-02-16 01:48:47.546654	AE PR - Pithapuram	Mandal	Officer	Mandal Office	\N	Kakinada	Andhra Pradesh	000000	Pithapuram	Kakinada	N/A	2	1
+81308	9000000003	jarugu_citizen_3@gmail.com	$2a$06$I0.KAoEXO.J9/QOHtmzSfuk.duqexpC63UVF0vJ4TnhJl64vHQwp2	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Jarugu	Citizen3	Jarugu	House No 3, Jarugu	\N	Jarugu	Andhra Pradesh	500000	Kuppam	Chittoor	Jarugu	1	1
+6	9000197690	karlagatta@ap.gov.in	$2a$06$TU3VSD.DhA4W8Lypzdfpfe7TKze15TIjM4uOkjCka8r5GWFq9ZCHG	f	f	2026-02-15 23:47:27.187245	GP Secretary - Karlagatta	GP	Secretary	GP Office	\N	Chittoor	Andhra Pradesh	000000	Santhipuram	Chittoor	Karlagatta	2	1
+7	9000197205	krishnadasanapalle@ap.gov.in	$2a$06$d3hN2ZmnUdayuglOIHHMNu9ZZljo6NNQ.0EFfF8vRYytxOEjOetnW	f	f	2026-02-15 23:47:27.187245	GP Secretary - Krishnadasanapalle	GP	Secretary	GP Office	\N	Chittoor	Andhra Pradesh	000000	Kuppam	Chittoor	Krishnadasanapalle	2	1
+9	9000200780	ippatam@ap.gov.in	$2a$06$bCesaaztGci8yGv3IeXrP.DTY3v9yi2xysciAsaxXjGw.IwcFScTi	f	f	2026-02-15 23:47:27.187245	GP Secretary - Ippatam	GP	Secretary	GP Office	\N	Guntur	Andhra Pradesh	000000	Tadepalli	Guntur	Ippatam	2	1
+8	9000245321	veerlapalem@ap.gov.in	$2a$06$Ftcwcmm44K8yiMS9esIruutFqTl2CnMvKjs6.sMEeWkJhSIMiQ4H2	f	f	2026-02-15 23:47:27.187245	GP Secretary - Veerlapalem	GP	Secretary	GP Office	\N	Guntur	Andhra Pradesh	000000	Duggirala	Guntur	Veerlapalem	2	1
+10	9000199163	k_mallavaram@ap.gov.in	$2a$06$DBFCqVZ6W06sc4ZmxEQhYuo3MYKCoaZQFKAdBhWTPxdSOz4stzuge	f	f	2026-02-15 23:47:27.187245	GP Secretary - K. Mallavaram	GP	Secretary	GP Office	\N	Kakinada	Andhra Pradesh	000000	Gollaprolu	Kakinada	K. Mallavaram	2	1
+11	9000199578	jamulapalli@ap.gov.in	$2a$06$NSrese.mnbX3xRnZP5B5E.M2mEv8s6bTFqxXHKxFeK.lNfajTP40O	f	f	2026-02-15 23:47:27.187245	GP Secretary - Jamulapalli	GP	Secretary	GP Office	\N	Kakinada	Andhra Pradesh	000000	Pithapuram	Kakinada	Jamulapalli	2	1
+15	9000197033	cheekatipalle@ap.gov.in	$2a$06$Rc05aQ1xt2.XFKMGAG4JPOptkloe/CjvubTu.gNEfqoUSgI/4Nw6W	f	f	2026-02-15 23:47:27.187245	GP Secretary - Cheekatipalle	GP	Secretary	GP Office	\N	Chittoor	Andhra Pradesh	000000	Gudupalle	Chittoor	Cheekatipalle	2	1
+29	9000200134	chinapalem@ap.gov.in	$2a$06$2JnwRYIV1O3s8OMKtYl1oOLThDR8ltsCFIFaRSdha3KIaOEuOjdvS	f	f	2026-02-15 23:47:27.187245	GP Secretary - Chinapalem	GP	Secretary	GP Office	\N	Guntur	Andhra Pradesh	000000	Duggirala	Guntur	Chinapalem	2	1
+71	9200197045	sanganapalle_san@ap.gov.in	$2a$06$c1Sw0py2kl/B/0mjAA.4zeSBlB.XVrtVQtPfxpJqI.1Ew7eQmJ4xS	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Sanganapalle	GP	Sanitation	GP Office	\N	Chittoor	Andhra Pradesh	000000	Gudupalle	Chittoor	Sanganapalle	2	1
+81309	9000000003	jamulapalli_citizen_3@gmail.com	$2a$06$YLbB26vsS4cOt2k6hFlBgePvrsIZYTIPwmSZDSDnf3mAIop8kX34K	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Jamulapalli	Citizen3	Jamulapalli	House No 3, Jamulapalli	\N	Jamulapalli	Andhra Pradesh	500000	Pithapuram	Kakinada	Jamulapalli	1	1
+81310	9000000003	chekkunatham_citizen_3@gmail.com	$2a$06$Wq4.KPiOOVWGOPNYEq6U0./6vUKPJvzYEJ7f4wT6t061g3FIYR9wK	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Chekkunatham	Citizen3	Chekkunatham	House No 3, Chekkunatham	\N	Chekkunatham	Andhra Pradesh	500000	Kuppam	Chittoor	Chekkunatham	1	1
+81311	9000000003	cheekatipalle_citizen_3@gmail.com	$2a$06$rtOxcrav1YMVtW6dW8z19e8A7Fv.Iz6H3ie6Nr9ZGfjuDh7odC5X.	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Cheekatipalle	Citizen3	Cheekatipalle	House No 3, Cheekatipalle	\N	Cheekatipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Cheekatipalle	1	1
+81312	9000000003	uppada_citizen_3@gmail.com	$2a$06$DAgrtiQXx2EAzWRpmWaT4euxAqllB9HACth5TmRY23vpRkepDzrDq	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Uppada	Citizen3	Uppada	House No 3, Uppada	\N	Uppada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Uppada	1	1
+81313	9000000003	krishnayapalam_citizen_3@gmail.com	$2a$06$NQQ92m8xdx/VyhYZ8Nuwse/Igt/wO1LUcX/M4ltOjla2jjTrFQreS	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Krishnayapalam	Citizen3	Krishnayapalam	House No 3, Krishnayapalam	\N	Krishnayapalam	Andhra Pradesh	500000	Mangalagiri	Guntur	Krishnayapalam	1	1
+81314	9000000003	neerukonda_citizen_3@gmail.com	$2a$06$TifAQnz/IIc15aP6nbt2I.HBhBK07Uq/fPTNj32EvkbgKx24r5sge	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Neerukonda	Citizen3	Neerukonda	House No 3, Neerukonda	\N	Neerukonda	Andhra Pradesh	500000	Mangalagiri	Guntur	Neerukonda	1	1
+81315	9000000003	chebrolu_citizen_3@gmail.com	$2a$06$BhAmZHrWJFpbjNZ5wX2AO.iRZENvXPmxTLpCPgE3JOKepzlVNbcOy	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Chebrolu	Citizen3	Chebrolu	House No 3, Chebrolu	\N	Chebrolu	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chebrolu	1	1
+81316	9000000003	ponnada_citizen_3@gmail.com	$2a$06$BiwlS5.5u0N2ZXty9TXn9ee6uD8x8IxPDRu93I83P60owSm0FCmvW	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Ponnada	Citizen3	Ponnada	House No 3, Ponnada	\N	Ponnada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Ponnada	1	1
+81317	9000000003	kolamadugu_citizen_3@gmail.com	$2a$06$hK.AkdfZUS059bS8ixLYXuObrIyLmS9v2Qjj4xQ/ij3yNznnnwsCm	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Kolamadugu	Citizen3	Kolamadugu	House No 3, Kolamadugu	\N	Kolamadugu	Andhra Pradesh	500000	Santhipuram	Chittoor	Kolamadugu	1	1
+55	9100197700	sivaramapuram_eng@ap.gov.in	$2a$06$mhSs62Eps2p.fPfh0esMsO9EDCIrO.lJc4Xr.bJC5OdwwXkiqzDHe	f	f	2026-02-16 00:18:38.685567	GP Engineer - Sivaramapuram	GP	Engineer	GP Office	\N	Chittoor	Andhra Pradesh	000000	Santhipuram	Chittoor	Sivaramapuram	2	1
+81318	9000000003	ponnada_citizen_3@gmail.com	$2a$06$DsASy8gJve//jdZKQ6pDo.OXltocokY0wnqrvoRbXfEmMP2.xMG82	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Ponnada	Citizen3	Ponnada	House No 3, Ponnada	\N	Ponnada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Ponnada	1	1
+81319	9000000003	chinapalem_citizen_3@gmail.com	$2a$06$kDZEvDsEXvt1QA97mGfenOuVUzldNaQx8J/iuzrP8DcGEGYla6YBa	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Chinapalem	Citizen3	Chinapalem	House No 3, Chinapalem	\N	Chinapalem	Andhra Pradesh	500000	Duggirala	Guntur	Chinapalem	1	1
+81320	9000000003	chebrolu_citizen_3@gmail.com	$2a$06$AyNjcL0b6uNzo0jgWO3TT.eKvFBQD4mDHDYq5mReiHl3HP.4CrgX.	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Chebrolu	Citizen3	Chebrolu	House No 3, Chebrolu	\N	Chebrolu	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chebrolu	1	1
+81321	9000000003	jarugu_citizen_3@gmail.com	$2a$06$SFkHZNV45sg2ZW06Jqy2qOMTRJsAG/a2DPc3/oZGmjt.t6oMWk/rO	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Jarugu	Citizen3	Jarugu	House No 3, Jarugu	\N	Jarugu	Andhra Pradesh	500000	Kuppam	Chittoor	Jarugu	1	1
+81322	9000000003	morampudi_citizen_3@gmail.com	$2a$06$PSXp/VW0y44zyQSzkBvGe.ZQdy68IPN3HTOaRhgKGxB363u/KBrry	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Morampudi	Citizen3	Morampudi	House No 3, Morampudi	\N	Morampudi	Andhra Pradesh	500000	Duggirala	Guntur	Morampudi	1	1
+81323	9000000003	morampudi_citizen_3@gmail.com	$2a$06$qm0C7v6v4ojfj5feCBbl5OyfqGSFnF8p4NLmp03SndD3Qi3NcjP2i	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Morampudi	Citizen3	Morampudi	House No 3, Morampudi	\N	Morampudi	Andhra Pradesh	500000	Duggirala	Guntur	Morampudi	1	1
+81324	9000000003	uppada_citizen_3@gmail.com	$2a$06$Phe433ujkI0kP6NohLhRGOmj3W5gYNXbJY12h.hCtIBOZenZUCTUm	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Uppada	Citizen3	Uppada	House No 3, Uppada	\N	Uppada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Uppada	1	1
+81325	9000000003	karlagatta_citizen_3@gmail.com	$2a$06$Zk9QvphtCgnpd9RyXvMxs.BttTY3L.mv4JKFKb.Bisi50a8SHgslC	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Karlagatta	Citizen3	Karlagatta	House No 3, Karlagatta	\N	Karlagatta	Andhra Pradesh	500000	Santhipuram	Chittoor	Karlagatta	1	1
+81326	9000000003	krishnadasanapalle_citizen_3@gmail.com	$2a$06$qG6ztbr1MpNpJIYWtT5hS.FVYD6QSOZPQ63IXfU0s4BAfLdjZMDQm	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Krishnadasanapalle	Citizen3	Krishnadasanapalle	House No 3, Krishnadasanapalle	\N	Krishnadasanapalle	Andhra Pradesh	500000	Kuppam	Chittoor	Krishnadasanapalle	1	1
+81327	9000000003	ippatam_citizen_3@gmail.com	$2a$06$90NzpUX1E8lrJlRE0LrE8.fZjnuCplO4S9GgCjnDhBBqiDtH3iRuK	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Ippatam	Citizen3	Ippatam	House No 3, Ippatam	\N	Ippatam	Andhra Pradesh	500000	Tadepalli	Guntur	Ippatam	1	1
+81328	9000000003	veerlapalem_citizen_3@gmail.com	$2a$06$NEamgKaXyspyOBEsg2ZCROX9cRIRK3EOWcCCooLg476F6sD3xkBmK	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Veerlapalem	Citizen3	Veerlapalem	House No 3, Veerlapalem	\N	Veerlapalem	Andhra Pradesh	500000	Duggirala	Guntur	Veerlapalem	1	1
+81329	9000000003	k. mallavaram_citizen_3@gmail.com	$2a$06$XL2tw4gzfRE/NgYAVwz2Oef57S92fMKBibCXjUvbjhnm/gUwd1PYm	f	f	2026-03-22 16:03:51.163029	Citizen 3 - K. Mallavaram	Citizen3	K. Mallavaram	House No 3, K. Mallavaram	\N	K. Mallavaram	Andhra Pradesh	500000	Gollaprolu	Kakinada	K. Mallavaram	1	1
+81330	9000000003	jamulapalli_citizen_3@gmail.com	$2a$06$yy59xPxRumljdr0i9vgjauQxPmznR1C333DKzNV.NshKhINgMouCa	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Jamulapalli	Citizen3	Jamulapalli	House No 3, Jamulapalli	\N	Jamulapalli	Andhra Pradesh	500000	Pithapuram	Kakinada	Jamulapalli	1	1
+57	9200197205	krishnadasanapalle_san@ap.gov.in	$2a$06$/RrOVZrFQGUIirqXtVQhZup2Ofgws6l7pT7zNcLq51yjq1rcWyL0y	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Krishnadasanapalle	GP	Sanitation	GP Office	\N	Chittoor	Andhra Pradesh	000000	Kuppam	Chittoor	Krishnadasanapalle	2	1
+74	9200199576	gokivada_san@ap.gov.in	$2a$06$tf6HTwLaxmsq5txbAW/rOODVNGI9ZQU9ioiJsyXdo9QMZL7I328j6	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Gokivada	GP	Sanitation	GP Office	\N	Kakinada	Andhra Pradesh	000000	Pithapuram	Kakinada	Gokivada	2	1
+224	9730506	guntur_eepr@ap.gov.in	$2a$06$XXVfMUxUyWbb1EPwiliJxeZs91hFhdvvyMtDmgrDHzB/9Jts8jdl2	f	f	2026-02-16 02:04:40.79623	EE PR - Guntur	District	Officer	District Office	\N	Guntur	Andhra Pradesh	000000	N/A	Guntur	N/A	2	1
+81331	9000000003	cheekatipalle_citizen_3@gmail.com	$2a$06$6TvwYa.hTQ9B2aI6Qog/XeVS8h3R6adqWjx/bn3.CsytHyVppow4W	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Cheekatipalle	Citizen3	Cheekatipalle	House No 3, Cheekatipalle	\N	Cheekatipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Cheekatipalle	1	1
+81332	9000000003	chinapalem_citizen_3@gmail.com	$2a$06$poTSPP8iPtbrtJrEYx6x2ueq6TpoLNslMeaLKM1y04Tnq4Vc7pku6	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Chinapalem	Citizen3	Chinapalem	House No 3, Chinapalem	\N	Chinapalem	Andhra Pradesh	500000	Duggirala	Guntur	Chinapalem	1	1
+81333	9000000003	sanganapalle_citizen_3@gmail.com	$2a$06$xL0HJoqQqxOoLtcIVfZIMO60jQvrQ70EMBM/zv/2hvDaE.ME8RFhi	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Sanganapalle	Citizen3	Sanganapalle	House No 3, Sanganapalle	\N	Sanganapalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sanganapalle	1	1
+81334	9000000003	sivaramapuram_citizen_3@gmail.com	$2a$06$LS/yspQnM7ORUAkLvDdGIerzGbIOwhTqqM2.iGYi46uCYgPl.qmZi	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Sivaramapuram	Citizen3	Sivaramapuram	House No 3, Sivaramapuram	\N	Sivaramapuram	Andhra Pradesh	500000	Santhipuram	Chittoor	Sivaramapuram	1	1
+81335	9000000003	krishnadasanapalle_citizen_3@gmail.com	$2a$06$oEc5seHJZYZGLIMujLZGIOnVhkSqUpVtrffPsGoZ7xAaddN3KuSuW	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Krishnadasanapalle	Citizen3	Krishnadasanapalle	House No 3, Krishnadasanapalle	\N	Krishnadasanapalle	Andhra Pradesh	500000	Kuppam	Chittoor	Krishnadasanapalle	1	1
+216	96004912	ukothapalli_pomgnregs@ap.gov.in	$2a$06$eFyFqSZkr0XRIEOaJgZIeO1eawkxi9PgloZJABi3OMCifMP9eRfOK	f	f	2026-02-16 01:48:47.546654	PO MGNREGS - U.Kothapalli	Mandal	Officer	Mandal Office	\N	Kakinada	Andhra Pradesh	000000	U.Kothapalli	Kakinada	N/A	2	1
+221	9700506	guntur_dpo@ap.gov.in	$2a$06$GUW/GgtvEIt1P6i9IEHcDemh0IwfampcoywmlNF5gMzi8r2raDXVi	f	f	2026-02-16 02:04:40.79623	DPO - Guntur	District	Officer	District Office	\N	Guntur	Andhra Pradesh	000000	N/A	Guntur	N/A	2	1
+220	9730503	chittoor_eepr@ap.gov.in	$2a$06$5aO/yUZlxSLWivGgkBJyOO9ktluVND6MzR35nQKwQxDb0qnK4ygPy	f	f	2026-02-16 02:04:40.79623	EE PR - Chittoor	District	Officer	District Office	\N	Chittoor	Andhra Pradesh	000000	N/A	Chittoor	N/A	2	1
+81134	9000000001	sanganapalle_citizen_1@gmail.com	$2a$06$zV8Lkg9xvB9BOGTYwZSNT.5IYLsoxwnB9OMcx6CfT6Hfh6uN3PIO.	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Sanganapalle	Citizen1	Sanganapalle	House No 1, Sanganapalle	\N	Sanganapalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sanganapalle	1	1
+16	9000199381	amaravilli@ap.gov.in	$2a$06$Bcz295GZhULDUHrCDXnnk.iaZBk/8pJC6xTWlS01pnv2bAJ/Rj2b2	f	f	2026-02-15 23:47:27.187245	GP Secretary - Amaravilli	GP	Secretary	GP Office	\N	Kakinada	Andhra Pradesh	000000	U.Kothapalli	Kakinada	Amaravilli	2	1
+69	9200197047	sodiganipalle_san@ap.gov.in	$2a$06$.oLHx/Ly0auKtuU.gPN67OwQPC/kbI4r80Cg/g.QyzDQkUhWaQ/IK	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Sodiganipalle	GP	Sanitation	GP Office	\N	Chittoor	Andhra Pradesh	000000	Gudupalle	Chittoor	Sodiganipalle	2	1
+81135	9000000001	k. mallavaram_citizen_1@gmail.com	$2a$06$EGayrBto9gkuxl4WreLHTOF9nMm2gozzlqfHjmNyu5NXsLX6O7Om2	f	f	2026-03-22 16:03:51.163029	Citizen 1 - K. Mallavaram	Citizen1	K. Mallavaram	House No 1, K. Mallavaram	\N	K. Mallavaram	Andhra Pradesh	500000	Gollaprolu	Kakinada	K. Mallavaram	1	1
+81136	9000000001	amaravilli_citizen_1@gmail.com	$2a$06$F44LwN/niTVihFHkSGqgAeEQEC4/0f1mmnQ3u2Jjx9sILw50gZWz6	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Amaravilli	Citizen1	Amaravilli	House No 1, Amaravilli	\N	Amaravilli	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Amaravilli	1	1
+81137	9000000001	amaravilli_citizen_1@gmail.com	$2a$06$7seTC3WmjMtP/qxW7zL6jO58.yOW5Ez1C/pe87VEwijgBNuJcbzKe	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Amaravilli	Citizen1	Amaravilli	House No 1, Amaravilli	\N	Amaravilli	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Amaravilli	1	1
+81138	9000000001	sodiganipalle_citizen_1@gmail.com	$2a$06$pS/CRCo3SjWHDDVYUQOXB.DPxwPzwR8I28WYVoQ3c9D/j7SEs2vxm	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Sodiganipalle	Citizen1	Sodiganipalle	House No 1, Sodiganipalle	\N	Sodiganipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Sodiganipalle	1	1
+81139	9000000001	chendurthi_citizen_1@gmail.com	$2a$06$w/yOc/dKGpB.WSSZ1qDUteNMxsqw8zxtb0UHM.Hud5qwUXfP3WTdC	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Chendurthi	Citizen1	Chendurthi	House No 1, Chendurthi	\N	Chendurthi	Andhra Pradesh	500000	Gollaprolu	Kakinada	Chendurthi	1	1
+81140	9000000001	bhogapuram_citizen_1@gmail.com	$2a$06$Os86JitViiNk290PpiQKKeZvqC0te4vM/ksvY/HT6N.Qc7366F9vq	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Bhogapuram	Citizen1	Bhogapuram	House No 1, Bhogapuram	\N	Bhogapuram	Andhra Pradesh	500000	Pithapuram	Kakinada	Bhogapuram	1	1
+81141	9000000001	sivaramapuram_citizen_1@gmail.com	$2a$06$Y8irGD7Ir5tvLyRC4e76k.xf5yyUE.De8eDJSowqYMZNm3HW3FqRS	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Sivaramapuram	Citizen1	Sivaramapuram	House No 1, Sivaramapuram	\N	Sivaramapuram	Andhra Pradesh	500000	Santhipuram	Chittoor	Sivaramapuram	1	1
+81142	9000000001	bhogapuram_citizen_1@gmail.com	$2a$06$RlfhqnjVwTqyu57AFvbO0.9XL4w0XSyMCkZEENrxaUmZDYF0peIT.	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Bhogapuram	Citizen1	Bhogapuram	House No 1, Bhogapuram	\N	Bhogapuram	Andhra Pradesh	500000	Pithapuram	Kakinada	Bhogapuram	1	1
+26	9000197691	kolamadugu@ap.gov.in	$2a$06$jWTEatDlBDh.MDisJac4kuJatL5BEHEtwxJCUf.EjR13g1OHUjuFi	f	f	2026-02-15 23:47:27.187245	GP Secretary - Kolamadugu	GP	Secretary	GP Office	\N	Chittoor	Andhra Pradesh	000000	Santhipuram	Chittoor	Kolamadugu	2	1
+30	9000197700	sivaramapuram@ap.gov.in	$2a$06$yhvItbPjevmHimBkp/QdSeYzK3FQHGjFHAukKBoqmqywEjEPxV19e	f	f	2026-02-15 23:47:27.187245	GP Secretary - Sivaramapuram	GP	Secretary	GP Office	\N	Chittoor	Andhra Pradesh	000000	Santhipuram	Chittoor	Sivaramapuram	2	1
+32	9100197205	krishnadasanapalle_eng@ap.gov.in	$2a$06$L4SXn0xf/dn1JVF/KObFIeRFFU53FtXdWn9bl0DJO3aHh4eav6LU.	f	f	2026-02-16 00:18:38.685567	GP Engineer - Krishnadasanapalle	GP	Engineer	GP Office	\N	Chittoor	Andhra Pradesh	000000	Kuppam	Chittoor	Krishnadasanapalle	2	1
+81122	9000000001	kolamadugu_citizen_1@gmail.com	$2a$06$/huMYIO/pkwLMFCZkYOQs.bFWLx.R2STvUEd.oCU2lfpwUWsg6Rhq	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Kolamadugu	Citizen1	Kolamadugu	House No 1, Kolamadugu	\N	Kolamadugu	Andhra Pradesh	500000	Santhipuram	Chittoor	Kolamadugu	1	1
+81123	9000000001	sivaramapuram_citizen_1@gmail.com	$2a$06$wiNs0hvOHYOezGPvF4yNAedBeJQ4vkCNioCSWr/oqOSoUBve50xJ6	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Sivaramapuram	Citizen1	Sivaramapuram	House No 1, Sivaramapuram	\N	Sivaramapuram	Andhra Pradesh	500000	Santhipuram	Chittoor	Sivaramapuram	1	1
+81124	9000000001	krishnadasanapalle_citizen_1@gmail.com	$2a$06$bJir3ZBfvR2q2lcQwhDwQeLtXvZ1Jbpl5PlsVJo3wp3RvUBtECINW	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Krishnadasanapalle	Citizen1	Krishnadasanapalle	House No 1, Krishnadasanapalle	\N	Krishnadasanapalle	Andhra Pradesh	500000	Kuppam	Chittoor	Krishnadasanapalle	1	1
+81125	9000000001	veerlapalem_citizen_1@gmail.com	$2a$06$itXiTdMg8KfFHCINQENubeiVaBiaSiDGepYZqs24QaDbEGBkRDAsW	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Veerlapalem	Citizen1	Veerlapalem	House No 1, Veerlapalem	\N	Veerlapalem	Andhra Pradesh	500000	Duggirala	Guntur	Veerlapalem	1	1
+81126	9000000001	k. mallavaram_citizen_1@gmail.com	$2a$06$JURCX.MalzhELNDeWcNAY.Q/lJNX6oEjYeHKiHBbvyo1a3xsakHK2	f	f	2026-03-22 16:03:51.163029	Citizen 1 - K. Mallavaram	Citizen1	K. Mallavaram	House No 1, K. Mallavaram	\N	K. Mallavaram	Andhra Pradesh	500000	Gollaprolu	Kakinada	K. Mallavaram	1	1
+81127	9000000001	ippatam_citizen_1@gmail.com	$2a$06$ab3cmnCn6mVXT2X1mTV.B.T4sNKWpNX7qWjv4G1mnCcTMqKiPQUHy	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Ippatam	Citizen1	Ippatam	House No 1, Ippatam	\N	Ippatam	Andhra Pradesh	500000	Tadepalli	Guntur	Ippatam	1	1
+81128	9000000001	chekkunatham_citizen_1@gmail.com	$2a$06$JgLzNzr4/SSQrwHCQmK9PujJuGlKTefUNHeAZCrXGLULqRSWOrPLq	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Chekkunatham	Citizen1	Chekkunatham	House No 1, Chekkunatham	\N	Chekkunatham	Andhra Pradesh	500000	Kuppam	Chittoor	Chekkunatham	1	1
+81129	9000000001	jamulapalli_citizen_1@gmail.com	$2a$06$tLnMFONyO28jj6TYmaQ1TOfC91NU2YsOX6vXz6knbc3LDodnCQfv.	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Jamulapalli	Citizen1	Jamulapalli	House No 1, Jamulapalli	\N	Jamulapalli	Andhra Pradesh	500000	Pithapuram	Kakinada	Jamulapalli	1	1
+81130	9000000001	jarugu_citizen_1@gmail.com	$2a$06$e7eIpCYlpYoqTiNwPFEIUOCOWUrFrk2M5JHT5FcPipzwtb4na6ZYS	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Jarugu	Citizen1	Jarugu	House No 1, Jarugu	\N	Jarugu	Andhra Pradesh	500000	Kuppam	Chittoor	Jarugu	1	1
+81131	9000000001	amaravilli_citizen_1@gmail.com	$2a$06$42MhY2dqs/i/eNzfqyqaHOaNG1TmV0oTIzbDA3Gy2ZeEKq6./fHvq	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Amaravilli	Citizen1	Amaravilli	House No 1, Amaravilli	\N	Amaravilli	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Amaravilli	1	1
+81132	9000000001	cheekatipalle_citizen_1@gmail.com	$2a$06$7QOcqMEcIxxbtYI74XIyaeqdgH/Kcp4QsP0XaHf4irOCpQGG8GhKq	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Cheekatipalle	Citizen1	Cheekatipalle	House No 1, Cheekatipalle	\N	Cheekatipalle	Andhra Pradesh	500000	Gudupalle	Chittoor	Cheekatipalle	1	1
+81133	9000000001	uppada_citizen_1@gmail.com	$2a$06$VOjQceSx7AJF/FuoQv6rxuec.3GPINBtMXkGJbyE0Kyqr5VIp7dQ6	f	f	2026-03-22 16:03:51.163029	Citizen 1 - Uppada	Citizen1	Uppada	House No 1, Uppada	\N	Uppada	Andhra Pradesh	500000	U.Kothapalli	Kakinada	Uppada	1	1
+81337	9000000003	ippatam_citizen_3@gmail.com	$2a$06$tIlOhM9WLcQ95DEzRfuv4O1R/7Z5c53amM.FIYsRUb/zeIn1Llhfa	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Ippatam	Citizen3	Ippatam	House No 3, Ippatam	\N	Ippatam	Andhra Pradesh	500000	Tadepalli	Guntur	Ippatam	1	1
+81338	9000000003	kuragallu_citizen_3@gmail.com	$2a$06$cRP4wqMIWcbHFEqqRAGl8uAjLKGTJZJDwpkQ5HEyvbR0Gxpg8yUBa	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Kuragallu	Citizen3	Kuragallu	House No 3, Kuragallu	\N	Kuragallu	Andhra Pradesh	500000	Mangalagiri	Guntur	Kuragallu	1	1
+81339	9000000003	veerlapalem_citizen_3@gmail.com	$2a$06$fDsy4rEcAvkYbDK.E8Pe.OvB2JbCj340Rrlx1kJayd1XglvQL4A1e	f	f	2026-03-22 16:03:51.163029	Citizen 3 - Veerlapalem	Citizen3	Veerlapalem	House No 3, Veerlapalem	\N	Veerlapalem	Andhra Pradesh	500000	Duggirala	Guntur	Veerlapalem	1	1
+59	9200200780	ippatam_san@ap.gov.in	$2a$06$YmN5u63Bm8oECv31rpROrutjp1EJuxlb6g/jZnRBGz5pgmN3rdNrC	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Ippatam	GP	Sanitation	GP Office	\N	Guntur	Andhra Pradesh	000000	Tadepalli	Guntur	Ippatam	2	1
+68	9200200377	kuragallu_san@ap.gov.in	$2a$06$RFp7XtDfLLssODCEfG7T2ukJqwjU.71hGdCXclQvAbvHPThw29Xfe	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Kuragallu	GP	Sanitation	GP Office	\N	Guntur	Andhra Pradesh	000000	Mangalagiri	Guntur	Kuragallu	2	1
+225	9700746	kakinada_dpo@ap.gov.in	$2a$06$apdMy3Od9k.0f73wLLiqMOg/e11TXFvGOz6tKCc8dSkWIEoZ1zOR.	f	f	2026-02-16 02:04:40.79623	DPO - Kakinada	District	Officer	District Office	\N	Kakinada	Andhra Pradesh	000000	N/A	Kakinada	N/A	2	1
+58	9200245321	veerlapalem_san@ap.gov.in	$2a$06$Dc4GLhCmMH.ftEjFxxS1buULUxwTqmZMlnoe2gh4HaEWy4x2RNe1y	f	f	2026-02-16 00:18:52.804774	GP Sanitation - Veerlapalem	GP	Sanitation	GP Office	\N	Guntur	Andhra Pradesh	000000	Duggirala	Guntur	Veerlapalem	2	1
+219	9720503	chittoor_eerws@ap.gov.in	$2a$06$2ySMTtGt.Q5AEYpyz4ck9.V4olxpZ.PTHZOC5PavAZ13RxlKYbCja	f	f	2026-02-16 02:04:40.79623	EE RWS - Chittoor	District	Officer	District Office	\N	Chittoor	Andhra Pradesh	000000	N/A	Chittoor	N/A	2	1
+214	94004912	ukothapalli_aerws@ap.gov.in	$2a$06$/FA6lrUItrnNDTxtSHSgHup4mY4zehKyW4AFW/b7myzzHNki.81Ni	f	f	2026-02-16 01:48:47.546654	AE RWS - U.Kothapalli	Mandal	Officer	Mandal Office	\N	Kakinada	Andhra Pradesh	000000	U.Kothapalli	Kakinada	N/A	2	1
+213	93004912	ukothapalli_bdo@ap.gov.in	$2a$06$yeStkceNV05GuEFZalOVgu6yULLf56PGz7qTWZaNh6TCgQ5qo6rI.	f	f	2026-02-16 01:48:47.546654	BDO - U.Kothapalli	Mandal	Officer	Mandal Office	\N	Kakinada	Andhra Pradesh	000000	U.Kothapalli	Kakinada	N/A	2	1
+218	9710503	chittoor_ceozp@ap.gov.in	$2a$06$ephmA3rqWn4GzZ3AcjyhbeZ6VuuYsN8LNO9ELwQRKPgNfGh7Xfag2	f	f	2026-02-16 02:04:40.79623	CEO ZP - Chittoor	District	Officer	District Office	\N	Chittoor	Andhra Pradesh	000000	N/A	Chittoor	N/A	2	1
+215	95004912	ukothapalli_aepr@ap.gov.in	$2a$06$hdi9ntkh8jrmoByQTThIh.AtLUw0of2i.BrJEkWt.7gAHQVLu0ELO	f	f	2026-02-16 01:48:47.546654	AE PR - U.Kothapalli	Mandal	Officer	Mandal Office	\N	Kakinada	Andhra Pradesh	000000	U.Kothapalli	Kakinada	N/A	2	1
+222	9710506	guntur_ceozp@ap.gov.in	$2a$06$W95UmFuU3HVaWOHLRKUn6OLR45.k3E84G.TMYawyOOgZCHmvbNqAa	f	f	2026-02-16 02:04:40.79623	CEO ZP - Guntur	District	Officer	District Office	\N	Guntur	Andhra Pradesh	000000	N/A	Guntur	N/A	2	1
+217	9700503	chittoor_dpo@ap.gov.in	$2a$06$61CjK8HHgGmKTUJ3oFiJA.lZx51YM8C27Ug3aVEAJTFYK9HnczOdO	f	f	2026-02-16 02:04:40.79623	DPO - Chittoor	District	Officer	District Office	\N	Chittoor	Andhra Pradesh	000000	N/A	Chittoor	N/A	2	1
+226	9710746	kakinada_ceozp@ap.gov.in	$2a$06$VdvK7Grdvtb1LKwBSXUeguNB1S/2131Ujw1Ma24wUEfhW2yaT2HGS	f	f	2026-02-16 02:04:40.79623	CEO ZP - Kakinada	District	Officer	District Office	\N	Kakinada	Andhra Pradesh	000000	N/A	Kakinada	N/A	2	1
+223	9720506	guntur_eerws@ap.gov.in	$2a$06$pL3s4YRwe7h5m5E217qlXebkRkxgUthR3VSNXSPeU/FqEqZY1WEq6	f	f	2026-02-16 02:04:40.79623	EE RWS - Guntur	District	Officer	District Office	\N	Guntur	Andhra Pradesh	000000	N/A	Guntur	N/A	2	1
 \.
 
 CREATE TEMP TABLE stg_emp_dept_map ("user_id" bigint,"department_id" bigint,"is_primary" boolean) ON COMMIT DROP;
@@ -118843,52 +118843,583 @@ COPY stg_emp_roles_map ("user_id","role_id") FROM STDIN;
 
 CREATE TEMP TABLE stg_ai_requests ("ai_request_id" bigint,"created_by_user_id" bigint,"source_channel" varchar(30),"input_language" varchar(30),"input_mode" varchar(20),"raw_text" text,"translated_text" text,"audio_url" text,"created_at" timestamp) ON COMMIT DROP;
 COPY stg_ai_requests ("ai_request_id","created_by_user_id","source_channel","input_language","input_mode","raw_text","translated_text","audio_url","created_at") FROM STDIN;
-1	\N	WEB	auto	VOICE	Synthetic development AI request.	\N	\N	2026-02-23 00:47:56.859833
-2	\N	WEB	auto	TEXT	Synthetic development AI request.	\N	\N	2026-02-23 00:54:07.352295
-3	7	WEB	auto	VOICE	Synthetic development AI request.	\N	\N	2026-02-23 01:33:01.855635
-4	7	WEB	auto	TEXT	Synthetic development AI request.	\N	\N	2026-02-23 01:33:42.027764
-22	81341	WEB	english	VOICE	Synthetic development AI request.	\N	\N	2026-04-05 17:23:02.608151
-24	81341	WEB	telugu	VOICE	Synthetic development AI request.	\N	\N	2026-04-12 01:41:10.827137
-25	81341	WEB	auto	TEXT	Synthetic development AI request.	\N	\N	2026-06-24 01:43:57.36784
-26	81341	MOBILE	auto	TEXT	Synthetic development AI request.	\N	\N	2026-07-25 17:32:48.693582
-27	81341	WEB	english	VOICE	Synthetic development AI request.	\N	\N	2026-07-25 17:38:39.152899
-28	81341	WEB	telugu	VOICE	Synthetic development AI request.	\N	\N	2026-07-25 23:11:53.745987
+1	\N	WEB	auto	VOICE	\N	First, testing of the recorded audio is transcribing and sent to the DB and getting back the request ID.	\N	2026-02-23 00:47:56.859833
+2	\N	WEB	auto	TEXT	testing to see if it is working	\N	\N	2026-02-23 00:54:07.352295
+3	7	WEB	auto	VOICE	\N	Testing if the audio is, I mean, audio is in the table that was created by other IDA3, populating or not.	\N	2026-02-23 01:33:01.855635
+4	7	WEB	auto	TEXT	checking if created by user id is populating or not	checking if created by user id is populating or not	\N	2026-02-23 01:33:42.027764
+22	81341	WEB	english	VOICE	Water problem in my area from 3 days, so supply please send some fast, very urgent. We are facing water issue regularly in our locality. Supply is very irregular.	Water problem in my area from 3 days, so supply please send some fast, very urgent. We are facing water issue regularly in our locality. Supply is very irregular.	\N	2026-04-05 17:23:02.608151
+24	81341	WEB	telugu	VOICE	மா ஏரிஆலோ வாணபடி ஏல்டரிக் போலஸ் ப஡ி போய்நீ ஏல்டரிக் பாரிப்தி விலியசாசாக ஭தநாய் ஆனா of the லாநியசாசச்சாசதற்கி பாரिபடிச்சம	In our area, after the rain, the electric poles fell and the electric wires are floating in the water. There is no power, it's been two days, but no one is taking care. We hope that someone will come and fix it.	\N	2026-04-12 01:41:10.827137
+25	81341	WEB	auto	TEXT	I have road block due to rally	I have road block due to rally	\N	2026-06-24 01:43:57.36784
+26	81341	MOBILE	auto	TEXT	i am having powercut from last night no one responding to calls, need immediate help	i am having powercut from last night no one responding to calls, need immediate help	\N	2026-07-25 17:32:48.693582
+27	81341	WEB	english	VOICE	you	you	\N	2026-07-25 17:38:39.152899
+28	81341	WEB	telugu	VOICE	Submit Continuously அவஸ்த சേ டേஸ்ட சേ सെய்నா ஆ		\N	2026-07-25 23:11:53.745987
 \.
 
 CREATE TEMP TABLE stg_ai_extractions ("extraction_id" bigint,"ai_request_id" bigint,"model_name" varchar(100),"prompt_version" varchar(50),"extracted_json" jsonb,"confidence" numeric(5,2),"validation_errors" jsonb,"created_at" timestamp) ON COMMIT DROP;
 COPY stg_ai_extractions ("extraction_id","ai_request_id","model_name","prompt_version","extracted_json","confidence","validation_errors","created_at") FROM STDIN;
-8	22	synthetic-development-fixture	sanitized-seed-v1	{"synthetic":true,"purpose":"development-seed"}	\N	[]	2026-04-05 17:23:07.475648
-10	24	synthetic-development-fixture	sanitized-seed-v1	{"synthetic":true,"purpose":"development-seed"}	\N	[]	2026-04-12 01:41:14.433975
-11	25	synthetic-development-fixture	sanitized-seed-v1	{"synthetic":true,"purpose":"development-seed"}	\N	[]	2026-06-24 01:44:06.560948
-12	26	synthetic-development-fixture	sanitized-seed-v1	{"synthetic":true,"purpose":"development-seed"}	\N	[]	2026-07-25 17:32:57.27511
-13	27	synthetic-development-fixture	sanitized-seed-v1	{"synthetic":true,"purpose":"development-seed"}	\N	[]	2026-07-25 17:38:41.507682
+8	22	gpt-4o-mini	v1	{"ministry": "Water Resources", "case_type": "COMPLAINT", "department": "Rural Water Supply", "translated_text": "Water problem in my area from 3 days, so supply please send some fast, very urgent. We are facing water issue regularly in our locality. Supply is very irregular."}	50.00	\N	2026-04-05 17:23:07.475648
+10	24	gpt-4o-mini	v1	{"ministry": "Energy", "case_type": "COMPLAINT", "department": "MGNREGS / Rural Employment", "translated_text": "In our area, after the rain, the electric poles fell and the electric wires are floating in the water. There is no power, it's been two days, but no one is taking care. We hope that someone will come and fix it."}	50.00	\N	2026-04-12 01:41:14.433975
+11	25	gpt-4o-mini	v1	{"ministry": "Transport", "case_type": "COMPLAINT", "department": "Panchayati Raj Engineering (Roads & Drainage)", "translated_text": "I have road block due to rally"}	50.00	\N	2026-06-24 01:44:06.560948
+12	26	gpt-4o-mini	v1	{"ministry": "Energy", "case_type": "SERVICE", "department": "MGNREGS / Rural Employment", "translated_text": "i am having powercut from last night no one responding to calls, need immediate help"}	50.00	\N	2026-07-25 17:32:57.27511
+13	27	gpt-4o-mini	v1	{"ministry": "Unknown", "case_type": "COMPLAINT", "department": "MGNREGS / Rural Employment", "translated_text": "you"}	50.00	\N	2026-07-25 17:38:41.507682
 \.
 
 CREATE TEMP TABLE stg_tickets ("ticket_id" bigint,"ticket_number" varchar(40),"created_by_user_id" bigint,"org_unit_id" bigint,"address_text" text,"ward_no" varchar(30),"landmark" varchar(200),"latitude" numeric(10,6),"longitude" numeric(10,6),"department_id" bigint,"category_id" bigint,"priority" varchar(15),"title" varchar(200),"description" text,"source_channel" varchar(30),"current_status" varchar(30),"reopened_count" integer,"sla_due_at" timestamp,"resolved_at" timestamp,"closed_at" timestamp,"ai_confidence" numeric(5,2),"ai_used" boolean,"created_at" timestamp,"updated_at" timestamp) ON COMMIT DROP;
 COPY stg_tickets ("ticket_id","ticket_number","created_by_user_id","org_unit_id","address_text","ward_no","landmark","latitude","longitude","department_id","category_id","priority","title","description","source_channel","current_status","reopened_count","sla_due_at","resolved_at","closed_at","ai_confidence","ai_used","created_at","updated_at") FROM STDIN;
-6	DEV-SEED-6	81341	\N	\N	\N	\N	\N	\N	2	\N	MEDIUM	Synthetic legacy grievance 6	Sanitized development-only legacy grievance fixture.	WEB	ASSIGNED	0	\N	\N	\N	\N	f	2026-04-05 17:23:07.511707	2026-04-05 17:23:07.511707
-8	DEV-SEED-8	81341	\N	\N	\N	\N	\N	\N	5	\N	MEDIUM	Synthetic legacy grievance 8	Sanitized development-only legacy grievance fixture.	WEB	ASSIGNED	0	\N	\N	\N	\N	f	2026-04-12 01:41:14.465783	2026-04-12 01:41:14.465783
-9	DEV-SEED-9	81341	\N	\N	\N	\N	\N	\N	3	\N	MEDIUM	Synthetic legacy grievance 9	Sanitized development-only legacy grievance fixture.	WEB	ASSIGNED	0	\N	\N	\N	\N	f	2026-06-24 01:44:06.598516	2026-06-24 01:44:06.598516
-10	DEV-SEED-10	81341	\N	\N	\N	\N	\N	\N	5	\N	MEDIUM	Synthetic legacy grievance 10	Sanitized development-only legacy grievance fixture.	WEB	ASSIGNED	0	\N	\N	\N	\N	f	2026-07-25 17:32:57.308106	2026-07-25 17:32:57.308106
-11	DEV-SEED-11	81341	\N	\N	\N	\N	\N	\N	5	\N	MEDIUM	Synthetic legacy grievance 11	Sanitized development-only legacy grievance fixture.	WEB	ASSIGNED	0	\N	\N	\N	\N	f	2026-07-25 17:38:41.529782	2026-07-25 17:38:41.529782
+6	GRP-22	81341	\N	\N	\N	\N	\N	\N	2	\N	MEDIUM	Rural Water Supply Issue	Water problem in my area from 3 days, so supply please send some fast, very urgent. We are facing water issue regularly in our locality. Supply is very irregular.	WEB	ASSIGNED	0	\N	\N	\N	\N	t	2026-04-05 17:23:07.511707	2026-04-05 17:23:07.511707
+8	GRP-24	81341	\N	\N	\N	\N	\N	\N	5	\N	MEDIUM	MGNREGS / Rural Employment Issue	In our area, after the rain, the electric poles fell and the electric wires are floating in the water. There is no power, it's been two days, but no one is taking care. We hope that someone will come and fix it.	WEB	ASSIGNED	0	\N	\N	\N	\N	t	2026-04-12 01:41:14.465783	2026-04-12 01:41:14.465783
+9	GRP-25	81341	\N	\N	\N	\N	\N	\N	3	\N	MEDIUM	Panchayati Raj Engineering (Roads & Drainage) Issue	I have road block due to rally	WEB	ASSIGNED	0	\N	\N	\N	\N	t	2026-06-24 01:44:06.598516	2026-06-24 01:44:06.598516
+10	GRP-26	81341	\N	\N	\N	\N	\N	\N	5	\N	MEDIUM	MGNREGS / Rural Employment Issue	i am having powercut from last night no one responding to calls, need immediate help	WEB	ASSIGNED	0	\N	\N	\N	\N	t	2026-07-25 17:32:57.308106	2026-07-25 17:32:57.308106
+11	GRP-27	81341	\N	\N	\N	\N	\N	\N	5	\N	MEDIUM	MGNREGS / Rural Employment Issue	you	WEB	ASSIGNED	0	\N	\N	\N	\N	t	2026-07-25 17:38:41.529782	2026-07-25 17:38:41.529782
 \.
 
 CREATE TEMP TABLE stg_ticket_assignments ("assignment_id" bigint,"ticket_id" bigint,"assigned_to_user_id" bigint,"assigned_to_org_unit_id" bigint,"assigned_dept_id" bigint,"assigned_role" varchar(60),"assigned_by_user_id" bigint,"assigned_at" timestamp,"unassigned_at" timestamp,"assignment_type" varchar(30)) ON COMMIT DROP;
 COPY stg_ticket_assignments ("assignment_id","ticket_id","assigned_to_user_id","assigned_to_org_unit_id","assigned_dept_id","assigned_role","assigned_by_user_id","assigned_at","unassigned_at","assignment_type") FROM STDIN;
-6	6	182	\N	2	\N	81341	2026-04-05 17:23:07.511707	2026-04-05 17:23:07.511707	AUTO
-8	8	184	\N	5	\N	81341	2026-04-12 01:41:14.465783	2026-04-12 01:41:14.465783	AUTO
-9	9	31	\N	3	\N	81341	2026-06-24 01:44:06.598516	2026-06-24 01:44:06.598516	AUTO
-10	10	184	\N	5	\N	81341	2026-07-25 17:32:57.308106	2026-07-25 17:32:57.308106	AUTO
-11	11	184	\N	5	\N	81341	2026-07-25 17:38:41.529782	2026-07-25 17:38:41.529782	AUTO
+6	6	182	\N	2	\N	81341	2026-04-05 17:23:07.511707	\N	AUTO
+8	8	184	\N	5	\N	81341	2026-04-12 01:41:14.465783	\N	AUTO
+9	9	31	\N	3	\N	81341	2026-06-24 01:44:06.598516	\N	AUTO
+10	10	184	\N	5	\N	81341	2026-07-25 17:32:57.308106	\N	AUTO
+11	11	184	\N	5	\N	81341	2026-07-25 17:38:41.529782	\N	AUTO
 \.
 
 CREATE TEMP TABLE stg_ticket_status_history ("status_hist_id" bigint,"ticket_id" bigint,"old_status" varchar(30),"new_status" varchar(30),"changed_by" bigint,"change_reason" text,"changed_at" timestamp) ON COMMIT DROP;
 COPY stg_ticket_status_history ("status_hist_id","ticket_id","old_status","new_status","changed_by","change_reason","changed_at") FROM STDIN;
-6	6	OPEN	ASSIGNED	81341	Sanitized development seed history.	2026-04-05 17:23:07.511707
-8	8	OPEN	ASSIGNED	81341	Sanitized development seed history.	2026-04-12 01:41:14.465783
-9	9	OPEN	ASSIGNED	81341	Sanitized development seed history.	2026-06-24 01:44:06.598516
-10	10	OPEN	ASSIGNED	81341	Sanitized development seed history.	2026-07-25 17:32:57.308106
-11	11	OPEN	ASSIGNED	81341	Sanitized development seed history.	2026-07-25 17:38:41.529782
+6	6	OPEN	ASSIGNED	81341	Auto-assigned by post extraction pipeline	2026-04-05 17:23:07.511707
+8	8	OPEN	ASSIGNED	81341	Auto-assigned by post extraction pipeline	2026-04-12 01:41:14.465783
+9	9	OPEN	ASSIGNED	81341	Auto-assigned by post extraction pipeline	2026-06-24 01:44:06.598516
+10	10	OPEN	ASSIGNED	81341	Auto-assigned by post extraction pipeline	2026-07-25 17:32:57.308106
+11	11	OPEN	ASSIGNED	81341	Auto-assigned by post extraction pipeline	2026-07-25 17:38:41.529782
+\.
+
+CREATE TEMP TABLE stg_legacy_identity ("user_id" bigint,"source_is_active" boolean,"source_is_verified" boolean,"source_fingerprint" varchar(64)) ON COMMIT DROP;
+COPY stg_legacy_identity ("user_id","source_is_active","source_is_verified","source_fingerprint") FROM STDIN;
+81341	t	t	736c02c5f48d0fa1b8ec91ed905230973781851ab94ed5f96f265f6c6a1d68e1
+18	t	t	4f699d9b2bf2e333b1f878fb1ead715257c82695734d6320c91759ff027d08ea
+17	t	t	be854c00d69754892f185f85f8a8c8d670926060bd8748aaabaa60acd0408a87
+22	t	t	021c2fc1b81a546a5efe682ab2b08da95355c8dda71f9ff790e28749a2263e14
+31	t	t	853d1b31ebdf3f5964cce2fc677e4d59a9e71afdf6eb9e3a7f1cc173a93394a7
+19	t	t	07c75ba5333b47c8ddae7d358a9b6f8e765441bdac9cbb80735c00aeb0b18147
+14	t	t	e45a4d348044c9f3bea3645574e22a88c8f41177bfcb55b9baab821a41c22a1d
+24	t	t	431435b9cfe5ea8682eb092b86fef3359476ec2ced96cf8ad1e31491ddcb3fc4
+81143	t	t	43819deb22b8bda13fdd13ccd86fce4b7d54f33ab3acee9da822916b8541f634
+81144	t	t	fdbf31d46a1bdc023edbea7f61805e7a842948e55038da325fc4373aa0f12eb6
+81145	t	t	ec67cd83d3e0d965bf515923f0005ae81095f76e5dbacd76fcc63a634cc07ba8
+33	t	t	4f0e96ce5873bff6a1b19cf603802e660a67cc4f0154f43b0ce87de240f3116c
+35	t	t	661ece2bd8dfb26815a38d13f7d5d3d0fe5c7021f3a1ef6f543542be28ca6b37
+34	t	t	19036a81a0f0daf52bd0d379a5084e282a1147836e47c8ce458d78e736ed79f0
+39	t	t	d063fdbb44e400c56413bcd4d7b16b778fc65f036453913ca74a7b95982345e5
+36	t	t	8fe98ed815a426894e6ffa337f24146738c2890348f9109ea5b5ba1ac6acb740
+37	t	t	f7245e6cec2dced19bd01fa2131840e58e4a3c78a61231b9e671903c9ac2edf2
+41	t	t	6addfa86eb6385d4248c629c540a65ccf194b4ba01434ee9ad151846d71ed699
+40	t	t	3e958208f121191c830c5954fe9dcdd6a71a3a3c69b8407ddc4e6309cec90e57
+38	t	t	21e596a1501c4a07c218870de47b33f1426e85927d76bd28b8a20e79e420ad38
+231	t	t	aabb13edc4a40020ba6475ff4fcd865991fc35e143aa9661ebf15cb73193f921
+21	t	t	fb28dadf65fe45d269db6eb50c7ad83134388b7471928b1015c5d4740b30fbae
+60	t	t	1f2eef492ece29608d9f82b9ae4c3c047454dfd3afffff1e81c6668d2b2f1aa1
+66	t	t	351dc1ac3bf4034f2c8f7f13906b3d6b1d1bf17bc614fc3eb1c85acf8663d3ee
+183	t	t	74cd481bd488123376f1ef407016a1d5ca0ed0198b10b04968330bf785211206
+81115	t	t	c9a0c42e2d8a1136cea30d5d498dd56e8568252303eda80fc2b2d59bc8a5e173
+81116	t	t	cb81152ae65e28fae0418c49145ea4c6fc453cb8a2681571ce0e114b40c19ebb
+81117	t	t	4a96843c74b74ce1dda10e952d51264ab162dc0efe8c7c8bd647e6153d810ed3
+81118	t	t	57be17868a7217f1959b7643735951c09e69f676cc517b9add8c2b287e0986ea
+81119	t	t	283ce1b411438adc84fba1d52e01f5091f3dd246160f6d5133b911348d9f7619
+81120	t	t	8b47aa628215c78e8e0dab91f167986263a8243427a379b52a3dd8774c3c53f0
+81121	t	t	695cb4e8fdd4eb11b93eef89e8510dde22ac260e2c33d1d567dcdc4ba3647755
+81146	t	t	3a8391cea1919c563ffa358e06552f905c7b91900e464fb59fe70fe754b27d77
+81147	t	t	bb336636c777ba103d93536902837d7ca94c0eb98415a032341e1269f78c2aed
+81148	t	t	8ddbb9254fa8d004b7845109612d24c533163cb49bb7106eb45eb10e14ad1abb
+81149	t	t	0d3dda96b385c73ca8e9db524028c0ca4b9c77c2de41af8d43d286a1baf56d72
+81150	t	t	1a997b48e172daeb974471c63913f20fe363f557012e95e7b212db80ae0978eb
+81151	t	t	389bad6d25f7b20803f1ae8100337c21d27ecefc3c53717b972ce95cafdbeeca
+81152	t	t	f10555b5fce58d4b25f387e83c22b4c77a245225d597656495f21c14d19bba2b
+81153	t	t	0c6223744d92b7d57b97d952bfe1ed21bea15e71f32a3f1b4a38335c16e5655d
+81154	t	t	2ec66edef903e5baf774c4f4b7beff3cf44fcb4805cd4ad0d14fd58cc19e7017
+81155	t	t	479ce609bc1d3a688d362b011469ffeb42afc07ff0cd14e97ffd972ab45382b0
+81156	t	t	37448615e26b2e5988576d9a41d048b92eee649ce7643337976b2e22ac8bb334
+81157	t	t	7912dcbba0e85d50306565428bce7b7563449504a36c644cea25fa846fb24a55
+81158	t	t	55c2b7ee5e7b26a4545ec4a1f8c034d91834134ad4f4730afd4ccb0de12ba7b9
+28	t	t	7961a66512403581cdfb2a61a32b0d9e6207cfa33d50cfdc3ac395f5a6ddd773
+70	t	t	02bd5dba0e0e88bba60c7aeeab3969d9b332ce9b331b81d6146839896955cacf
+80	t	t	59488649e7a99f385a4b03dfbe4b2e45744f5c32933bc6bd5510f6058958e250
+81159	t	t	598503d5cf8300b22d1c3acba34ca167b8b84bf6dd3baadd50fd559478d394bc
+81160	t	t	5798d4dde45b971b11b069322379f10b297c3699582f9e3fc0537de100c7240c
+81161	t	t	9fcae921cd360ea28ec7157b23e06811cc1cc82c40dd7d6fae5c310656b0cda5
+81162	t	t	4c3c72735e79d5a46fb1bde225f3a1b52aac04b384c4a4c2fc1f63aaa6117e9a
+81163	t	t	6a29990a4a5a04e3b9601ef5de38add9b4b82cdfe0843c42b788078cea536c30
+81164	t	t	80c7db2824667ec1b12e5d09b128591726b2446b9220c8417bab988cac0a4ea8
+81165	t	t	afaa9298bec8c661e74f2f83a37f6b9ac326c806fa7d1c3deb82ceddd700eeda
+81166	t	t	0cc259b65909cbaa893aa6466a90968eb651e19203c2f7a62338999edb1b5740
+81167	t	t	589dc8e7cde0511a4167dae04767c6979ec44cce7bf741fb8b3bcd53a1a072ec
+81168	t	t	0a58115f05bc435f2aad0058ec2d51293e3f306a268ae7bbf2fb7f033eeb8a31
+81169	t	t	2071baa59670c35fa2cda094926134eb9ab24407d93b28894b95b8ba46853961
+81170	t	t	1ceee8d03fa6dab4b57a336d2cd4302d60d7b47e56ac8fd3cf02f17ba577fb11
+81171	t	t	f1b976290ec23e2bd88ce1927c9e9daf56ea6fd8321a4e87d05b39819f27c7ec
+81172	t	t	140cbaa1f52caa5c158626906eeeb2e936546e5166b5cb08ed628a461615d47c
+81173	t	t	08ebd9a432cba53c9f0cbed80579cdb2f02f3e4ce3b1e42394d27b5b4134fec9
+81174	t	t	0ece39143bc14022142f139ed93d09f869605fcfbb14b5ebaea91b9f81ffae23
+81175	t	t	9fbcbf346451032ab42b007f798980264b7c529f64b75353e8a020a8a58dc4cf
+81176	t	t	394c879fe781441244e07fb55d871c247d41ee3904afdedbc932d33df5e279c2
+81177	t	t	7c7a0dc3e51c31a99a2a5e85c4246969bdaf39b5d2431918d4b3becacd0210b9
+81178	t	t	69e18a016b72eee36e600df30c49c8c41dc9592edc7bfae41b63275e287b09e3
+81179	t	t	3e674295529d437f89f9c6f5ec9bf1a0d1e07c3460397712a5b4565e5f431612
+81180	t	t	90fc183f1e5485bb363a782c6e7ee8601f04565444740ab1eb3f4e9b2a05030f
+81181	t	t	044f685f7a2a5f13d6a98ece7be937b3ecbdac9fde2a0d3ecdae228cc1aa2413
+20	t	t	7501528d5a36e463353064fe332dfea0cb0d2f06368762360137bd84d2294a4a
+42	t	t	f3244ff1b8cfd04d984f782c9551414294bc505dbd6abab4a8b973aefdc7922b
+44	t	t	c4b01b8f4ca43bc75d9122ce5d5c29de6606de9d1434788553c14c9102f64735
+47	t	t	9699a98a5462a577216f16d9239ace304442614500a90b452160f714db1cce0d
+48	t	t	c5d2266dd2fb34fe23bf402c8de618e8db3a97203457eca63fdb342ef3ec46de
+49	t	t	f7f21355a52c95c64fea0ca0095035db3fd1e29b85ba0954ae3b8696623c9784
+43	t	t	6a7b3cfd4c37b078284bb81ca8120cf66488ff1f8517df4eb33e643f0201ad46
+45	t	t	ebc8885d0105d47c0260afcaaa7f6a02bee5c0fc253ff200a17b9871d2016e10
+46	t	t	d36b58a3bf53d63bbc36c04bf5e623546134ac7066f74893f1fd8de557f38785
+51	t	t	bef355bf7a5e28f729161335526266de9dae5ec15f0dd5cdaba3ee9192eea285
+53	t	t	ca7b8a0de9c21f0d321f4489fad72cb7b24b4c940248d8137ee651863210ba5f
+52	t	t	7d89f5f3c5644b7bdc56df18bbc3d55dfb5b53d2a6e0258b7e968f9ee398dac0
+50	t	t	8d9921a82a2449f0282f734f74a13353a986bbdb6c4a08c54bcfebfcd7c37e6a
+54	t	t	fc923235374edf28a8dc48685d258fcaa28cdebf3d3c731dabf0dc37a112b44a
+78	t	t	d66452750d2ed0a95ca77f6dbfed67805f53a7b2f60f9e54878e016e18ebd29b
+186	t	t	5d91cbc04f1571fb638cbb0c7c9ed3100501409c39f5dadfcb99b480ea8ac6f3
+81336	t	t	7ad5aa991c83c593732b6ff552b5a76a66d7b651c1640eb17893dc877b88c8bb
+81182	t	t	ac523ac18915c822e1b82e885380c8e217ea518c7b9b84f722ab9cd67e8d022a
+81183	t	t	00994cfe4d812c9d8829898a5c62ed982ed677084d34be574653819e4ce229cc
+81184	t	t	f8bc807e995371291b18f2ee28cfc73ff3cf260a27896fa5a3e985a8e57af9b7
+81185	t	t	66f31427d7377c8ca2a9e8e296b9e8cc0f336828a8f8da9ca96c3ac96cab97f5
+81186	t	t	75dcc9cbf5dd6906a417eca55f0d6de4d92faae5978cbef78b9f3ca0ca1058b6
+81187	t	t	c6e90b32cfd6470a6bee8adfccc73ca4a11e76b2f36790dee5700fd53fbae6f6
+81188	t	t	51a204b757b640495fd1dbc8495dfae146c1f2319ec0cc9a114252cfe9d22b95
+81189	t	t	e68c3592a774bfaa24c2c03d68bd72e1232db74172b5d0daecccfc4c5c8cbae9
+81190	t	t	fae71f6cf5067aad54da61f1b421566da5523acb824718ad772344637cc8198c
+81191	t	t	80b523af5d3f48565e500fb67e20cf3ad0f6ab59250a1573aa005b0f7fad4f97
+81192	t	t	ea5a029a0360e3844b7296add2107afd525ec42899d555ae50fe0c935ceb409b
+200	t	t	719fabb9f441b0230ce0100f5439958ce1fc5afb2dd78cd7a492abff24f4c760
+201	t	t	05b7344e3ab60797c04ebad0d9969c5c989580669465a5bbb2ce1774c44c3fc6
+206	t	t	1c86637a74708c04b7df1da7149a44afd1f9994c1b8ee223574a0543e95d0a46
+208	t	t	d13bc305835408da0aab7d4231816cb47f8027381be3059392dd2e6a34c20539
+211	t	t	814d4b518f31f564624ca6d8b73a49fea4a98547064e528b4909a53784017417
+212	t	t	e16bd64db5311a5737afe97a390d634fea8b5a61cbf5ac5c837d6728142f6ffc
+207	t	t	ceadeed1a4a46d1710ef127900b77d5b362ac4fab47e9633d94a0ad5be78ba80
+209	t	t	3e58491fc084fb94496db31ed14af2f1e728132d1ce9d8ffda186ede825b2e60
+210	t	t	f9df3a1b8bd8efb213957f630cd24a4a69df5d55c78b8ad1afb2216b4eb89b84
+228	t	t	57f355707d4747c8aa55b3ff929d42a4ce720007be8bde7128f3500a54d09019
+229	t	t	a503aeca53a76a715cb0691cdc1f172289fc43511555401af118a444f58c3dbe
+230	t	t	08eb1a6e7771ac08d77f636e2d7e437beec5a7fed165edf8743c86fdedce5bb6
+81193	t	t	dd643a37b9d2301a55d8006b5e26b43fa975d4105e34a0dd6fe38b9d8a2b1394
+81194	t	t	4ce51a9ac3a33aa53e4fa115be6866713d418886978791c113d07b730463cb3c
+81195	t	t	d02c39346a813dd6bbc67d1df92fabcf1f74c9d6613d11e2fd56e0e326558f04
+56	t	t	d0899a7fb1749ff803d2316badf7167efb384a038878073832685746e6f5f477
+62	t	t	4452674665e259dcb12c1ad4addb790f4f236f3d9c828ce212fd13f559572b3e
+61	t	t	8a232a30a3b04b1757143ca23a64123d6c6ba8e43abc8c36f3ae71647ee9934b
+64	t	t	cb217a0b87c738a8c03da46a08e23d7014f4999073b873bf539f782c83857ff8
+65	t	t	4765f6c9b8eeb6d2d525c25fc23bda7ed1ef7da225bb31935d04e503948c7c35
+63	t	t	b0a00a054c1fd4e92341e5bf4931623e4b2da294921a8f14876464b4806f5bf2
+67	t	t	93c25e3d65236842af13f4b77a1f00c050d100a05d8a4415b3b9c3e3aaee6fc7
+72	t	t	5fd8401556369817d317b2bbef65f35ef0f37a0914f7b0e8c6204966f2b10d8d
+75	t	t	936e1fce77eaefecaed3ba4477cd0eecce32c37ccc2c1448419870d7fa0490e0
+77	t	t	b87e0e59f5882e51f80596ff0012948d036e6634f3dd8feeec454dc9efe1ed4a
+76	t	t	a9f2fdfc87beff70f3b319bfdbf87988da094b1615acaf72400ae0f011488551
+184	t	t	0a45c305732b14cdd7e2861d8892d54f6fca170f3a5b6e11bebfb4f6002b2c1b
+81196	t	t	ed8832c4c9e5545dc5433614a72b06645ae40d09d4f1e0a1257c4553ed437d56
+81197	t	t	a78fbf60c73cbe33f02e1726ffc0141395d08b6e0e8b0a94a89a12cc5bc052e6
+81198	t	t	9e6ff5871857b389df749ac03d9a883fbdd2f524353e60dac1054803222d95af
+191	t	t	5c62dce5bc4a7ad019aa4b956d93ef8948349ae17ca48b8a0058623dba7d5620
+195	t	t	8aa17fc4c229d14ae336ae06d16cfa2a4ec0f323de1cfe09e1171ad478475400
+194	t	t	171334b5920a7b89224a1f4635ba59d3cdbfc0fc4c5a84be8e8bbe3c7713eb83
+198	t	t	714e09ee3f64be752d95fc4ca8b0437afb66c7c484f1e68d3c19957853e03e04
+196	t	t	3c8b24ce52233013ed6dfdf05f906af54b996a9bb812484fb0dd335fcbb9dfad
+197	t	t	17213e27dac9cd1f6652cc9d3cf26af595ef1239079b6987feea07645d04e3dd
+199	t	t	2f15aaf1c7823466c0226c1ae9c4269eb67f7b90c285e2cff845336bedde4754
+204	t	t	5424a69a007cb6307523592b81d6144401800977274a7918d9c1ce6d46c6a3d0
+205	t	t	44b2064b5666fbe1d8dbc346e4f74d1dded6b3600db7c1fd152d8ad6f88f2701
+202	t	t	803f06b3f09bc0a94d255f31aa8863839af285089e7aab280717df157b1b563a
+81199	t	t	4a7c9a690b6ca6a01823aae0966653273c0b65e2a4ca32d0b2add13ffe5a9097
+81200	t	t	55756cd10a034f68246cfdeb3a882c40dda13bfb9930cbb02496259acfa2cbb9
+81201	t	t	3d290f888740a495b2f8532e5bc225bb782252ec1cffa492ad7d610aa46416f1
+81202	t	t	43f41e1ee1d8c3e963245810ebdde9db70014453ec4f9869a7b051921ea7e986
+81203	t	t	784455f5c6258edd55c81d76ee6b1724f5c4f720f43a3b7e4ca6b14bdcd8c2c7
+81204	t	t	56fe6e1440f42354ed304a2dfa4a333eeb4268e7f45579797d8b93cb18b68850
+81205	t	t	bd2f3b3f9b082a311a368de0caa86a63bb72f61db57cb286349a3de302fbfc8c
+27	t	t	fa43554e19aad1733ac0e4b7ba38c151cfcb4e5d4e36002b124237adf6fd372e
+79	t	t	b6a07b1bcc460a295607b077856e319d8184a1b8949aef0ba2d34f38a4571fce
+190	t	t	82728f9f833e85a9a09f910d8c522b0e855a648380c0c090c743199c6504c906
+227	t	t	f1633a22bcdf76edc43735966eb00eee5c88fee30f74c3a1a04e4cc4fa0c3239
+81206	t	t	20ec4066883149c7c7bca372fe0e7a9b199903bf3fa12fbef261cf14e8589f03
+81207	t	t	b2b46d2e793b3d57ac2f031deb2bc1566e05c610dbd2481010c4b8e87eca3e52
+81208	t	t	6ac276b4c196734c81ae0fa7857ed1dd9b3a7f921dcb8bfcb48d60083c2f3249
+25	t	t	e2a13856ca6e2ce352670690d429a7bbabe15e5422d6fa8ca727317a04f9a456
+185	t	t	54656647a230e78eaf140eb50d547bc88a937d23ab1fae10507386f121af542a
+188	t	t	f9b2e2a05880201b859f07d3c265653246a8145a1fe84dbb9d4f0692bc1ad3c8
+81209	t	t	26d942aac40882607c525d67bfe7b141b69ed19b5f80fc7114e51905c7d4f007
+81210	t	t	d8ce7f9f3384336807bb37a26fb2187d02cc715f83d9bfdc0fb27af692c7157f
+81211	t	t	02d79734a985cbeafa308f28e45c9534cc183d6b7172743622cf4e179e14a81e
+81212	t	t	ddc82840f5ef7511526f99731db4094cdb13583bf9a84f66277f2cb159417d4f
+81213	t	t	df85903a5fe14371171b0ed49a6127226dcd393a711bec1197e6de177c2b29b5
+81214	t	t	c79c8b901456709654ec9b950e9bdf56fac3818e6acd76c2b3f105ec9c8844a8
+81215	t	t	701b2a839aad3712e042532a561e17d284b6aec56815ad8ced189ae49459633a
+81216	t	t	da4b93a386ec4401d8daabfde259eb995ea056fcda2e036f86297ebadb4c0682
+81217	t	t	afad49d218c7f6e42af540aa304c01563e110a1703f2fc7123d88a26bcbb4aa4
+81218	t	t	1747bb71fccd3b31c9b29b881172d53ede69744a8d740702d1c90db09fe24eb3
+81219	t	t	b34554c0a8fd68ddcdf0cc7c6d4a47c28baf9290a1f23bd95a6b9043cb2d8043
+81220	t	t	1e4bf69e3c976f42d8e69a1b5708d4177d77ffc59f816002436595b5edfeff18
+81221	t	t	9e07df3cf082cb71d5858549f263623a7d6e70eef0ff39cf78edf4ecc5393b67
+81222	t	t	343ddfa3ddff9f36a491e6cd65f2e1f0a3c97542177d280cbfa560cbe7493f2e
+81223	t	t	b927a67d35053f17d48f852b1ec502b31a0d5e09485ec0253e9f83794a3899dd
+81224	t	t	e47c66148f85bec461f36add430ab905115728f2544676cfaa104b193ef27283
+81225	t	t	52ce4ae3cfb6cf966970c5c180b7aa1315c494fee06ddab830c03ecd4aeb9b84
+81226	t	t	c12e8f6224de1e8482f046c89b83674d086eb47a0b604f6790dce40bc6d9ed9e
+81227	t	t	a46ab6effbf7220009d0721c100b7754268e3fa2207395c17bfd55968e43da09
+81228	t	t	9eab3026e96d93c09bf6f320ce48b6901cac4e7d9e39afc5c3618ff8c85a9553
+81229	t	t	70ec577f5d808eddcd04f7c98e14957e2b8c840fa04fd30fe68bd797299b5b4a
+81230	t	t	bc75db00d82da96cba4d9f06e5e9ee76ab24209715bf2313f986785f68f835d5
+81231	t	t	37b24d3501bf16ab1efe4372e4bf3f822fcda4e59990f6a6826d1847fbd17c64
+73	t	t	883c4d03f0243a6aa135139b15ffd40e2aaff2a5a6ee8f1b3a415f90ece064ab
+193	t	t	5a44600132b9ea7ba483cf30430c8623a0afc241d11d1c2a00eb9cef7bb7d1d5
+81232	t	t	2e75bb838b49c6542b086b26d53dad56bfa1a0dd9a9b2a664286b6763bfa9457
+81233	t	t	66bc5cb5f8f369e2f69e230e41918b28951fdc47f17fcb69f80ceb3e1ada17cf
+81234	t	t	71b3f17b0c71332c56e42215095c7dd33f234dc481c52589907d820ad0b34a20
+81235	t	t	0b3d5bc71130e90689e5c7604849a6508f1a849b7aef0df7246d24704561b790
+81236	t	t	1f0ea1ec17ce72cb0c2f51beb88306aafba2c60938ee6486912a3eaa0661825b
+81237	t	t	2ccefe8df09dc9fbee5bc534b3ebb90982f24a97306985d82ec3d4de9cd76366
+81238	t	t	be8d933fef6f8f4dbd7cf6f4d8c58371b5be824d78f945f4f0a062210387eef2
+81239	t	t	4af4bd691cf24023e39f5284acf81135748f1575888061856ba27e62e9e7684d
+81240	t	t	7c6a6623bbc7e4d7ec3951120abc8f4cdd73ddf6795ae551d872ce3bc592cb8f
+81241	t	t	46ffdf1e731ac93a5a3587a6c289e9ad7c591d212370a2671130ee30c1ed036e
+81242	t	t	6b6e547b8990a44250be3fbd76e59cab68adab08c2732bf1864b9634c831dc34
+81243	t	t	4d70cff0d3d34e49d8cd02e5bf8ef839ddf6d58c62fa8624de494e335565e7ba
+12	t	t	583fa808b3ccdbe98daeb57bddf180f32c29e31942af7217dd70f15f663f3fc4
+81244	t	t	fd6f5ec456eee1e43b6fef1dd4e94fd0053c85ed1a7d394909a11058ad9fbc9c
+81245	t	t	e90dfd8260bd10193c4dbce38f990c1899926d2af6ac3aa549b08555e88cc16c
+81246	t	t	cf4e4f504c7420cc4490512b4dae9193eff72b191a39be192aba14c7908c3a28
+81247	t	t	f06d8cf056ed2e64eb75f0fbe6bde53b8dd4a87c166102f133675062b7d86aee
+81248	t	t	8f11d132f1ecb2c8940f6bc9af97a5abce6ab3aa5d94d3769de18cd0faf90370
+81249	t	t	f140a1e56f659f8f4f80b20aa0586d8b7c67c0c28cc8e0cb82118297f37aa335
+81250	t	t	28cbd03d808e02c063b1f8626ebcf06c0f6a3111f41515b22f0a9e981c2b2d72
+81251	t	t	69827f1f08e6fc6dbffb5f446a86916133580faeebb07f8e5f2b3680103c2efd
+81252	t	t	799c90284c7b3c6db49abd931f0f6db9502f94054b867e0100ceb28be4649aaa
+81253	t	t	d4de4f3ede91dcee10bd20081bd5a2c44bcd1582fadf1069a64fbf49afe62bd4
+23	t	t	95514a80e73c266a10773e61db1ccf5c560e2208095bedfe8b1e5861aebf41c8
+187	t	t	9575c875fc3eb8029ec800b1e4fc4b6b0b9f99c790ae49fa381fe691aa8cc037
+81254	t	t	d7384dac341821d448d7184b1310870cbfaa44ddf2a86ca09dbec3553d9a63d1
+81255	t	t	c77fd71ae272953bf32d13841eaf4099080842d7b421387631ad5474fb7c212a
+81256	t	t	8cfc258ea2998845eb8dc093aa35836f6bf348a444ed15f3def9c5f3551b89a4
+81257	t	t	19d01399645b4129b85205ffe7f3d278c3bb32c23728c87375c5c75923b85769
+81258	t	t	36b4aeeba7826971a1b65766c0fd23022b89d397c68acdfe7481de6ca59b9f86
+81259	t	t	47bb21eb5e2670a7bc83f393a70c680b78f446111e10dd3c12339e3487855ff0
+81260	t	t	3b6e04428c2728bca64278e7ab6d04a5d9047647c82c1c40a7e2e89e3f27e198
+81261	t	t	b54a9ff2ad346cdc688ef7017350e5227478c1dd4d80fe97d0c0776d9edcf784
+81262	t	t	674a434e4c9e95e1b9eb7faaa2e4ee8857241ab75a29c493f2852068bc2ff36a
+81263	t	t	c9b0c1bee83c18ed30dcaa7b0a9ee8954610b26d2db3bdfeee637238a20c41f0
+81264	t	t	5f035d602c51b56f6dba1dbf4913c13893202405e326dbdde78192d684f9c120
+81265	t	t	5997533c2f90f5777b51c91a9db6bbe58a8202fb771a75179dcb2975812d8b44
+81266	t	t	f2c76ceca8136381e5d94d3fc39bc1fb74732a313119171acbcb8ea54ed9c2f0
+81267	t	t	1bda783cf200d48c43d3926266f2e510a62024fbdcecd22c95512cc78ae3b84f
+81268	t	t	176bc84d7c4ac2698ae8a73cf035eff8f05dba6d3850b9d296a9193058e53557
+81269	t	t	d542ff77e7ce3de5f916232ad7fca7748d8698e9f3976f8bf4b1b71f6b1b37fe
+81270	t	t	c55d80fd66d559c5b4fe4586fc493c19034e34960e454152ad8b54d7d2f09859
+81271	t	t	0f1e24b906c6ee320c290d91f08ec02b12fdb7211d09f508ecbbec582b2a8c95
+81272	t	t	dca4f9890562574f6cf4930c02646fead5040ff02f77ed960b731a1cc0c35cae
+81273	t	t	81df2c850a71ecd05369b27a7e590359908fb30126e8b92809e407bcef8424a9
+81274	t	t	9574f84dffc1bfca9703006e64e71c9f1bd6b7575a4a45f98382fd6497b52606
+81275	t	t	b6a12ba52fda89095b24288926caa2fc83025806b3c7ead6464fc40c15842a2c
+81276	t	t	db6af82a938ac7621648bfb342cb21e52da4164ed4bf27592533ce3ebc35da48
+81277	t	t	03a3b41acd153dd7faa6dfad623ee5aa459459183b1ad0876b2faa6942945ca8
+13	t	t	1d2200a576ab170ca039bc15782e3c13ae8d68b3af44706d1f48eaf2794659bb
+192	t	t	be6f8a2ce588de615b119bf0bfae45feeb6ce7fa0c8c85447a868d097ceef785
+81278	t	t	36c437cb172756e0661e4c367efebe8cb1ba7f115be5ff7152437d82851348f1
+81279	t	t	05f7742b899f6b0d32ccd5c9cf8a9f58ba75cc725332e5616b2434182c4ec8af
+81280	t	t	1f025d48e0892ef932626d1c8f6112c846d48b9b9fbf9d5fbbb8e679537e6a40
+81281	t	t	b5ee32b4154980c7c9f3617a1d461d9bb5593ebe485e70d94458205566e28880
+81282	t	t	793f4d39661bd531d55f2b16e536e6fad0e453d5094efeccabd3488ef8eff6c9
+81283	t	t	2fe107a59b229ab2150db004d878a4ea185fe3942854cebacd2682eefd1568e4
+81284	t	t	75c06e78edcbc82a532ef8adc20f1cf70f98adad22183786f233bc0f2a35b14f
+81285	t	t	d924d219134ae2ca6a5cc3131d8ef998a98e2dde318d6b1d69244fde4b84c371
+81286	t	t	80523b84db4c64677507437a2523c9cd0a0bd00267c2bdc542a809e4c98cb5dd
+81287	t	t	d4ddba6f271215b2381094fec9ee2c39386c4d976e2af61a691a8da74721c50f
+81288	t	t	3be540093d2ffa9693a57ed58c6813585bbb91884238bff7a690fcf0ec7be75c
+81289	t	t	0c6756ca92ff8365398cfecc8e36a4ee7cbbb37d2b9e62e13c378b1209f828e9
+81290	t	t	0afbf344811df45cea2a3e648b0397a8908622c8f7538615c4375b99d7e7cc92
+81291	t	t	ca17e8f53f37324bceb16db31ff2f2e286c6abf9068b7ce15c69ad841a5caf71
+81292	t	t	1e91e77418a5b9c035c63a07cca50ea5a5bde4fe1ff9e1627005bbf0d0cca755
+81293	t	t	29dd4fc3489a6037374b5e9bf84a6c460c07ffda39afc54c8788c539c5c1b923
+81294	t	t	41e8bc968ba7837f2874dd63a822d69f93698bcc18adeabfed4a1d18f3ffb412
+81295	t	t	488ba7c51c6028bcfea029be93addd9775b4bf4a4029162a4ae6e694fc0ff79c
+81296	t	t	51a6ea8c745476be12fc68a77320fac3d44a95bcb0ce353ef24cd14ffb9e895e
+81297	t	t	bf89b0a8f72483719d2963f8e73d09bbf976dc637b726725d7680cac459db7e9
+81298	t	t	3707806712efa70ecac5132d1bb02cb4f35044b727a8e9988b14b7bfe62a73f6
+81299	t	t	e7d96f4dba2940e9e5db45ba4cda8bf8b26680eab02cbe9ef9becd2461acd750
+81300	t	t	04120f5fb29336699b6102d86cbba8e76816af75cd3b71371a2350b2bec50e43
+81301	t	t	510fb9abb80727523fc01ab703f2c4a1a5ceacfc7e1cd6f83422489503ec4c91
+182	t	t	7b899a4d4898047d707187275fa13d7e22f66e263382f86220e1787c72fe1bb6
+181	t	t	9598238938d01c086df5c9684e21aa14332809ee8fe4c21d5970493d1a847656
+189	t	t	42daa3ffcc93e2f24922f7ad272995422cf55b4840137e303f60cacdd8aff01a
+81302	t	t	8f2fcf6e972e7fb605d6c2169cd091a53496476b009eb3005978b8235d4708bb
+81303	t	t	2b2864b2f33a8c8b8613cc682eb5b708115e592d11c61add76cc56b5517f9b28
+81304	t	t	59c6a0a9c3bd632da1a85e188122b30bbd2b91e7761e946a70e68e7a64a4dc8c
+81305	t	t	4e8a21161cde323f06a4a783f27e24f0c77fe89bf9d2d0329f10584ed47c4f9b
+81306	t	t	9d39e9294537d88cef44fb2bcbf8aea92f24487008212fc500edfc8b42958544
+81307	t	t	5d2b4b70f508391ba1033b807cdb3910a169367bd4fa0b03d42d4ea0b8f48bb2
+203	t	t	b907c32ef8344d20f3ff19f2d6a44c86308fcb7af77ccabb53ddadd94c2ebab6
+81308	t	t	7be95b95c12b310cae4f8d9370beb0bab6e8423a59c577ba9aacd6adaf5c19a0
+6	t	t	48a40c295272d3d5c113d3b73eb85203b8fb8ab75786c141466e10b357d23ab1
+7	t	t	978b935e7617e597e2af7d007e6776291f8323ef2eca8142eb54258a7bf4361e
+9	t	t	9724c09690c266c9091b4d61a9d868177b9819848ab6f7e1dcba208ba8f42b9e
+8	t	t	cd690fa5baa13190ea586d82183beb3e8ed4dfc856e54fe325e3a7a5addcd164
+10	t	t	78d93735a6500ab0d526c687424091282bce9c3130ac4b27c350745d16c7a864
+11	t	t	304fd1b866790e93eec8af6c4a1ee41deebe459ee5a9ec8fed6355cdaf67cbd1
+15	t	t	54a8e136c6f0ad8b2b3119a39a4198b60275467b991cf0e5f5f94af7fe37118d
+29	t	t	e4cf86150dbe4004f2c60412f0f8b66b7b17b6112f5dbbd4046480bf45410107
+71	t	t	11e16fbe0102b98108514b23124daa261c7f4e90efdb0b35550704e30cdbd84e
+81309	t	t	97a2a71bc6e6e264c7982a5e65c8a8b1e697988f5d477a81d15459e085d4ea34
+81310	t	t	04f942729496b7c79643efe85c606dcf9f30c909a14684d026271caa96b217e2
+81311	t	t	8f06fcc9f43f99396658fd0b5a56379005d4716fb300b802f98d49d08ad887ec
+81312	t	t	6741c7c535f3c4f41962f1d3df903144c0d00c45b00a6ebdf265162d909cfce2
+81313	t	t	fe8b0f1d1d40204e0714dd67bca5edb273cd6aa005d2c0382f63e06f091e612d
+81314	t	t	4f5e8c11f09853990d79874ca52724a72687b05b5037bf5184aada28b0cedea3
+81315	t	t	4f558124f79184968716e9aefb4547982e3dd8e2d2a80063fe1876871ab0ff85
+81316	t	t	6c08b5bf7fc209da31a55e3ae44b8c83f66579e40b23354c85486243ff43a94a
+81317	t	t	5fc61fb99bc24bd23793c5e70cef12da7155d5bab2085b107634f280958dfd06
+55	t	t	fb666e0ef72374d61e0ea793ac2091c40c8d83c0ca47bdcd37bbcc1a4b391c90
+81318	t	t	d7c06456a3b0caa32ca2b855d87592830a07b789c12e1f4aae6a4a5e727217eb
+81319	t	t	bf6b10a6a45663a17d0b4731868d26a4c42c2ee7244386dc1ab93a233f6367ff
+81320	t	t	31f06f01ae2642c6eaeaf32f8f694f2fe992b14a0069098680a5bea8a1fec8fe
+81321	t	t	f311a476266a6760a25e9e7d143905178d0a8ac0721ef2604f17fa1d8de4b42c
+81322	t	t	c1bc908aea73d08a9635708df840e9c83a092b79bed319bc110ba1c570bcc169
+81323	t	t	f151f177c494521de4c0cf0ee4ee6a78588d66e548ce3837fb70789df0f54ed2
+81324	t	t	5e22b42f492489f129e3e5214f1ad1216fd1940d55d06086712dd8221134cf2a
+81325	t	t	7d842c631c16e57810409364640ecce005a02bc75c2ccfac3895c87230087fd8
+81326	t	t	890a2d9778558dd9072c22e39fece15f916430a91146590aa0e4d7b786eed1d1
+81327	t	t	24e1e39838c56386a8c29fa6b5913b7bdab68db62b2b2bf161a88ae2c1aff3dc
+81328	t	t	92f59f2fc06e36230086d7d5ff76ac25eecbe6a9a70edca6965871d5abba7a76
+81329	t	t	4ee7cf2ce0e2823301ea9413e2cb66238570978c0f9bffb2cc200b2ea60bd85b
+81330	t	t	72fb761ad735267d993eb45b93db921d09a909a9b53aa10412cd616c3ce7cdc3
+57	t	t	bb0746afe92f91709257731a787a9e2b75de8efeff8079418b0358acb4100c5a
+74	t	t	b9f9f8055185748f3fbb16f4e9404bc311edd49804ff4a35bb9e53238b742cbd
+224	t	t	7a20d758296584539b8a592024564cb8692bf94805ec3745764f99c6be91751b
+81331	t	t	548783510c5b16b519f17c662d3c83160b1c9fc70b9d2e23da859e026b6930bb
+81332	t	t	184faa80f30e1d19efc8ad60d59853f2d4f450fb6e0c572d66c1d1cde6e1f4a9
+81333	t	t	83e08e924c393ca322d0e4de8d66d57233123279fe776a19b5d4f812c93a4eda
+81334	t	t	80b09fb281fca80d78b864d69c9c86a19c725b97d20073e117d073372e12afad
+81335	t	t	01905cffde40db868f91cfa7b6dc25d34f713aac474ed936bd991111df552073
+216	t	t	fa33e3712d6d59b4b229ddac4866b13d7cf47368668de2d04b8c917e9cdaeab3
+221	t	t	20a23da13bd9d85d59346d549ed2def191f810670872c6fce7c7b53d31514342
+220	t	t	086c9542e38a8c25cc00f771db3b31e45d773e332c94cb031dd77a4a44a8b557
+81134	t	t	d9abe4fcb1d2896423f137d63dda407361e631c152a17f3f67a5d50748c7ce7c
+16	t	t	559f8a485ed8116b689fde391fc087340ac85a0ed50018a6fd9d9e4e5a076fcd
+69	t	t	046147f39199989880a1594babb97ae5aed68893a9e8e5171c10a4ccfdf244ac
+81135	t	t	44e87f9882f8b98c29638617782163e837ce7a5575e7e0649175b758c65e0eae
+81136	t	t	c7f959e4d5529f312110f78e108b942cf6bde408190cb429f6fa765d42ac62a9
+81137	t	t	feb81ace2f1d869d9b1975c1bdcc7cf65225fcebb0f51cd3cabe19b2bf2a2afa
+81138	t	t	dea50c364b12c2a0d7bcd7f95e3b47b486b217d3c2efa75e644838d4d47ddaf3
+81139	t	t	0b7625b142cd3d7a7d2403f1cf5e49e00694ee37763bb78876ae8c7c6040feae
+81140	t	t	f2a16ed7d4f2dd23b1a036cfb200d07295ecf7a9e1bbdd1af18d377a35353df2
+81141	t	t	7cd42773cd49259e1ce965714577d8ff6d58d6b3ffbd78fa9be3034e076741cb
+81142	t	t	9ca5a10f954afca171e1f62d4f972864e0386a02552949494435b56d1270b7f4
+26	t	t	631d7505f206f7da43b6a5d19083d69e75a82961a36c20b57d6a59c1bdebfa83
+30	t	t	38b939a5cefc0ea09fe7b5e06493158f7b640adbe8c3c24b82ef3e521611fb8a
+32	t	t	c157ca3a2add21ac1a5824198f97f099da679845eaa3f259424919f6062099a5
+81122	t	t	8be34d64b6810c1eeedd97d9daba562d11952e78e2147ef9e1439c1ddcdbc406
+81123	t	t	f6972282548cd52460ee9acb1c99db2bc19e6eed7127efff3f573846f4134ae2
+81124	t	t	cb828648a84cad903aa2b0d6779c67f2714c9419875247f76d697bd38be659ca
+81125	t	t	a73b29b09bfb284f0d480689c4c93191d3802abfb0debe02e9e9237de3d934ef
+81126	t	t	4ff3858a1a566b517533846d43132fce147ddc69c40c39786fed000b3a10b5b2
+81127	t	t	2e88791aa857c3f7ab7e1c02a60f0b09576ff467ce856fc1299251f705378c0a
+81128	t	t	9822f02bffb6c1b6cf6783aed0e5f6e91afef340fd008914c29c0bdc2636008a
+81129	t	t	63375a2f685791989656f1a987feb8d338eac4e5a71858f5f89088b468cc7161
+81130	t	t	99a07fd4c67de2ee1aedc45d9d28beb86ee3de589e98d4e2a5be76eed7fbe8bb
+81131	t	t	b6daad35d85d96c73afe3d91412db1b080eb05afc563f5acec7f2c35a8f1ee95
+81132	t	t	5db69362976d42f02fc9d0a99371fa4108d9818b1d4fb654c1b67a5e50b97b33
+81133	t	t	d88c52a25d004bf6ad4c8c5f1bd6fc353491b2a1e8b3877d9fac95853a3b16e3
+81337	t	t	244dd5fc5a04df5a2d8f25ebc869564389ded923330aa9acb93ee2e2cfb0c213
+81338	t	t	a02cf5a88c8dce16e405348112d7155fb2dec1144d8afcb6b520b598d48aa1d8
+81339	t	t	db19cb6d81fa700d08bb3a84e4b5957388ab096b249b5fa32207aa2310ca2e4e
+59	t	t	e20d0db04e8750531b0fdf0a39a30ce9a78f0824876e47f19c8d61e4544da4d4
+68	t	t	a28cd6a5eb465217eb4363032b4f4b5702cffc189d28d07d11b09d6c44a1adcd
+225	t	t	dbf7895d0be10bb9eefb81f183293f0f7d575fd57dbe04e37a497dddae8d5a71
+58	t	t	80332ddb5734592f3b038ba461a1eb3cd8594d80211179312ae1725b059ba39c
+219	t	t	7668f3ea6576a1b584cbbdb10ce800b259814f5d5557ddcedb628580bea56616
+214	t	t	5d1dd2e580ebbf26a703df6fd5c29d34073a2c13720eb28d6d2c680ec4ffd863
+213	t	t	b05e2c08baadbf24b5dd6cb65f97010e0d2d21ac1dffdc9e0d4afe9d3b148aa0
+218	t	t	f6abcfab5641623e04614b95949864b9b778ad4f65a514b21e882659ef2bb7bf
+215	t	t	de0b5aff8482e83239d9e31ce1287d5cc6442ef59e8105db47e54bf963f281a2
+222	t	t	4662e6639f87fcc15413ac45bb597e3994dfe72bd274f6027a47218a2251c0cd
+217	t	t	12e0994e9ceea3a4f10cf07d693aa6b7c8bfaa8e7511c406e29b36e5c5c54db3
+226	t	t	7899916b6304b3dfe0e44be09480fcbebe45aced63e6571768eee9bad1d6720d
+223	t	t	625324147e8367b3bdfcbfe70616f79bba474b1e95c3b9f2b96fc2eedb79a663
+\.
+
+CREATE TEMP TABLE stg_user_addresses ("user_id" bigint,"country_id" bigint,"state_org_unit_id" bigint,"district_org_unit_id" bigint,"sub_district_org_unit_id" bigint,"local_body_org_unit_id" bigint,"city_org_unit_id" bigint,"address_line1" varchar(255),"address_line2" varchar(255),"postal_code" varchar(20)) ON COMMIT DROP;
+COPY stg_user_addresses ("user_id","country_id","state_org_unit_id","district_org_unit_id","sub_district_org_unit_id","local_body_org_unit_id","city_org_unit_id","address_line1","address_line2","postal_code") FROM STDIN;
+81144	1	1	7	215	10333	115538	House No 1, Sodiganipalle	\N	500000
+81115	1	1	11	366	10283	79601	House No 1, Kuragallu	\N	500000
+81118	1	1	7	580	1020	103422	House No 1, Karlagatta	\N	500000
+81119	1	1	7	215	10333	115538	House No 1, Sodiganipalle	\N	500000
+81120	1	1	7	335	7606	91782	House No 1, Chekkunatham	\N	500000
+81121	1	1	12	502	12135	116408	House No 1, Gokivada	\N	500000
+81146	1	1	11	167	11768	81564	House No 1, Morampudi	\N	500000
+81147	1	1	12	502	12135	116408	House No 1, Gokivada	\N	500000
+81148	1	1	11	366	10283	79601	House No 1, Kuragallu	\N	500000
+81149	1	1	12	502	11313	79339	House No 1, Bhogapuram	\N	500000
+81150	1	1	7	215	11395	90071	House No 1, Sanganapalle	\N	500000
+81151	1	1	7	580	13058	117210	House No 1, Kolamadugu	\N	500000
+81152	1	1	12	200	13668	89912	House No 1, Chendurthi	\N	500000
+81153	1	1	12	642	13661	100692	House No 1, Ponnada	\N	500000
+81154	1	1	12	200	12585	91324	House No 1, Chebrolu	\N	500000
+81155	1	1	11	167	13923	103121	House No 1, Chinapalem	\N	500000
+81156	1	1	12	200	13668	89912	House No 1, Chendurthi	\N	500000
+81157	1	1	7	580	1020	103422	House No 1, Karlagatta	\N	500000
+81158	1	1	7	335	7071	80858	House No 1, Jarugu	\N	500000
+81160	1	1	7	335	7606	91782	House No 1, Chekkunatham	\N	500000
+81161	1	1	7	215	9199	115281	House No 1, Cheekatipalle	\N	500000
+81162	1	1	12	642	7084	116787	House No 1, Uppada	\N	500000
+81165	1	1	12	200	12585	91324	House No 1, Chebrolu	\N	500000
+81166	1	1	12	642	13661	100692	House No 1, Ponnada	\N	500000
+81167	1	1	7	580	13058	117210	House No 1, Kolamadugu	\N	500000
+81168	1	1	12	642	13661	100692	House No 1, Ponnada	\N	500000
+81169	1	1	11	167	13923	103121	House No 1, Chinapalem	\N	500000
+81170	1	1	12	200	12585	91324	House No 1, Chebrolu	\N	500000
+81171	1	1	7	335	7071	80858	House No 1, Jarugu	\N	500000
+81172	1	1	11	167	11768	81564	House No 1, Morampudi	\N	500000
+81173	1	1	11	167	11768	81564	House No 1, Morampudi	\N	500000
+81174	1	1	12	642	7084	116787	House No 1, Uppada	\N	500000
+81175	1	1	7	580	1020	103422	House No 1, Karlagatta	\N	500000
+81176	1	1	7	335	1190	76059	House No 1, Krishnadasanapalle	\N	500000
+81177	1	1	11	611	4129	94455	House No 1, Ippatam	\N	500000
+81181	1	1	7	215	9199	115281	House No 1, Cheekatipalle	\N	500000
+81336	1	1	12	502	12135	116408	House No 3, Gokivada	\N	500000
+81182	1	1	11	167	13923	103121	House No 1, Chinapalem	\N	500000
+81183	1	1	7	215	11395	90071	House No 1, Sanganapalle	\N	500000
+81184	1	1	7	580	14077	109486	House No 1, Sivaramapuram	\N	500000
+81185	1	1	7	335	1190	76059	House No 1, Krishnadasanapalle	\N	500000
+81186	1	1	12	502	12135	116408	House No 1, Gokivada	\N	500000
+81187	1	1	11	611	4129	94455	House No 1, Ippatam	\N	500000
+81188	1	1	11	366	10283	79601	House No 1, Kuragallu	\N	500000
+81190	1	1	11	366	10283	79601	House No 2, Kuragallu	\N	500000
+81193	1	1	7	580	1020	103422	House No 2, Karlagatta	\N	500000
+81194	1	1	7	215	10333	115538	House No 2, Sodiganipalle	\N	500000
+81195	1	1	7	335	7606	91782	House No 2, Chekkunatham	\N	500000
+81196	1	1	12	502	12135	116408	House No 2, Gokivada	\N	500000
+81197	1	1	7	580	13058	117210	House No 2, Kolamadugu	\N	500000
+81198	1	1	7	580	14077	109486	House No 2, Sivaramapuram	\N	500000
+81199	1	1	7	335	1190	76059	House No 2, Krishnadasanapalle	\N	500000
+81202	1	1	11	611	4129	94455	House No 2, Ippatam	\N	500000
+81203	1	1	7	335	7606	91782	House No 2, Chekkunatham	\N	500000
+81205	1	1	7	335	7071	80858	House No 2, Jarugu	\N	500000
+81207	1	1	7	215	9199	115281	House No 2, Cheekatipalle	\N	500000
+81208	1	1	12	642	7084	116787	House No 2, Uppada	\N	500000
+81209	1	1	7	215	11395	90071	House No 2, Sanganapalle	\N	500000
+81213	1	1	7	215	10333	115538	House No 2, Sodiganipalle	\N	500000
+81214	1	1	12	200	13668	89912	House No 2, Chendurthi	\N	500000
+81215	1	1	12	502	11313	79339	House No 2, Bhogapuram	\N	500000
+81216	1	1	7	580	14077	109486	House No 2, Sivaramapuram	\N	500000
+81217	1	1	12	502	11313	79339	House No 2, Bhogapuram	\N	500000
+81219	1	1	7	215	10333	115538	House No 2, Sodiganipalle	\N	500000
+81221	1	1	11	167	11768	81564	House No 2, Morampudi	\N	500000
+81222	1	1	12	502	12135	116408	House No 2, Gokivada	\N	500000
+81223	1	1	11	366	10283	79601	House No 2, Kuragallu	\N	500000
+81224	1	1	12	502	11313	79339	House No 2, Bhogapuram	\N	500000
+81225	1	1	7	215	11395	90071	House No 2, Sanganapalle	\N	500000
+81226	1	1	7	580	13058	117210	House No 2, Kolamadugu	\N	500000
+81227	1	1	12	200	13668	89912	House No 2, Chendurthi	\N	500000
+81228	1	1	12	642	13661	100692	House No 2, Ponnada	\N	500000
+81229	1	1	12	200	12585	91324	House No 2, Chebrolu	\N	500000
+81230	1	1	11	167	13923	103121	House No 2, Chinapalem	\N	500000
+81231	1	1	12	200	13668	89912	House No 2, Chendurthi	\N	500000
+81232	1	1	7	580	1020	103422	House No 2, Karlagatta	\N	500000
+81233	1	1	7	335	7071	80858	House No 2, Jarugu	\N	500000
+81235	1	1	7	335	7606	91782	House No 2, Chekkunatham	\N	500000
+81236	1	1	7	215	9199	115281	House No 2, Cheekatipalle	\N	500000
+81237	1	1	12	642	7084	116787	House No 2, Uppada	\N	500000
+81240	1	1	12	200	12585	91324	House No 2, Chebrolu	\N	500000
+81241	1	1	12	642	13661	100692	House No 2, Ponnada	\N	500000
+81242	1	1	7	580	13058	117210	House No 2, Kolamadugu	\N	500000
+81243	1	1	12	642	13661	100692	House No 2, Ponnada	\N	500000
+81244	1	1	11	167	13923	103121	House No 2, Chinapalem	\N	500000
+81245	1	1	12	200	12585	91324	House No 2, Chebrolu	\N	500000
+81246	1	1	7	335	7071	80858	House No 2, Jarugu	\N	500000
+81247	1	1	11	167	11768	81564	House No 2, Morampudi	\N	500000
+81248	1	1	11	167	11768	81564	House No 2, Morampudi	\N	500000
+81249	1	1	12	642	7084	116787	House No 2, Uppada	\N	500000
+81250	1	1	7	580	1020	103422	House No 2, Karlagatta	\N	500000
+81251	1	1	7	335	1190	76059	House No 2, Krishnadasanapalle	\N	500000
+81252	1	1	11	611	4129	94455	House No 2, Ippatam	\N	500000
+81256	1	1	7	215	9199	115281	House No 2, Cheekatipalle	\N	500000
+81257	1	1	11	167	13923	103121	House No 2, Chinapalem	\N	500000
+81258	1	1	7	215	11395	90071	House No 2, Sanganapalle	\N	500000
+81259	1	1	7	580	14077	109486	House No 2, Sivaramapuram	\N	500000
+81260	1	1	7	335	1190	76059	House No 2, Krishnadasanapalle	\N	500000
+81261	1	1	12	502	12135	116408	House No 2, Gokivada	\N	500000
+81262	1	1	11	611	4129	94455	House No 2, Ippatam	\N	500000
+81263	1	1	11	366	10283	79601	House No 2, Kuragallu	\N	500000
+81265	1	1	11	366	10283	79601	House No 3, Kuragallu	\N	500000
+81268	1	1	7	580	1020	103422	House No 3, Karlagatta	\N	500000
+81269	1	1	7	215	10333	115538	House No 3, Sodiganipalle	\N	500000
+81270	1	1	7	335	7606	91782	House No 3, Chekkunatham	\N	500000
+81271	1	1	12	502	12135	116408	House No 3, Gokivada	\N	500000
+81272	1	1	7	580	13058	117210	House No 3, Kolamadugu	\N	500000
+81273	1	1	7	580	14077	109486	House No 3, Sivaramapuram	\N	500000
+81274	1	1	7	335	1190	76059	House No 3, Krishnadasanapalle	\N	500000
+81277	1	1	11	611	4129	94455	House No 3, Ippatam	\N	500000
+81278	1	1	7	335	7606	91782	House No 3, Chekkunatham	\N	500000
+81280	1	1	7	335	7071	80858	House No 3, Jarugu	\N	500000
+81282	1	1	7	215	9199	115281	House No 3, Cheekatipalle	\N	500000
+81283	1	1	12	642	7084	116787	House No 3, Uppada	\N	500000
+81284	1	1	7	215	11395	90071	House No 3, Sanganapalle	\N	500000
+81288	1	1	7	215	10333	115538	House No 3, Sodiganipalle	\N	500000
+81289	1	1	12	200	13668	89912	House No 3, Chendurthi	\N	500000
+81290	1	1	12	502	11313	79339	House No 3, Bhogapuram	\N	500000
+81291	1	1	7	580	14077	109486	House No 3, Sivaramapuram	\N	500000
+81292	1	1	12	502	11313	79339	House No 3, Bhogapuram	\N	500000
+81294	1	1	7	215	10333	115538	House No 3, Sodiganipalle	\N	500000
+81296	1	1	11	167	11768	81564	House No 3, Morampudi	\N	500000
+81297	1	1	12	502	12135	116408	House No 3, Gokivada	\N	500000
+81298	1	1	11	366	10283	79601	House No 3, Kuragallu	\N	500000
+81299	1	1	12	502	11313	79339	House No 3, Bhogapuram	\N	500000
+81300	1	1	7	215	11395	90071	House No 3, Sanganapalle	\N	500000
+81301	1	1	7	580	13058	117210	House No 3, Kolamadugu	\N	500000
+81302	1	1	12	200	13668	89912	House No 3, Chendurthi	\N	500000
+81303	1	1	12	642	13661	100692	House No 3, Ponnada	\N	500000
+81304	1	1	12	200	12585	91324	House No 3, Chebrolu	\N	500000
+81305	1	1	11	167	13923	103121	House No 3, Chinapalem	\N	500000
+81306	1	1	12	200	13668	89912	House No 3, Chendurthi	\N	500000
+81307	1	1	7	580	1020	103422	House No 3, Karlagatta	\N	500000
+81308	1	1	7	335	7071	80858	House No 3, Jarugu	\N	500000
+81310	1	1	7	335	7606	91782	House No 3, Chekkunatham	\N	500000
+81311	1	1	7	215	9199	115281	House No 3, Cheekatipalle	\N	500000
+81312	1	1	12	642	7084	116787	House No 3, Uppada	\N	500000
+81315	1	1	12	200	12585	91324	House No 3, Chebrolu	\N	500000
+81316	1	1	12	642	13661	100692	House No 3, Ponnada	\N	500000
+81317	1	1	7	580	13058	117210	House No 3, Kolamadugu	\N	500000
+81318	1	1	12	642	13661	100692	House No 3, Ponnada	\N	500000
+81319	1	1	11	167	13923	103121	House No 3, Chinapalem	\N	500000
+81320	1	1	12	200	12585	91324	House No 3, Chebrolu	\N	500000
+81321	1	1	7	335	7071	80858	House No 3, Jarugu	\N	500000
+81322	1	1	11	167	11768	81564	House No 3, Morampudi	\N	500000
+81323	1	1	11	167	11768	81564	House No 3, Morampudi	\N	500000
+81324	1	1	12	642	7084	116787	House No 3, Uppada	\N	500000
+81325	1	1	7	580	1020	103422	House No 3, Karlagatta	\N	500000
+81326	1	1	7	335	1190	76059	House No 3, Krishnadasanapalle	\N	500000
+81327	1	1	11	611	4129	94455	House No 3, Ippatam	\N	500000
+81331	1	1	7	215	9199	115281	House No 3, Cheekatipalle	\N	500000
+81332	1	1	11	167	13923	103121	House No 3, Chinapalem	\N	500000
+81333	1	1	7	215	11395	90071	House No 3, Sanganapalle	\N	500000
+81334	1	1	7	580	14077	109486	House No 3, Sivaramapuram	\N	500000
+81335	1	1	7	335	1190	76059	House No 3, Krishnadasanapalle	\N	500000
+81134	1	1	7	215	11395	90071	House No 1, Sanganapalle	\N	500000
+81138	1	1	7	215	10333	115538	House No 1, Sodiganipalle	\N	500000
+81139	1	1	12	200	13668	89912	House No 1, Chendurthi	\N	500000
+81140	1	1	12	502	11313	79339	House No 1, Bhogapuram	\N	500000
+81141	1	1	7	580	14077	109486	House No 1, Sivaramapuram	\N	500000
+81142	1	1	12	502	11313	79339	House No 1, Bhogapuram	\N	500000
+81122	1	1	7	580	13058	117210	House No 1, Kolamadugu	\N	500000
+81123	1	1	7	580	14077	109486	House No 1, Sivaramapuram	\N	500000
+81124	1	1	7	335	1190	76059	House No 1, Krishnadasanapalle	\N	500000
+81127	1	1	11	611	4129	94455	House No 1, Ippatam	\N	500000
+81128	1	1	7	335	7606	91782	House No 1, Chekkunatham	\N	500000
+81130	1	1	7	335	7071	80858	House No 1, Jarugu	\N	500000
+81132	1	1	7	215	9199	115281	House No 1, Cheekatipalle	\N	500000
+81133	1	1	12	642	7084	116787	House No 1, Uppada	\N	500000
+81337	1	1	11	611	4129	94455	House No 3, Ippatam	\N	500000
+81338	1	1	11	366	10283	79601	House No 3, Kuragallu	\N	500000
 \.
 
 DO $seed_check$
@@ -119057,35 +119588,100 @@ SELECT s."status_hist_id"::bigint,s."ticket_id"::bigint,s."old_status"::varchar(
 ON CONFLICT DO NOTHING;
 
 
+DO $seed_geo_root_check$
+BEGIN
+  IF EXISTS (SELECT 1 FROM grp.geo_areas g JOIN grp.countries c USING(country_id)
+    WHERE g.country_id=1 AND g.source_name='owner-countries-initial'
+      AND ROW(g.area_kind,g.official_code,g.name_en,g.is_active)
+        IS DISTINCT FROM ROW('COUNTRY',c.country_code,c.country_name,c.is_active)) THEN
+    RAISE EXCEPTION 'consolidated seed conflicts with existing country geography';
+  END IF;
+END;
+$seed_geo_root_check$;
+INSERT INTO grp.geo_areas(country_id,parent_area_id,area_kind,official_code,name_en,source_name,source_version,is_active)
+SELECT country_id,NULL,'COUNTRY',country_code,country_name,'owner-countries-initial','2026-12-16',is_active
+  FROM grp.countries WHERE country_id=1
+  AND NOT EXISTS (SELECT 1 FROM grp.geo_areas g WHERE g.country_id=1 AND g.source_name='owner-countries-initial');
+CREATE TEMP TABLE seed_geography_map(org_unit_id bigint PRIMARY KEY,area_id bigint NOT NULL UNIQUE) ON COMMIT DROP;
+INSERT INTO seed_geography_map(org_unit_id,area_id)
+SELECT source_org_unit_id,area_id FROM grp.geo_areas
+ WHERE source_name='owner-org-units-initial' AND source_org_unit_id IS NOT NULL;
+INSERT INTO seed_geography_map(org_unit_id,area_id)
+SELECT o.org_unit_id,nextval('grp.geo_areas_area_id_seq') FROM grp.org_units o
+ WHERE NOT EXISTS (SELECT 1 FROM seed_geography_map m WHERE m.org_unit_id=o.org_unit_id)
+ ORDER BY o.org_unit_id;
+DO $seed_geo_conflicts$
+BEGIN
+  IF EXISTS (SELECT 1 FROM grp.geo_areas g
+    JOIN seed_geography_map m ON m.org_unit_id=g.source_org_unit_id
+    JOIN grp.org_units o ON o.org_unit_id=m.org_unit_id
+    LEFT JOIN seed_geography_map pm ON pm.org_unit_id=o.parent_org_unit_id
+    LEFT JOIN grp.geo_areas country_root ON country_root.country_id=1 AND country_root.source_name='owner-countries-initial'
+    WHERE g.source_name='owner-org-units-initial'
+      AND ROW(g.area_kind,g.official_code,g.name_en,g.is_active,g.parent_area_id)
+       IS DISTINCT FROM ROW(o.org_type,o.org_code,coalesce(o.org_name,''),coalesce(o.is_active,false),coalesce(pm.area_id,country_root.area_id))) THEN
+    RAISE EXCEPTION 'consolidated seed conflicts with existing geographic mapping';
+  END IF;
+END;
+$seed_geo_conflicts$;
+-- The integrity trigger's cached parent lookup must use the parent indexes
+-- while this transaction grows the 118k-row hierarchy.
+SELECT set_config('enable_seqscan','off',true);
+INSERT INTO grp.geo_areas(area_id,country_id,parent_area_id,area_kind,official_code,name_en,source_name,source_version,is_active,source_org_unit_id)
+OVERRIDING SYSTEM VALUE
+SELECT m.area_id,1,coalesce(pm.area_id,root.area_id),o.org_type,o.org_code,coalesce(o.org_name,''),
+       'owner-org-units-initial','2026-12-16',coalesce(o.is_active,false),o.org_unit_id
+  FROM grp.org_units o JOIN seed_geography_map m ON m.org_unit_id=o.org_unit_id
+  LEFT JOIN seed_geography_map pm ON pm.org_unit_id=o.parent_org_unit_id
+  JOIN grp.geo_areas root ON root.country_id=1 AND root.source_name='owner-countries-initial'
+ WHERE NOT EXISTS (SELECT 1 FROM grp.geo_areas g WHERE g.source_org_unit_id=o.org_unit_id)
+ ORDER BY o.org_unit_id;
+-- Switch back to cost-based plans for the set-based full-dataset reconciliation.
+ANALYZE grp.geo_areas;
+SELECT set_config('enable_seqscan','on',true);
+DO $seed_geo_complete$
+BEGIN
+  IF (SELECT count(*) FROM grp.geo_areas WHERE source_name='owner-org-units-initial') < 118133
+     OR EXISTS (SELECT 1 FROM grp.org_units o JOIN seed_geography_map m USING(org_unit_id)
+       JOIN grp.geo_areas g ON g.area_id=m.area_id
+       LEFT JOIN seed_geography_map pm ON pm.org_unit_id=o.parent_org_unit_id
+       LEFT JOIN grp.geo_areas root ON root.country_id=1 AND root.source_name='owner-countries-initial'
+       WHERE g.source_org_unit_id IS DISTINCT FROM o.org_unit_id
+          OR g.parent_area_id IS DISTINCT FROM coalesce(pm.area_id,root.area_id)) THEN
+    RAISE EXCEPTION 'consolidated seed geographic relationship reconciliation failed';
+  END IF;
+END;
+$seed_geo_complete$;
+SELECT setval('grp.geo_areas_area_id_seq',GREATEST((SELECT max(area_id) FROM grp.geo_areas),(SELECT last_value FROM grp.geo_areas_area_id_seq)),true);
+
+
+
 DO $seed_employee_reconcile$
-DECLARE state_area bigint;
 BEGIN
   IF (SELECT count(*) FROM grp.users WHERE user_id IN (SELECT user_id FROM stg_emp_dept_map)) <> 126
      OR EXISTS (SELECT 1 FROM grp.users u JOIN stg_users s USING(user_id)
-       WHERE u.account_state<>'PENDING' OR u.is_active IS DISTINCT FROM false OR u.is_verified IS DISTINCT FROM false
-         OR u.phone IS NOT NULL OR u.email IS NOT NULL OR u.password_hash IS NOT NULL)
+       WHERE u.account_state<>'PENDING' OR u.is_active IS DISTINCT FROM false OR u.is_verified IS DISTINCT FROM false)
      OR EXISTS (SELECT 1 FROM grp.user_contacts c JOIN stg_users s USING(user_id))
-     OR EXISTS (SELECT 1 FROM grp.user_addresses a JOIN stg_users s USING(user_id)) THEN
+     OR EXISTS (SELECT 1 FROM grp.user_application_role_grants g JOIN stg_users s USING(user_id) WHERE g.revoked_at IS NULL)
+     OR EXISTS (SELECT 1 FROM grp.system_role_grants g JOIN stg_users s USING(user_id) WHERE g.revoked_at IS NULL) THEN
     RAISE EXCEPTION 'seed identity security precondition failed';
   END IF;
-  SELECT ga.area_id INTO state_area
-    FROM grp.geo_areas ga JOIN grp.org_units ou ON ou.org_unit_id=ga.source_org_unit_id
-   WHERE ga.source_name='owner-org-units-initial' AND ou.org_type='STATE' AND ou.parent_org_unit_id IS NULL;
-  IF state_area IS NULL OR (SELECT count(*) FROM grp.emp_roles_map WHERE user_id IN (SELECT user_id FROM stg_emp_roles_map))<>126 THEN
+  IF (SELECT count(*) FROM grp.emp_roles_map WHERE user_id IN (SELECT user_id FROM stg_emp_roles_map))<>126 THEN
     RAISE EXCEPTION 'source staff or geographic reconciliation is incomplete';
   END IF;
-  INSERT INTO grp.staff_profiles(user_id,employee_number,designation,employment_status)
-  SELECT e.user_id,'DEV-SEED-'||e.user_id::text,r.role_name,'PENDING'
+  INSERT INTO grp.staff_profiles(user_id,employee_number,designation,employment_status,designation_role_id)
+  SELECT e.user_id,NULL,r.role_name,'PENDING',r.role_id
     FROM stg_emp_roles_map e JOIN grp.emp_roles r ON r.role_id=e.role_id
     JOIN grp.users u ON u.user_id=e.user_id AND u.user_type='2'
    WHERE NOT EXISTS (SELECT 1 FROM grp.staff_profiles p WHERE p.user_id=e.user_id);
   IF EXISTS (SELECT 1 FROM stg_emp_roles_map e JOIN grp.staff_profiles p ON p.user_id=e.user_id
        JOIN grp.emp_roles r ON r.role_id=e.role_id
-      WHERE p.designation IS DISTINCT FROM r.role_name OR p.employment_status<>'PENDING') THEN
+      WHERE p.designation IS DISTINCT FROM r.role_name OR p.designation_role_id IS DISTINCT FROM r.role_id
+        OR p.employment_status<>'PENDING') THEN
     RAISE EXCEPTION 'seed staff profile conflicts with existing staff data';
   END IF;
   INSERT INTO grp.staff_department_memberships(user_id,department_id,is_primary,starts_at)
-  SELECT m.user_id,m.department_id,m.is_primary,'2000-01-01 00:00:00+00'::timestamptz
+  SELECT m.user_id,m.department_id,m.is_primary,now()
     FROM stg_emp_dept_map m
    WHERE NOT EXISTS (SELECT 1 FROM grp.staff_department_memberships x
        WHERE x.user_id=m.user_id AND x.department_id=m.department_id AND x.ends_at IS NULL);
@@ -119094,23 +119690,56 @@ BEGIN
       WHERE x.is_primary IS DISTINCT FROM m.is_primary) THEN
     RAISE EXCEPTION 'seed department membership conflicts with existing staff data';
   END IF;
-  INSERT INTO grp.department_jurisdictions(department_id,area_id,starts_at,ends_at,is_synthetic)
-  SELECT DISTINCT m.department_id,state_area,'2000-01-01 00:00:00+00'::timestamptz,'2000-01-02 00:00:00+00'::timestamptz,true
-    FROM stg_emp_dept_map m
-   WHERE NOT EXISTS (SELECT 1 FROM grp.department_jurisdictions d WHERE d.department_id=m.department_id
-       AND d.area_id=state_area AND d.is_synthetic IS TRUE);
-  INSERT INTO grp.staff_jurisdictions(membership_id,area_id,starts_at,ends_at,is_synthetic)
-  SELECT m.membership_id,state_area,'2000-01-01 00:00:00+00'::timestamptz,'2000-01-02 00:00:00+00'::timestamptz,true
-    FROM grp.staff_department_memberships m JOIN stg_emp_dept_map s
-      ON s.user_id=m.user_id AND s.department_id=m.department_id
-   WHERE NOT EXISTS (SELECT 1 FROM grp.staff_jurisdictions j WHERE j.membership_id=m.membership_id
-       AND j.area_id=state_area AND j.is_synthetic IS TRUE);
-  IF EXISTS (SELECT 1 FROM grp.user_application_role_grants g
-      JOIN stg_users s USING(user_id) WHERE g.revoked_at IS NULL)
+  IF EXISTS (SELECT 1 FROM grp.staff_jurisdictions j JOIN grp.staff_department_memberships m USING(membership_id)
+       JOIN stg_emp_dept_map s ON s.user_id=m.user_id AND s.department_id=m.department_id WHERE j.is_synthetic IS TRUE)
      OR EXISTS (SELECT 1 FROM grp.staff_reporting_lines r
       WHERE r.subordinate_id IN (SELECT user_id FROM stg_emp_dept_map)
          OR r.supervisor_id IN (SELECT user_id FROM stg_emp_dept_map)) THEN
-    RAISE EXCEPTION 'seed must not grant access or infer reporting relationships';
+    RAISE EXCEPTION 'seed must not fabricate staff jurisdictions or reporting relationships';
+  END IF;
+  IF EXISTS (SELECT 1 FROM grp.legacy_source_user_map l JOIN stg_legacy_identity s ON s.user_id=l.source_user_id
+      WHERE l.source_system='neon-dev-legacy' AND ROW(l.local_user_id,l.source_is_active,l.source_is_verified,l.source_fingerprint)
+        IS DISTINCT FROM ROW(s.user_id,s.source_is_active,s.source_is_verified,decode(s.source_fingerprint,'hex'))) THEN
+    RAISE EXCEPTION 'legacy source identity conflicts with existing reconciliation data';
+  END IF;
+  INSERT INTO grp.legacy_source_user_map(source_system,source_user_id,local_user_id,source_is_active,source_is_verified,source_fingerprint)
+  SELECT 'neon-dev-legacy',s.user_id,s.user_id,s.source_is_active,s.source_is_verified,decode(s.source_fingerprint,'hex')
+    FROM stg_legacy_identity s WHERE NOT EXISTS (SELECT 1 FROM grp.legacy_source_user_map l
+      WHERE l.source_system='neon-dev-legacy' AND l.source_user_id=s.user_id);
+  IF EXISTS (SELECT 1 FROM grp.user_addresses a JOIN stg_user_addresses s USING(user_id)
+       JOIN grp.geo_areas st ON st.source_org_unit_id=s.state_org_unit_id
+       JOIN grp.geo_areas di ON di.source_org_unit_id=s.district_org_unit_id
+       JOIN grp.geo_areas su ON su.source_org_unit_id=s.sub_district_org_unit_id
+       JOIN grp.geo_areas lb ON lb.source_org_unit_id=s.local_body_org_unit_id
+       JOIN grp.geo_areas ci ON ci.source_org_unit_id=s.city_org_unit_id
+      WHERE a.valid_to IS NULL AND ROW(a.country_id,a.state_area_id,a.district_area_id,a.sub_district_area_id,
+        a.local_body_area_id,a.city_area_id,a.address_line1,a.address_line2,a.postal_code)
+       IS DISTINCT FROM ROW(s.country_id,st.area_id,di.area_id,su.area_id,lb.area_id,ci.area_id,
+        s.address_line1,s.address_line2,s.postal_code)) THEN
+    RAISE EXCEPTION 'legacy address conflicts with existing structured address';
+  END IF;
+  INSERT INTO grp.user_addresses(user_id,country_id,state_area_id,district_area_id,sub_district_area_id,
+    local_body_area_id,city_area_id,address_line1,address_line2,postal_code)
+  SELECT s.user_id,s.country_id,st.area_id,di.area_id,su.area_id,lb.area_id,ci.area_id,
+    s.address_line1,s.address_line2,s.postal_code FROM stg_user_addresses s
+    JOIN grp.geo_areas st ON st.source_org_unit_id=s.state_org_unit_id
+    JOIN grp.geo_areas di ON di.source_org_unit_id=s.district_org_unit_id
+    JOIN grp.geo_areas su ON su.source_org_unit_id=s.sub_district_org_unit_id
+    JOIN grp.geo_areas lb ON lb.source_org_unit_id=s.local_body_org_unit_id
+    JOIN grp.geo_areas ci ON ci.source_org_unit_id=s.city_org_unit_id
+   WHERE NOT EXISTS (SELECT 1 FROM grp.user_addresses a WHERE a.user_id=s.user_id AND a.valid_to IS NULL);
+  IF EXISTS (SELECT 1 FROM grp.staff_jurisdictions j JOIN grp.staff_department_memberships m USING(membership_id)
+       JOIN stg_emp_dept_map s ON s.user_id=m.user_id AND s.department_id=m.department_id WHERE j.ends_at IS NULL)
+     OR EXISTS (SELECT 1 FROM grp.user_application_role_grants g JOIN stg_users s USING(user_id) WHERE g.revoked_at IS NULL)
+     OR EXISTS (SELECT 1 FROM grp.system_role_grants g JOIN stg_users s USING(user_id) WHERE g.revoked_at IS NULL) THEN
+    RAISE EXCEPTION 'seed must not create staff jurisdiction or authorization grants';
+  END IF;
+  IF (SELECT count(*) FROM grp.user_addresses WHERE user_id IN (SELECT user_id FROM stg_user_addresses) AND valid_to IS NULL)
+      <> (SELECT count(*) FROM stg_user_addresses) THEN
+    RAISE EXCEPTION 'legacy structured address reconciliation is incomplete';
+  END IF;
+  IF (SELECT count(*) FROM grp.legacy_source_user_map WHERE source_system='neon-dev-legacy') <> 352 THEN
+    RAISE EXCEPTION 'legacy identity reconciliation is incomplete';
   END IF;
 END;
 $seed_employee_reconcile$;
@@ -119140,9 +119769,9 @@ SELECT setval('grp.users_user_id_seq',GREATEST((SELECT last_value FROM grp.users
 
 
 INSERT INTO grp.local_seed_runs(seed_version,sha256,applied_at,source_rows)
-VALUES ('grp-dev-seed-v1',decode(:'seed_sha256','hex'),now(),118821)
+VALUES ('grp-dev-seed-v2',decode(:'seed_sha256','hex'),now(),118821)
 ON CONFLICT (seed_version) DO NOTHING;
-SELECT EXISTS (SELECT 1 FROM grp.local_seed_runs WHERE seed_version='grp-dev-seed-v1'
+SELECT EXISTS (SELECT 1 FROM grp.local_seed_runs WHERE seed_version='grp-dev-seed-v2'
   AND sha256=decode(:'seed_sha256','hex')) AS seed_hash_matches \gset
 \if :seed_hash_matches
 \else
@@ -119150,7 +119779,7 @@ SELECT EXISTS (SELECT 1 FROM grp.local_seed_runs WHERE seed_version='grp-dev-see
   \quit 3
 \endif
 INSERT INTO grp_audit.events(actor_user_id,action,subject_type,subject_id,correlation_id,outcome,metadata)
-VALUES(NULL,'LOCAL_SEED_APPLIED','DATABASE_SEED','grp-dev-seed-v1',
+VALUES(NULL,'LOCAL_SEED_APPLIED','DATABASE_SEED','grp-dev-seed-v2',
   '00000000-0000-4000-8000-000000000016','SUCCESS',
-  jsonb_build_object('source_rows',118821,'sanitized',true));
+  jsonb_build_object('source_rows',118821,'seed_version','grp-dev-seed-v2','private_source',true));
 COMMIT;

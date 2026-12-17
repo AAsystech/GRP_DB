@@ -1,4 +1,4 @@
-"""Validate the Git-safe consolidated development seed without a source dump."""
+"""Verify the private consolidated seed without displaying record values."""
 from __future__ import annotations
 
 import hashlib
@@ -54,46 +54,69 @@ def sections(content: str) -> dict[str, tuple[list[str], list[list[str | None]]]
     return result
 
 
+def rows_hash(columns: list[str], rows: list[list[str | None]]) -> str:
+    payload = json.dumps({"columns": columns, "rows": rows}, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 def main() -> int:
     try:
         path = SEED_DIR / "seed.sql"
-        if path.is_symlink() or not path.is_file():
-            raise ValueError("seed.sql is missing or not a regular file")
+        manifest_path = SEED_DIR / "manifest.json"
+        if path.is_symlink() or not path.is_file() or manifest_path.is_symlink() or not manifest_path.is_file():
+            raise ValueError("seed.sql or its manifest is missing or not a regular file")
         payload = path.read_bytes()
         digest = hashlib.sha256(payload).hexdigest()
-        manifest = json.loads((SEED_DIR / "manifest.json").read_text(encoding="utf-8"))
-        if manifest.get("seed_file") != "seed.sql" or manifest.get("seed_version") != "grp-dev-seed-v1" or manifest.get("seed_sha256") != digest:
-            raise ValueError("seed manifest checksum or version mismatch")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if (manifest.get("seed_file") != "seed.sql" or manifest.get("seed_version") != "grp-dev-seed-v2"
+                or manifest.get("seed_sha256") != digest or manifest.get("local_seed_contains_private_owner_data") is not True):
+            raise ValueError("seed manifest checksum, version, or private-data marker mismatch")
         text = payload.decode("utf-8")
         staged = sections(text)
-        if set(staged) != set(EXPECTED):
+        expected_stages = set(EXPECTED) | {"legacy_identity", "user_addresses"}
+        if set(staged) != expected_stages:
             raise ValueError("the seed has a missing or unexpected data section")
         counts = {table: len(staged[table][1]) for table in EXPECTED}
+        extra_counts = {"legacy_source_user_map": len(staged["legacy_identity"][1]),
+                        "user_addresses": len(staged["user_addresses"][1])}
         if counts != EXPECTED or manifest.get("loaded_table_counts") != EXPECTED:
-            raise ValueError("the consolidated row counts differ from the manifest")
+            raise ValueError("the consolidated source table counts differ from the manifest")
+        if extra_counts != manifest.get("loaded_additional_table_counts"):
+            raise ValueError("the transformed identity or address counts differ from the manifest")
+        actual_hashes = {table: rows_hash(*staged[table]) for table in expected_stages}
+        if actual_hashes != manifest.get("staged_content_sha256"):
+            raise ValueError("one or more source-derived table payloads differ from the manifest")
         users_columns, users = staged["users"]
-        users_idx = {column: users_columns.index(column) for column in users_columns}
+        idx = {column: users_columns.index(column) for column in users_columns}
         if len(users_columns) != 20:
-            raise ValueError("sanitized identity fields are invalid")
+            raise ValueError("legacy user field mapping is incomplete")
+        preserved = ("phone", "email", "password_hash", "display_name", "first_name", "last_name",
+                     "address_line1", "city", "state", "postal_code", "sub_district", "district", "local_body")
         for row in users:
-            if (row[users_idx["phone"]] is not None or row[users_idx["email"]] is not None or
-                row[users_idx["password_hash"]] is not None or row[users_idx["is_verified"]] != "f" or
-                row[users_idx["is_active"]] != "f" or any(row[users_idx[field]] is not None for field in
-                    ("address_line1","address_line2","city","state","postal_code","sub_district","district","local_body")) or
-                row[users_idx["first_name"]] != "Development" or
-                not (row[users_idx["last_name"]] or "").startswith("User ") or
-                not (row[users_idx["display_name"]] or "").startswith("Development User ") or
-                row[users_idx["user_type"]] not in {"1","2","3","4"}):
-                raise ValueError("sanitized identity fields are invalid")
-        if text.count("alembic_version") > 0 or "password_hash\t" in text or "CREATE TABLE" in text:
-            raise ValueError("the seed includes migration history, credentials, or schema DDL")
+            if any(row[idx[column]] is None or not row[idx[column]].strip() for column in preserved):
+                raise ValueError("owner-supplied identity or geographic values were lost")
+            if row[idx["is_verified"]] != "f" or row[idx["is_active"]] != "f" or row[idx["user_type"]] not in {"1", "2", "3", "4"}:
+                raise ValueError("legacy flags or account types were not safely reconciled")
+        types = {kind: sum(row[idx["user_type"]] == kind for row in users) for kind in ("1", "2", "3", "4")}
+        if types != {"1":226,"2":126,"3":0,"4":0}:
+            raise ValueError("normalized legacy user type counts differ from the approved source")
+        identity_columns, identities = staged["legacy_identity"]
+        identity_idx = {column: identity_columns.index(column) for column in identity_columns}
+        if len(identities) != 352 or any(len(row[identity_idx["source_fingerprint"]] or "") != 64 for row in identities):
+            raise ValueError("source identity reconciliation is incomplete")
+        if "INSERT INTO grp.user_application_role_grants" in text or "INSERT INTO grp.system_role_grants" in text:
+            raise ValueError("the seed contains an authorization grant")
+        if "INSERT INTO grp.staff_jurisdictions" in text or "INSERT INTO grp.department_jurisdictions" in text:
+            raise ValueError("the seed fabricates a staff jurisdiction")
         if manifest.get("source_rows_total") != 118822 or manifest.get("source_rows_loaded") != 118821 or manifest.get("excluded_rows") != {"alembic_version":1}:
             raise ValueError("source row reconciliation is incomplete")
         if manifest.get("employee_department_links") != 126 or manifest.get("employee_designation_links") != 126:
-            raise ValueError("employee relationship reconciliation is incomplete")
-        if manifest.get("jurisdiction_fixture", {}).get("is_synthetic") is not True or manifest.get("jurisdiction_fixture", {}).get("effective") is not False:
-            raise ValueError("synthetic jurisdiction fixture is not clearly constrained")
-        print(f"Sanitized consolidated seed verified: {sum(counts.values())} rows, {len(counts)} tables, SHA-256 {digest}.")
+            raise ValueError("employee department or designation reconciliation is incomplete")
+        address_meta = manifest.get("address_mapping", {})
+        if address_meta.get("mapped") != len(staged["user_addresses"][1]) or address_meta.get("unmapped") != manifest.get("unmapped_structured_personal_addresses"):
+            raise ValueError("structured address mapping totals differ from the manifest")
+        total = sum(counts.values()) + sum(extra_counts.values())
+        print(f"Private consolidated seed verified: {total} rows, {len(expected_stages)} staged tables, SHA-256 {digest}; record values suppressed.")
         return 0
     except (OSError, UnicodeError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         print(f"Consolidated seed verification failed: {exc}", file=sys.stderr)

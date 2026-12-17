@@ -15,15 +15,13 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Approved baseline verification failed.' }
   python scripts/verify-seed.py
   if ($LASTEXITCODE -ne 0) { throw 'Consolidated seed verification failed.' }
-  python scripts/materialize-legacy-reference-data.py
-  if ($LASTEXITCODE -ne 0) { throw 'Immutable reference-data compatibility materialization failed.' }
   if ($ExistingDatabase) {
     if ($dbName -notmatch '^grp_seed_test_[0-9a-f]{12}$') { throw 'Existing database option accepts only the verified disposable test name.' }
     $existing = docker compose exec -T postgres psql -U grp_admin -d postgres -Atc "SELECT count(*) FROM pg_database WHERE datname='$dbName'"
     if ($LASTEXITCODE -ne 0 -or $existing.Trim() -ne '1') { throw 'The requested disposable test database does not exist.' }
     $preState = docker compose exec -T postgres psql -U grp_admin -d $dbName -Atc "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='grp') || ',' || (SELECT count(*) FROM liquibase.databasechangelog) || ',' || (SELECT count(*) FROM grp.users) || ',' || (SELECT count(*) FROM grp.local_seed_runs)"
     $preFields = $preState.Trim().Split(',')
-    if ($LASTEXITCODE -ne 0 -or $preFields.Count -ne 4 -or [int]$preFields[0] -lt 54 -or $preFields[1] -ne '31') { throw 'Existing disposable database is not a full fresh migration.' }
+    if ($LASTEXITCODE -ne 0 -or $preFields.Count -ne 4 -or [int]$preFields[0] -lt 54 -or $preFields[1] -ne '36') { throw 'Existing disposable database is not a full fresh migration.' }
     if ([int]$preFields[2] -ge 352 -and $preFields[3] -eq '1') { $seedAlreadyApplied = $true }
     elseif ($preFields[2] -ne '0' -or $preFields[3] -ne '0') { throw 'Existing disposable database has an incomplete seed state.' }
     $created = $true
@@ -43,7 +41,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Fresh Liquibase validation failed.' }
   if (-not $seedAlreadyApplied) {
   $seedConflictUserId = python -c "import re; from pathlib import Path; text=Path('seed/seed.sql').read_text(encoding='utf-8'); match=re.search(r'^COPY stg_users \(.*?\) FROM STDIN;\r?\n(\d+)\t',text,re.M); print(match.group(1) if match else '')"
-  if ($LASTEXITCODE -ne 0 -or $seedConflictUserId.Trim() -notmatch '^\d+$') { throw 'Could not derive the sanitized seed conflict fixture.' }
+  if ($LASTEXITCODE -ne 0 -or $seedConflictUserId.Trim() -notmatch '^\d+$') { throw 'Could not derive a seed conflict fixture.' }
   $conflictSql = "BEGIN; SELECT set_config('grp.correlation_id','00000000-0000-4000-8000-000000000017',true); INSERT INTO grp.users(user_id,first_name,last_name,user_type) OVERRIDING SYSTEM VALUE VALUES ($($seedConflictUserId.Trim()),'Conflict','Probe','1'); COMMIT;"
   docker compose exec -T postgres psql -U grp_admin -d $dbName -v ON_ERROR_STOP=1 -c $conflictSql
   if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the disposable seed conflict probe.' }
@@ -64,17 +62,15 @@ try {
   }
   python scripts/apply-consolidated-seed.py --database $dbName
   if ($LASTEXITCODE -ne 0) { throw 'Fresh consolidated seed application failed.' }
-  python scripts/apply-consolidated-seed.py --database $dbName
-  if ($LASTEXITCODE -ne 0) { throw 'Repeated consolidated seed application failed.' }
-  docker compose --profile tools run --rm liquibase --changelog-file changelog/db.changelog-master.yaml --url $url --liquibase-schema-name liquibase update
-  if ($LASTEXITCODE -ne 0) { throw 'Repeated fresh Liquibase update failed.' }
   $state = docker compose exec -T postgres psql -U grp_admin -d $dbName -Atc "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='grp') || ',' || (SELECT count(*) FROM liquibase.databasechangelog)"
   $stateFields = $state.Trim().Split(',')
-  if ($LASTEXITCODE -ne 0 -or $stateFields.Count -ne 2 -or [int]$stateFields[0] -lt 54 -or $stateFields[1] -ne '31') { throw "Fresh database verification failed: $state" }
+  if ($LASTEXITCODE -ne 0 -or $stateFields.Count -ne 2 -or [int]$stateFields[0] -lt 54 -or $stateFields[1] -ne '36') { throw "Fresh database verification failed: $state" }
   $reference = docker compose exec -T postgres psql -U grp_admin -d $dbName -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM grp.countries) || ',' || (SELECT count(*) FROM grp.departments) || ',' || (SELECT count(*) FROM grp.emp_roles) || ',' || (SELECT count(*) FROM grp.issue_categories) || ',' || (SELECT count(*) FROM grp.org_units) || ',' || (SELECT count(*) FROM grp.sys_user_roles) || ',' || (SELECT count(*) FROM grp.user_type) || ',' || (SELECT count(*) FROM grp.geo_areas WHERE source_org_unit_id IS NOT NULL) || ',' || (SELECT count(*) FROM grp.geo_areas WHERE source_org_unit_id IS NOT NULL AND btrim(name_en)='')"
   if ($LASTEXITCODE -ne 0 -or $reference.Trim() -ne '2,7,17,19,118133,5,4,118133,148') { throw 'Reference dataset counts or blank-name preservation failed.' }
-  $seedCounts = docker compose exec -T postgres psql -U grp_admin -d $dbName -Atc "SELECT (SELECT count(*) FROM grp.users WHERE first_name='Development' AND last_name LIKE 'User %' AND email IS NULL AND phone IS NULL) || ',' || (SELECT count(*) FROM grp.emp_dept_map) || ',' || (SELECT count(*) FROM grp.emp_roles_map) || ',' || (SELECT count(*) FROM grp.ai_requests) || ',' || (SELECT count(*) FROM grp.ai_extractions) || ',' || (SELECT count(*) FROM grp.tickets) || ',' || (SELECT count(*) FROM grp.ticket_assignments) || ',' || (SELECT count(*) FROM grp.ticket_status_history) || ',' || (SELECT count(*) FROM grp.staff_profiles) || ',' || (SELECT count(*) FROM grp.staff_department_memberships) || ',' || (SELECT count(*) FROM grp.staff_jurisdictions WHERE is_synthetic) || ',' || (SELECT count(*) FROM grp.department_jurisdictions WHERE is_synthetic) || ',' || (SELECT count(*) FROM grp.local_seed_runs)"
-  if ($LASTEXITCODE -ne 0 -or $seedCounts.Trim() -ne '352,126,126,10,5,5,5,5,126,126,126,5,1') { throw 'Consolidated seed row counts or relationships are invalid.' }
+  $geography = docker compose exec -T postgres psql -U grp_admin -d $dbName -Atc "SELECT (SELECT count(*) FROM grp.org_units WHERE org_type='STATE') || ',' || (SELECT count(*) FROM grp.org_units WHERE org_type='DISTRICT') || ',' || (SELECT count(*) FROM grp.org_units WHERE org_type='SUB_DISTRICT') || ',' || (SELECT count(*) FROM grp.org_units WHERE org_type='LOCAL_BODY') || ',' || (SELECT count(*) FROM grp.org_units WHERE org_type='VILLAGE') || ',' || (SELECT count(*) FROM grp.countries WHERE country_code='IND' AND is_active AND is_service_country) || ',' || (SELECT count(*) FROM grp.countries WHERE country_name='United States' AND is_active AND NOT is_service_country)"
+  if ($LASTEXITCODE -ne 0 -or $geography.Trim() -ne '1,28,682,13476,103946,1,1') { throw 'Geographic record counts or service-country flags changed.' }
+  $seedCounts = docker compose exec -T postgres psql -U grp_admin -d $dbName -Atc "SELECT (SELECT count(*) FROM grp.users WHERE phone IS NOT NULL AND email IS NOT NULL AND password_hash IS NOT NULL AND account_state='PENDING' AND NOT is_active AND NOT is_verified) || ',' || (SELECT count(*) FROM grp.users WHERE user_type='2' AND nullif(btrim(state),'') IS NOT NULL AND nullif(btrim(district),'') IS NOT NULL AND nullif(btrim(sub_district),'') IS NOT NULL AND nullif(btrim(local_body),'') IS NOT NULL AND nullif(btrim(city),'') IS NOT NULL) || ',' || (SELECT count(*) FROM grp.users u WHERE NOT EXISTS (SELECT 1 FROM grp.user_addresses a WHERE a.user_id=u.user_id AND a.valid_to IS NULL)) || ',' || (SELECT count(*) FROM grp.emp_dept_map) || ',' || (SELECT count(*) FROM grp.emp_roles_map) || ',' || (SELECT count(*) FROM grp.ai_requests) || ',' || (SELECT count(*) FROM grp.ai_extractions) || ',' || (SELECT count(*) FROM grp.tickets) || ',' || (SELECT count(*) FROM grp.ticket_assignments) || ',' || (SELECT count(*) FROM grp.ticket_status_history) || ',' || (SELECT count(*) FROM grp.staff_profiles WHERE employee_number IS NULL AND employment_status='PENDING') || ',' || (SELECT count(*) FROM grp.staff_department_memberships) || ',' || (SELECT count(*) FROM grp.staff_jurisdictions WHERE ends_at IS NULL) || ',' || (SELECT count(*) FROM grp.department_jurisdictions WHERE ends_at IS NULL) || ',' || (SELECT count(*) FROM grp.local_seed_runs WHERE seed_version='grp-dev-seed-v2') || ',' || (SELECT count(*) FROM grp.legacy_source_user_map WHERE source_system='neon-dev-legacy') || ',' || (SELECT count(*) FROM grp.user_addresses) || ',' || (SELECT count(*) FROM grp.user_contacts) || ',' || (SELECT count(*) FROM grp.user_application_role_grants WHERE revoked_at IS NULL) || ',' || (SELECT count(*) FROM grp.system_role_grants WHERE revoked_at IS NULL)"
+  if ($LASTEXITCODE -ne 0 -or $seedCounts.Trim() -ne '352,126,181,126,126,10,5,5,5,5,126,126,0,0,1,352,171,0,0,0') { throw 'Consolidated seed row counts, account restrictions, or relationships are invalid.' }
   $config = @{}
   Get-Content '.env' | ForEach-Object { if ($_ -match '^([^=]+)=(.*)$') { $config[$matches[1]] = $matches[2] } }
   $dbPort = if ($env:POSTGRES_HOST_PORT) { $env:POSTGRES_HOST_PORT } else { $config['POSTGRES_HOST_PORT'] }

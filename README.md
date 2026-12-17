@@ -1,27 +1,48 @@
 # GRP_DB
-Government Resource Planning PostgreSQL database schema, Liquibase migrations, reference data and database lifecycle management.
 
-## Repository foundation
-GRP_DB owns database schema, migrations, access policies and recovery lifecycle. GRP_AIENGINE owns business requirements and shared system context; GRP_UI owns client experience. Read `AGENTS.md` and generated `docs/shared/context/` before work.
+GRP_DB owns the PostgreSQL schema, Liquibase migrations, database access policies, reference data, and local database lifecycle.
 
-## GRP-004 local database
+## Local database
 
-`baseline/schema.sql` is a byte-for-byte copy of the approved Neon export, SHA-256 `163ada722f51b7810469dfd91e1e66830bce6279b98e6c3dce12d4c0aca4df98`. It is the sole starting baseline for future DB development; historical references to the earlier `schema.sql` remain unchanged. The raw export is never executed through Liquibase. `scripts/derive_portable_baseline.py` verifies its checksum and removes only documented Neon ownership/default-grant, psql, session, schema-bootstrap and extension-comment statements for local use.
+Copy .env.example to .env, set local-only passwords, and run:
 
-Copy `.env.example` to `.env`, replace all three local passwords with random values, and run `./scripts/local-db.ps1 -Action migrate`. PostgreSQL 17.6 runs on `127.0.0.1:5433` by default; the current local installation uses the configured `POSTGRES_HOST_PORT` (55435). The script verifies the local Compose container, project directory, named volume, loopback port and database identity. Before migration it makes a custom-format database backup under ignored `.tmp/backups/` and restores a copy into a disposable database to verify it. It verifies the sanitized seed, materializes temporary compatibility inputs for immutable historical Liquibase `loadData` changesets, applies Liquibase, then applies `seed/seed.sql` transactionally and idempotently. It grants only missing database `CREATE` and `TEMP` privileges to the separate `grp_migration` role for the migration window, then revokes those temporary grants afterward. A forced termination can interrupt cleanup: verify the role if the script is killed. Protect backups as sensitive data and manage their retention; database-level backups do not include cluster-wide role credentials. `-Action verify` validates the Liquibase changelog; `-Action preview` displays SQL; `-Action stop` stops the container while retaining its volume. Liquibase 4.31.1 tracks migrations in `liquibase.DATABASECHANGELOG` and `liquibase.DATABASECHANGELOGLOCK`. `grp_migration` owns and migrates the `grp` schema; `grp_app` receives only explicitly granted access. Integration checks are in `tests/`.
+    .\scripts\local-db.ps1 -Action migrate
 
-The provisioning account uses the local container's `grp_admin` database role via the container's local socket. Database, migration and application roles remain separate. This workflow is deliberately limited to local Docker and `grp_dev`; other deployments need their own reviewed provisioning and backup/restore process. Hosted Neon is not targeted.
+The workflow checks that Docker is local and the database belongs to this workspace, derives the checksum-verified Liquibase baseline, applies the latest migrations, and applies seed/seed.sql once. Re-running migrate with the same seed checksum is a no-op for seed data. Historical Liquibase reference-data changesets are retained for migration history but excluded from the local workflow; the consolidated seed now supplies those rows.
 
-Stop application writes before migrating: `pg_dump` is a consistent snapshot, but writes committed after that snapshot would not be present in the backup if a restore became necessary. Restore rehearsals use a separate temporary database; they never overwrite `grp_dev`. Database backups do not cover cluster roles or external files, and the backup directory is ignored by Git but is not automatically encrypted or access-managed.
+The persistent local PostgreSQL container is grp-ready-postgres-1, bound to loopback port 55435. The default port is 5433 on new installations.
 
-The project owner confirms Neon production, staging and development share this schema; that remains owner-provided information, not independently verified database state. No Neon access, remote migration, production data or credentials are in scope. Verify synchronized context from the workspace root with `python GRP_AIENGINE/scripts/sync_context.py --check`.
+## Local-only seed data
 
-## Consolidated development seed and roles
+seed/seed.sql is a private local development seed generated from the owner-provided seed/neon-seed-full.sql. Both files contain actual identity, contact, address, grievance, and AI data. The raw dump is ignored by Git. The generated seed replaces the sanitized seed only in this local working copy; **do not stage, commit, push, publish, or attach it**. The manifest and validation scripts report counts and hashes without printing record values.
 
-`seed/seed.sql` is the sole maintained development data file. It accounts for the owner-approved 118,821 non-migration source rows, including sanitized identities and historical records, all 118,133 organizational/geographic records, and 126 source employee department and designation relationships. The seed preserves identifiers and parent relationships; imported identities remain pending, with no contacts, addresses, sessions, reporting lines or application grants. Seed conflicts fail atomically rather than overwriting local records. The details and limitations are in `docs/schema-source/consolidated-seed-and-reset.md`.
+The seed preserves source IDs, names, phone/email values, password hashes, textual addresses, reference data, employee designations and departments, tickets, assignments, history, and AI records. Source account flags are retained in the protected reconciliation table; imported accounts remain PENDING, inactive, and unverified. No contact is marked verified, and no application/system role grants or staff jurisdictions are inferred. The application database role cannot read password hashes.
 
-The four explicit application roles are CITIZEN, OFFICER, SUPERVISOR and ADMINISTRATOR. They remain separate from the four user types, 17 employee designations and five system-role definitions. Synthetic jurisdiction rows are explicitly marked and expired, so they do not authorize assignment or staff access.
+Address strings remain intact in grp.users. A structured grp.user_addresses row is created only where exact names form a unique, valid geographic path. The seed maps 171 addresses; 181 remain text-only because their source relationships are incomplete or ambiguous. Government employee personal geography is preserved as supplied; it is not treated as an official working jurisdiction. No employee number is invented when the source has none.
 
-For the owner-authorized destructive rebuild of this machine's local development database, use `./scripts/local-db.ps1 -Action reset -AuthorizeLocalReset`. Reset is restricted to the verified `grp-ready` Docker project and `grp_dev` on its configured loopback port. It quiesces `grp_app`, creates and restore-verifies a retained backup, rebuilds from baseline and migrations, applies and repeats the consolidated seed, and enables application connections only after verification. Hosted databases and Docker volumes are never reset by this action.
+The full mapping, counts, limitations, and verification evidence are recorded in docs/schema-source/consolidated-seed-and-reset.md.
 
-Run scripts/test-adoption.ps1 to simulate and verify the approved baseline on a second disposable database. scripts/test-incompatible-schema.ps1 confirms an incompatible schema stops before Liquibase records the baseline. scripts/test-liquibase.ps1 applies and rolls back a test-only changeset. Each isolated test database is removed in a inally block; the local development volume is retained.
+## Reset
+
+The owner-authorized destructive one-time local rebuild is:
+
+    .\scripts\local-db.ps1 -Action reset
+
+It verifies the workspace-owned grp-ready container, loopback binding, named volume, grp_dev database, and administrative role before dropping only that local database. It locks migration work, terminates database sessions, recreates the database and required schemas/extensions/roles, runs Liquibase once, applies the consolidated seed once, validates source counts and security state, and grants application access last. There is no backup, restore, temporary recovery database, or automatic recovery. If the completed seed needs a final verification after a non-destructive error, `-Action finalize` checks the full aggregate signature before enabling grp_app; it never drops or rewrites the database. The Docker volume and cluster roles are retained. Hosted Neon is never a target.
+
+Action verify validates the changelog and seed; Action preview displays Liquibase SQL; Action stop stops the local container while retaining its volume. grp_migration receives temporary database CREATE and TEMP privileges only during migrations.
+
+## Verification commands
+
+    python scripts/verify-seed.py
+    .\scripts/test-fresh-liquibase.ps1
+    .\scripts/test-populated-upgrade.ps1
+    .\scripts/test-identity-upgrade.ps1
+    .\scripts/test-local-db-failfast.ps1
+    .\scripts/test-seed-idempotency.ps1
+
+The fresh test exercises the full owner dataset, API geography, identity, workflows, authorization, audit, challenge concurrency, rate limits, and session expiration using disposable local PostgreSQL. The populated-upgrade test verifies GRP-026/027 preserve existing identity and staff rows. The fail-fast test verifies lifecycle failures stop safely. The seed-idempotency test is intentionally restricted to the persistent local grp_dev database after initialization and confirms no data or audit changes on a matching checksum.
+
+## Latest local verification
+
+On 2026-12-16, fresh initialization applied 36 Liquibase changesets (2 legacy data changesets filtered), validated the changelog, loaded 118,821 source rows atomically, and reconciled all 118,133 geography records and parent links. API, identity, grievance lifecycle, role dashboards, staff/admin authorization, audit, concurrency, rate-limit, and session-expiration tests passed against disposable PostgreSQL. The populated GRP-026/027 upgrade and fail-fast tests passed. The approved local grp_dev reset and seed completed; `-Action finalize` verified the full aggregate signature and enabled app access. A repeat `-Action migrate` ran 0 changesets and the matching seed was a no-op. Seed SHA-256: `2a718c8cdaf32289ede6d951150d92c69895bc297e83a1007e049688aa34d47b`.
